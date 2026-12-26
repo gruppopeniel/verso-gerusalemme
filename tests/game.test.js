@@ -7,8 +7,8 @@ const wrong = l => G.LETTERS.find(x => x !== l);
 
 test('contenuti: quantità, forma e nessun doppione', () => {
   const all = Object.values(G.byId), n = t => all.filter(q => q.type === t).length;
-  assert.deepEqual(['diretta', 'chi', 'ordine', 'intruso'].map(n), [180, 36, 36, 36]);
-  assert.equal(new Set(all.filter(q => q.type === 'diretta').map(q => q.question)).size, 180);
+  assert.deepEqual(['diretta', 'chi', 'ordine', 'intruso'].map(n), [360, 72, 72, 72]);
+  assert.equal(new Set(all.filter(q => q.type === 'diretta').map(q => q.question)).size, 360);
   all.forEach(q => {
     assert.equal(new Set(q.options).size, 4, q.id); assert.ok(q.ref && q.options.every(Boolean), q.id);
     if (q.type === 'chi') { assert.equal(q.clues.length, 5, q.id); assert.ok(q.clues.every(Boolean)); }
@@ -77,15 +77,22 @@ test('musica: brano intero, senza stacchi né distorsioni', () => {
   const x = M.render(8000); assert.equal(x.length, Math.round(M.LENGTH * 8000)); assert.ok(x.every(v => Math.abs(v) <= .9)); assert.ok(Math.abs(x[0] - x.at(-1)) < .05);
 });
 const withEvent = (type, n = 3) => { const s = G.create({ teams: teams(n) }); G.prepareEvent(s, Math.random, type); assert.equal(G.travel(s, 'Gerico'), false); assert.ok(G.openEvent(s)); s.event.step = 'play'; return s; };
-test('sorprese: frequenza, senza ripetizioni e prima quella con la domanda per tutti', () => {
-  for (const [freq, rounds] of [[0, []], [1, [2, 3, 4, 5, 6, 7, 8]], [2, [3, 5, 7]]]) {
-    const s = G.create({ teams: teams(2), surprises: freq }), got = [], types = [];
-    while (s.phase !== 'end') {
-      if (s.event) { got.push(s.round); types.push(s.event.type); assert.ok(G.content(s)); G.openEvent(s); assert.ok(G.closeEvent(s)); }
-      G.travel(s, G.destinations(s)[0].city); G.chooseLevel(s, 'esperto'); G.reveal(s); s.ok = false; G.next(s);
+test('sorprese: casuali, mai di fila, senza ripetizioni e prima quella con la domanda per tutti', () => {
+  for (const n of [2, 4, 6]) for (const [freq, limit, min, max] of [[0, Infinity, 0, 0], [1, 2.5, .35, .9], [2, 5, .2, .5]]) {
+    let count = 0, rounds = 0; const mid = new Set();
+    for (let k = 0; k < 60; k++) {
+      const s = G.create({ teams: teams(n), surprises: freq, mode: 'completa' }), types = []; let quiet = 0;
+      while (s.phase !== 'end') {
+        if (s.event) { count++; mid.add(s.turn); assert.ok(quiet >= 2); quiet = 0; types.push(s.event.type); assert.ok(G.content(s)); G.openEvent(s); assert.ok(G.closeEvent(s)); }
+        else assert.ok(quiet < Math.ceil(limit * n));
+        G.travel(s, G.destinations(s)[0].city); G.chooseLevel(s, 'esperto'); G.reveal(s); s.ok = false; G.next(s); quiet++;
+      }
+      rounds += s.rounds; assert.equal(s.event, null);
+      if (types.length) assert.equal(types[0], 'tutti');
+      assert.equal(new Set(types.slice(0, 5)).size, Math.min(5, types.length)); types.forEach((t, i) => assert.notEqual(t, types[i - 1]));
     }
-    assert.deepEqual(got, rounds);
-    if (freq === 1) { assert.equal(types[0], 'tutti'); assert.equal(new Set(types.slice(0, 5)).size, 5); types.forEach((t, i) => assert.notEqual(t, types[i - 1])); }
+    assert.ok(count / rounds >= min && count / rounds <= max, `${n} ${freq} ${count / rounds}`);
+    assert.equal(mid.size, freq ? n : 0);
   }
 });
 test('sorprese: vincitori e premio', () => {

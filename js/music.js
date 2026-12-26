@@ -1,18 +1,20 @@
-// Musica di sottofondo originale, nel modo «ahava rabbah» tipico della tradizione ebraica (re, mi♭, fa♯, sol, la, si♭, do).
-// Non usa registrazioni: cetra, flauto, basso e tamburello sono calcolati nota per nota.
+// Musica di sottofondo originale, nello spirito dei canti di festa ebraici come «L'shanah haba'ah birushalayim» (l'anno prossimo a Gerusalemme).
+// La melodia è scritta per questo gioco: re minore armonico, passo di danza (hora) e frasi con il ritmo di quelle parole, così si possono cantare.
+// Non usa registrazioni: cetra, clarinetto, basso e tamburello sono calcolati nota per nota.
 (function (root, factory) { if (typeof module !== 'undefined') module.exports = factory(); else { root.Music = factory(); root.Music.source = factory.toString(); } })(typeof window !== 'undefined' ? window : globalThis, function () {
-  const NOTE = { C: 0, D: 2, Eb: 3, F: 5, 'F#': 6, G: 7, A: 9, Bb: 10 };
+  const NOTE = { C: 0, 'C#': 1, D: 2, E: 4, F: 5, G: 7, A: 9, Bb: 10 };
   const hz = n => { const m = n.match(/^([A-G][b#]?)(\d)$/); return 440 * 2 ** ((NOTE[m[1]] + 12 * (m[2] - 4) - 9) / 12); };
   // nota:durata in ottavi; ogni riga dura quattro battute
-  const A = `D4:1 Eb4:1 F#4:1 G4:1 A4:2 A4:2 Bb4:1 A4:1 G4:1 F#4:1 A4:4 G4:1 A4:1 Bb4:1 A4:1 G4:1 F#4:1 Eb4:1 F#4:1 D4:2 F#4:2 D4:4
-D4:1 Eb4:1 F#4:1 G4:1 A4:2 D5:2 C5:1 Bb4:1 A4:1 G4:1 Bb4:4 A4:1 G4:1 F#4:1 Eb4:1 F#4:1 G4:1 F#4:1 Eb4:1 D4:6 -:2`;
-  const B = `D5:2 D5:1 C5:1 Bb4:1 C5:1 D5:2 Eb5:1 D5:1 C5:1 Bb4:1 C5:4 C5:2 C5:1 Bb4:1 A4:1 Bb4:1 C5:2 D5:1 C5:1 Bb4:1 A4:1 Bb4:4
-Bb4:1 A4:1 G4:1 A4:1 Bb4:1 C5:1 D5:2 C5:1 Bb4:1 A4:1 G4:1 A4:4 G4:1 A4:1 Bb4:1 A4:1 G4:1 F#4:1 Eb4:1 F#4:1 D4:6 -:2`;
-  const CHORD = { D: ['D3', 'A3', 'D4', 'F#4'], Gm: ['G2', 'D3', 'G3', 'Bb3'], Cm: ['C3', 'G3', 'C4', 'Eb4'], F: ['F2', 'C3', 'A3', 'C4'], Bb: ['Bb2', 'F3', 'Bb3', 'D4'] };
-  const HA = 'D D Gm D D Gm Cm D'.split(' '), HB = 'Gm Cm F Bb Gm D Cm D'.split(' ');
-  // Forma: melodia sola, con flauto, seconda parte al flauto, ripresa
-  const FORM = [[A, HA, 'cetra'], [A, HA, 'insieme'], [B, HB, 'flauto'], [A, HA, 'insieme']];
-  const BPM = 92, EIGHTH = 30 / BPM, LENGTH = FORM.length * 64 * EIGHTH;
+  const A = `D4:1 F4:1 A4:2 A4:1 Bb4:1 A4:2 G4:1 A4:1 Bb4:1 A4:3 F4:2 E4:1 G4:1 Bb4:2 Bb4:1 A4:1 G4:2 A4:1 G4:1 E4:1 F4:3 D4:2
+D5:1 D5:1 D5:2 C5:1 Bb4:1 A4:2 Bb4:1 A4:1 G4:1 Bb4:3 A4:2 A4:1 Bb4:1 G4:2 E4:1 F4:1 G4:2 F4:1 E4:1 C#4:1 D4:3 D4:2`;
+  const B = `D5:3 C5:1 D5:4 F5:2 E5:1 D5:1 C5:4 C5:3 Bb4:1 C5:4 D5:2 C5:1 Bb4:1 A4:4
+Bb4:3 A4:1 Bb4:2 D5:2 C5:2 Bb4:1 A4:1 G4:4 A4:1 Bb4:1 A4:1 G4:1 F4:1 E4:1 C#4:2 D4:6 -:2`;
+  const CHORD = { Dm: ['D3', 'A2', 'F3', 'A3'], Gm: ['G2', 'D3', 'G3', 'Bb3'], A: ['A2', 'E3', 'G3', 'C#4'], F: ['F2', 'C3', 'F3', 'A3'], Bb: ['Bb2', 'F3', 'F3', 'Bb3'], C: ['C3', 'G2', 'E3', 'Bb3'] };
+  // un accordo ogni mezza battuta
+  const HA = 'Dm Dm Gm Dm Gm Gm A Dm Bb Dm Gm Dm Gm A A Dm'.split(' '), HB = 'Bb Bb Dm F F F Bb F Gm Gm C C A A Dm Dm'.split(' ');
+  // Forma: melodia sola, con clarinetto, seconda parte, ripresa; due volte
+  const FORM = [[A, HA, 'cetra'], [A, HA, 'insieme'], [B, HB, 'clarinetto'], [A, HA, 'insieme'], [B, HB, 'insieme'], [A, HA, 'clarinetto']];
+  const BPM = 116, EIGHTH = 30 / BPM, LENGTH = FORM.length * 64 * EIGHTH;
 
   function render(rate = 24000) {
     const N = Math.round(LENGTH * rate), out = new Float32Array(N);
@@ -29,12 +31,12 @@ Bb4:1 A4:1 G4:1 A4:1 Bb4:1 C5:1 D5:2 C5:1 Bb4:1 A4:1 G4:1 A4:4 G4:1 A4:1 Bb4:1 A
         add(at + i, v * vol * Math.min(1, i / 40) * Math.min(1, (L - i) / 1500));
       }
     }
-    function flute(t, f, vol, len) {
+    function reed(t, f, vol, len) {
       const at = Math.round(t * rate), L = Math.round((len + .08) * rate); let ph = 0, air = 0;
       for (let i = 0; i < L; i++) {
         const s = i / rate, vib = 1 + .006 * Math.min(1, s * 3) * Math.sin(2 * Math.PI * 5.2 * s), env = Math.min(1, s / .06) * Math.min(1, (L - i) / (.09 * rate));
         ph += 2 * Math.PI * f * vib / rate; air = air * .8 + rnd() * .2;
-        add(at + i, (Math.sin(ph) + .22 * Math.sin(2 * ph) + .06 * Math.sin(3 * ph) + air * .06) * vol * env);
+        add(at + i, (Math.sin(ph) + .06 * Math.sin(2 * ph) + .3 * Math.sin(3 * ph) + .1 * Math.sin(5 * ph) + air * .04) * vol * env);
       }
     }
     function drum(t, deep, vol) {
@@ -46,14 +48,15 @@ Bb4:1 A4:1 G4:1 A4:1 Bb4:1 C5:1 D5:2 C5:1 Bb4:1 A4:1 G4:1 A4:4 G4:1 A4:1 Bb4:1 A
       const start = part * 64 * EIGHTH; let t = start;
       melody.split(/\s+/).forEach(x => { const [n, d] = x.split(':'), len = d * EIGHTH;
         if (n !== '-') {
-          if (who !== 'flauto') pluck(t, hz(n), .5, Math.max(len, .5) + .5);
-          if (who !== 'cetra') flute(t, hz(n) * (who === 'insieme' && part === 1 ? 2 : 1), who === 'flauto' ? .2 : .07, len * .94);
+          if (who !== 'clarinetto') pluck(t, hz(n), .5, Math.max(len, .5) + .5);
+          if (who !== 'cetra') reed(t, hz(n), who === 'clarinetto' ? .19 : .09, len * .9);
         }
         t += len; });
-      harmony.forEach((c, bar) => { const b = start + bar * 8 * EIGHTH, [r, x, y, z] = CHORD[c].map(hz);
-        pluck(b, r, .5, 2); pluck(b + 4 * EIGHTH, x, .32, 1.2);
-        [y, z, x, z, y, z].forEach((f, i) => pluck(b + [1, 2, 3, 5, 6, 7][i] * EIGHTH, f, who === 'flauto' ? .2 : .1, .8));
-        if (part) { drum(b, true, .3); drum(b + 3 * EIGHTH, false, .1); drum(b + 4 * EIGHTH, true, .2); drum(b + 6 * EIGHTH, false, .12); drum(b + 7 * EIGHTH, false, .06); } });
+      harmony.forEach((c, half) => { const b = start + half * 4 * EIGHTH, [root, fifth, y, z] = CHORD[c].map(hz);
+        // basso sul battere, accordi in levare
+        pluck(b, root, .5, .9); pluck(b + 2 * EIGHTH, fifth, .32, .8);
+        [1, 3].forEach(k => [y, z].forEach((f, i) => pluck(b + k * EIGHTH + i * .012, f, .15, .35)));
+        if (part) { drum(b, true, .3); drum(b + 2 * EIGHTH, true, .16); drum(b + EIGHTH, false, .07); drum(b + 3 * EIGHTH, false, .12); if (half % 2) drum(b + 3.5 * EIGHTH, false, .06); } });
     });
     // Riverbero leggero, circolare come il brano
     const wet = new Float32Array(N);

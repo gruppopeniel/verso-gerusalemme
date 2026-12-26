@@ -27,7 +27,7 @@ Raccogliere i sigilli della Bibbia (3, 4 o 6 secondo la durata), tornare a Gerus
 5. **Tornate a Gerusalemme.** Con i sigilli necessari (3, 4 o 6) si affronta la prova finale, su un argomento scelto dalle altre squadre. Chi la supera vince, a giro completato. Se i giri finiscono prima, contano i sigilli e poi i punti.
 
 ## Sorprese lungo la strada
-Tra un giro e l'altro (o ogni due giri, o mai: si sceglie nella preparazione) una sorpresa coinvolge tutte le squadre. Vale 200 punti e chi vince può usare di nuovo «Apri la Bibbia»; non dà sigilli.
+Le sorprese arrivano a caso tra un turno e l'altro, mai due volte di fila, e coinvolgono tutte le squadre. Nella preparazione si può scegliere di averne di più rare o nessuna. Ogni sorpresa vale 200 punti e chi la vince può usare di nuovo «Apri la Bibbia»; non dà sigilli.
 
 - **Rispondono tutti:** una domanda, tutti alzano il cartello.
 - **Corsa alla Bibbia:** vince chi trova e legge per primo il passo. Servono Bibbie di carta, una per squadra.
@@ -46,11 +46,11 @@ Impostazioni, nomi, partita in corso e prove già uscite restano salvati solo ne
 Su GitHub: **Settings → Pages → Deploy from a branch → `main` / `(root)` → Save**.
 
 ## Modificare le prove
-Sono tutte in `js/questions.js` (180 domande dirette, 36 «Chi sono?», 36 sequenze, 36 intrusi), una per riga; i commenti spiegano il formato. Dopo una modifica: `node --test tests/*.test.js`.
+Sono tutte in `js/questions.js` (360 domande dirette, 72 «Chi sono?», 72 sequenze, 72 intrusi), una per riga; i commenti spiegano il formato. Dopo una modifica: `node --test tests/*.test.js`.
 
 ## Testo biblico
-Le prove sono originali e rimandano ai passi, con la Riveduta 2020 come versione di riferimento. Non riportano versetti alla lettera. Prima dell'uso vanno confrontate con quella traduzione, soprattutto per nomi propri e numerazione.
+Le prove sono originali e rimandano ai passi senza riportare versetti alla lettera. Le grafie dei nomi seguono la Nuova Riveduta 2006 (Absalom, Capernaum, Mical, Iairo, Beer-Sceba…) e sono state confrontate con i capitoli citati.
 
-La musica di sottofondo è originale (`js/music.js`): una melodia nel modo ebraico *ahava rabbah*, calcolata dal browser. Si spegne con il pulsante della nota.
+La musica di sottofondo è originale (`js/music.js`): una danza nello spirito dei canti ebraici di festa come «L'shanah haba'ah birushalayim», di cui segue il ritmo delle parole ma non la melodia. È calcolata dal browser. Si spegne con il pulsante della nota.
 
 Caratteri IM Fell English e Alegreya: licenze nella cartella `fonts`.

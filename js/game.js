@@ -10,10 +10,11 @@
   // Sigilli necessari e numero massimo di giri
   const MODES = { breve: { goal: 3, rounds: 6 }, media: { goal: 4, rounds: 8 }, completa: { goal: 6, rounds: 12 } };
   // Ogni area della Bibbia ha due città
-  const CITIES = { Ebron: 0, Gerico: 0, Carmelo: 1, Ioppe: 1, Nazaret: 2, Cafarnao: 2, Damasco: 3, Cesarea: 3, Samaria: 4, 'Beer-Seba': 4, Tiro: 5, Nebo: 5 };
-  const ROADS = [['Beer-Seba', 'Ebron'], ['Ebron', HUB], [HUB, 'Gerico'], [HUB, 'Ioppe'], ['Ioppe', 'Cesarea'], [HUB, 'Samaria'], ['Samaria', 'Nazaret'], ['Cesarea', 'Carmelo'], ['Carmelo', 'Tiro'], ['Nazaret', 'Cafarnao'], ['Gerico', 'Cafarnao'], ['Cafarnao', 'Damasco'], ['Nazaret', 'Carmelo'], ['Tiro', 'Cafarnao'], ['Gerico', 'Nebo'], ['Nebo', 'Damasco'], ['Beer-Seba', 'Ioppe']];
-  // Sorprese tra un giro e l'altro: coinvolgono sempre tutte le squadre
-  const EVENTS = { tutti: 'Rispondono tutti', corsa: 'Corsa alla Bibbia', mimo: 'Senza parole', catena: 'La catena', coro: 'Tutta la sala' }, PRIZE = 200;
+  const CITIES = { Ebron: 0, Gerico: 0, Carmelo: 1, Ioppe: 1, Nazaret: 2, Capernaum: 2, Damasco: 3, Cesarea: 3, Samaria: 4, 'Beer-Sceba': 4, Tiro: 5, Nebo: 5 };
+  const ROADS = [['Beer-Sceba', 'Ebron'], ['Ebron', HUB], [HUB, 'Gerico'], [HUB, 'Ioppe'], ['Ioppe', 'Cesarea'], [HUB, 'Samaria'], ['Samaria', 'Nazaret'], ['Cesarea', 'Carmelo'], ['Carmelo', 'Tiro'], ['Nazaret', 'Capernaum'], ['Gerico', 'Capernaum'], ['Capernaum', 'Damasco'], ['Nazaret', 'Carmelo'], ['Tiro', 'Capernaum'], ['Gerico', 'Nebo'], ['Nebo', 'Damasco'], ['Beer-Sceba', 'Ioppe']];
+  // Sorprese: arrivano a caso tra un turno e l'altro e coinvolgono sempre tutte le squadre.
+  // Per ogni frequenza: quante in media per giro e dopo quanti giri senza sorprese ne arriva una di sicuro
+  const EVENTS = { tutti: 'Rispondono tutti', corsa: 'Corsa alla Bibbia', mimo: 'Senza parole', catena: 'La catena', coro: 'Tutta la sala' }, PRIZE = 200, CHANCE = { 1: [.7, 2.5], 2: [.35, 5] };
   const near = {};
   ROADS.forEach(([a, b]) => { (near[a] = near[a] || []).push(b); (near[b] = near[b] || []).push(a); });
   const byId = {};
@@ -40,7 +41,7 @@
 
   function create({ teams, mode = 'media', surprises = 0, lots = false, seen = [], rng = Math.random }) {
     if (teams.length < 2 || teams.length > 6) throw new Error('Servono da 2 a 6 squadre');
-    const s = { version: 2, phase: lots ? 'lots' : 'map', drawn: false, ...MODES[mode], round: 1, turn: 0, seen: seen.slice(), used: [], cities: {}, surprises, deck: [], event: null, told: [],
+    const s = { version: 3, phase: lots ? 'lots' : 'map', drawn: false, ...MODES[mode], round: 1, turn: 0, seen: seen.slice(), used: [], cities: {}, surprises, quiet: 0, deck: [], event: null, told: [],
       teams: teams.map(t => ({ name: t.name, emblem: t.emblem, score: 0, seals: [], city: HUB, bible: true, barnaba: true, finished: false })) };
     Object.keys(CITIES).forEach(c => { s.cities[c] = { type: null, won: 0 }; });
     Object.keys(CITIES).forEach(c => assign(s, c, rng));
@@ -152,13 +153,21 @@
     if (++s.turn === s.teams.length) {
       s.turn = 0;
       if (s.teams.some(t => t.finished) || s.round === s.rounds) s.phase = 'end';
-      else if (s.round++ && s.surprises && (s.round - 1) % s.surprises === 0) prepareEvent(s, rng);
+      else s.round++;
     }
+    if (s.phase === 'map' && surprise(s, rng)) prepareEvent(s, rng);
     return true;
   }
   const restock = (s, rng) => Object.keys(CITIES).forEach(c => { if (!stocked(s, s.cities[c].type, CITIES[c])) assign(s, c, rng); });
 
   // ---------- Sorprese ----------
+  // Mai in due turni di fila; il caso non dipende dal numero di squadre, ma solo dai giri
+  function surprise(s, rng) {
+    s.quiet++;
+    if (!s.surprises || s.quiet < 2) return false;
+    const [perRound, limit] = CHANCE[s.surprises], n = s.teams.length;
+    return s.quiet >= Math.ceil(limit * n) || rng() < perRound / n;
+  }
   // La sorpresa resta sigillata (step 'closed') sulla mappa finché l'animatore non la apre
   function prepareEvent(s, rng = Math.random, type) {
     if (!s.deck.length) s.deck = s.told.length ? shuffle(Object.keys(EVENTS), rng) : ['tutti', ...shuffle(Object.keys(EVENTS).slice(1), rng)];
@@ -174,7 +183,7 @@
       const all = BANK.events[type].map((_, i) => i), free = all.filter(i => !s.told.includes(type + i)), list = free.length ? free : all;
       ev.n = list[Math.floor(rng() * list.length)]; s.told.push(type + ev.n);
     }
-    s.event = ev;
+    s.event = ev; s.quiet = 0;
   }
   function openEvent(s) { if (!s.event || s.phase !== 'map') return false; s.phase = 'event'; s.event.step = 'intro'; return true; }
   const content = s => s.event.type === 'tutti' ? resolve(s.event.item) : BANK.events[s.event.type][s.event.n];
