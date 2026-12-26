@@ -12,6 +12,8 @@
   // Ogni area della Bibbia ha due città
   const CITIES = { Ebron: 0, Gerico: 0, Carmelo: 1, Ioppe: 1, Nazaret: 2, Cafarnao: 2, Damasco: 3, Cesarea: 3, Samaria: 4, 'Beer-Seba': 4, Tiro: 5, Nebo: 5 };
   const ROADS = [['Beer-Seba', 'Ebron'], ['Ebron', HUB], [HUB, 'Gerico'], [HUB, 'Ioppe'], ['Ioppe', 'Cesarea'], [HUB, 'Samaria'], ['Samaria', 'Nazaret'], ['Cesarea', 'Carmelo'], ['Carmelo', 'Tiro'], ['Nazaret', 'Cafarnao'], ['Gerico', 'Cafarnao'], ['Cafarnao', 'Damasco'], ['Nazaret', 'Carmelo'], ['Tiro', 'Cafarnao'], ['Gerico', 'Nebo'], ['Nebo', 'Damasco'], ['Beer-Seba', 'Ioppe']];
+  // Sorprese tra un giro e l'altro: coinvolgono sempre tutte le squadre
+  const EVENTS = { tutti: 'Rispondono tutti', corsa: 'Corsa alla Bibbia', mimo: 'Senza parole', catena: 'La catena', coro: 'Tutta la sala' }, PRIZE = 200;
   const near = {};
   ROADS.forEach(([a, b]) => { (near[a] = near[a] || []).push(b); (near[b] = near[b] || []).push(a); });
   const byId = {};
@@ -36,9 +38,9 @@
     return a;
   }
 
-  function create({ teams, mode = 'media', seen = [], rng = Math.random }) {
+  function create({ teams, mode = 'media', surprises = 0, seen = [], rng = Math.random }) {
     if (teams.length < 2 || teams.length > 6) throw new Error('Servono da 2 a 6 squadre');
-    const s = { version: 2, phase: 'map', ...MODES[mode], round: 1, turn: 0, seen: seen.slice(), used: [], cities: {},
+    const s = { version: 2, phase: 'map', ...MODES[mode], round: 1, turn: 0, seen: seen.slice(), used: [], cities: {}, surprises, deck: [], event: null, told: [],
       teams: teams.map(t => ({ name: t.name, emblem: t.emblem, score: 0, seals: [], city: HUB, bible: true, barnaba: true, finished: false })) };
     Object.keys(CITIES).forEach(c => { s.cities[c] = { type: null, won: 0 }; });
     Object.keys(CITIES).forEach(c => assign(s, c, rng));
@@ -64,10 +66,10 @@
   }
   function travel(s, city) {
     const d = destinations(s).find(x => x.city === city);
-    if (s.phase !== 'map' || ready(s) || !d) return false;
+    if (s.phase !== 'map' || s.event || ready(s) || !d) return false;
     s.from = team(s).city; s.march = d.steps === 2; team(s).city = city; s.phase = 'level'; return true;
   }
-  function goFinal(s) { if (s.phase !== 'map' || !ready(s)) return false; s.from = team(s).city; team(s).city = HUB; s.phase = 'final'; return true; }
+  function goFinal(s) { if (s.phase !== 'map' || s.event || !ready(s)) return false; s.from = team(s).city; team(s).city = HUB; s.phase = 'final'; return true; }
 
   function draw(s, type, area, level, rng) {
     // Se una casella è esaurita si passa a un'altra prova della stessa area e dello stesso livello
@@ -88,8 +90,9 @@
   function startFinal(s, area, rng = Math.random) { s.level = 'intermedio'; s.final = true; s.ally = null; s.finalArea = area; draw(s, 'diretta', area, 'intermedio', rng); }
   function redraw(s, rng = Math.random) { const q = byId[s.item.id]; draw(s, q.type, q.area, q.level, rng); }
 
-  function trial(s) {
-    const q = byId[s.item.id], order = s.item.order;
+  const trial = s => resolve(s.item);
+  function resolve(item) {
+    const q = byId[item.id], order = item.order;
     return { ...q, options: order.map(i => q.options[i]), right: LETTERS[order.indexOf(0)], sequence: [0, 1, 2, 3].map(i => LETTERS[order.indexOf(i)]) };
   }
   function useBible(s) { if (s.phase !== 'trial' || s.step !== 'think' || !team(s).bible) return false; team(s).bible = false; return true; }
@@ -137,19 +140,63 @@
       seals.forEach(i => s.teams[i].seals.push(CITIES[city]));
       if (seals.length) s.cities[city].won++;
       assign(s, city, rng);
-      Object.keys(CITIES).forEach(c => { if (!stocked(s, s.cities[c].type, CITIES[c])) assign(s, c, rng); });
+      restock(s, rng);
     }
     s.item = null; s.phase = 'map';
     if (++s.turn === s.teams.length) {
       s.turn = 0;
-      if (s.teams.some(t => t.finished) || s.round === s.rounds) s.phase = 'end'; else s.round++;
+      if (s.teams.some(t => t.finished) || s.round === s.rounds) s.phase = 'end';
+      else if (s.round++ && s.surprises && (s.round - 1) % s.surprises === 0) prepareEvent(s, rng);
     }
     return true;
   }
+  const restock = (s, rng) => Object.keys(CITIES).forEach(c => { if (!stocked(s, s.cities[c].type, CITIES[c])) assign(s, c, rng); });
+
+  // ---------- Sorprese ----------
+  // La sorpresa resta sigillata (step 'closed') sulla mappa finché l'animatore non la apre
+  function prepareEvent(s, rng = Math.random, type) {
+    if (!s.deck.length) s.deck = s.told.length ? shuffle(Object.keys(EVENTS), rng) : ['tutti', ...shuffle(Object.keys(EVENTS).slice(1), rng)];
+    if (s.deck[0] === s.lastEvent) s.deck.push(s.deck.shift());
+    type = type || s.deck.shift(); s.lastEvent = type;
+    const ev = { type, step: 'closed', win: null, votes: s.teams.map(() => null), out: [], found: [], turn: ranking(s).at(-1) };
+    if (type === 'tutti') {
+      const pool = Object.values(BANK.items.diretta).flatMap(a => a.semplice.concat(a.intermedio)), free = pool.filter(q => !s.used.includes(q.id)), list = free.length ? free : pool, fresh = list.filter(q => !s.seen.includes(q.id));
+      const from = fresh.length ? fresh : list, q = from[Math.floor(rng() * from.length)];
+      ev.item = { id: q.id, order: shuffle([0, 1, 2, 3], rng) };
+      s.seen = s.seen.filter(id => id !== q.id).concat(q.id); s.used.push(q.id); s.told.push(q.id); restock(s, rng);
+    } else {
+      const all = BANK.events[type].map((_, i) => i), free = all.filter(i => !s.told.includes(type + i)), list = free.length ? free : all;
+      ev.n = list[Math.floor(rng() * list.length)]; s.told.push(type + ev.n);
+    }
+    s.event = ev;
+  }
+  function openEvent(s) { if (!s.event || s.phase !== 'map') return false; s.phase = 'event'; s.event.step = 'intro'; return true; }
+  const content = s => s.event.type === 'tutti' ? resolve(s.event.item) : BANK.events[s.event.type][s.event.n];
+  const coroGoal = s => Math.max(5, content(s).items.length - 2);
+  const alive = s => s.teams.map((t, i) => i).filter(i => !s.event.out.includes(i));
+  function pass(s) { const n = s.teams.length; do s.event.turn = (s.event.turn + 1) % n; while (s.event.out.includes(s.event.turn)); }
+  function knockOut(s) { s.event.out.push(s.event.turn); pass(s); if (alive(s).length === 1) s.event.step = 'done'; }
+  function reopenEvent(s) { if (s.event.type === 'catena') s.event.turn = s.event.out.pop(); s.event.step = 'play'; }
+  function eventWinners(s) {
+    const ev = s.event, all = s.teams.map((t, i) => i);
+    if (ev.step !== 'done') return [];
+    if (ev.type === 'tutti') { const r = content(s).right; return all.filter(i => ev.votes[i] === r); }
+    if (ev.type === 'coro') return ev.found.length >= coroGoal(s) ? all : [];
+    if (ev.type === 'catena') return alive(s);
+    if (ev.win === null) return [];
+    return ev.type === 'mimo' ? all.filter(i => i === ev.win || i === ev.turn) : [ev.win];
+  }
+  // Premio: punti e, se era già stato usato, di nuovo l'aiuto della Bibbia
+  function closeEvent(s) {
+    if (s.phase !== 'event') return false;
+    eventWinners(s).forEach(i => { s.teams[i].score += PRIZE; s.teams[i].bible = true; });
+    s.event = null; s.phase = 'map'; return true;
+  }
+
   // Prima chi ha superato la prova finale, poi i sigilli, poi i punti
   const cmp = (a, b) => b.finished - a.finished || (a.finished ? 0 : b.seals.length - a.seals.length) || b.score - a.score;
   const ranking = s => s.teams.map((t, i) => i).sort((a, b) => cmp(s.teams[a], s.teams[b]));
   const winners = s => { const r = ranking(s); return r.filter(i => cmp(s.teams[i], s.teams[r[0]]) === 0); };
 
-  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, byId, routes, create, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, trial, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners };
+  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, byId, routes, create, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, trial, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners, EVENTS, PRIZE, prepareEvent, openEvent, content, coroGoal, alive, pass, knockOut, reopenEvent, eventWinners, closeEvent };
 });

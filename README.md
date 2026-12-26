@@ -22,7 +22,19 @@ Servono un computer, un proiettore, un animatore e, per ogni squadra, i cartelli
 4. **Raccogliete i sigilli**, uno per area della Bibbia. In una città già conquistata una volta il sigillo richiede almeno il livello Intermedio; dalla terza conquista serve Esperto.
 5. **Tornate a Gerusalemme.** Con i sigilli necessari (3, 4 o 6) si affronta la prova finale, su un argomento scelto dalle altre squadre. Chi la supera vince, a giro completato. Se i giri finiscono prima, contano i sigilli e poi i punti.
 
-Aiuti, una volta a partita: **Apri la Bibbia** (60 secondi di ricerca) e **Barnaba** (solo con almeno tre squadre: ci si allea con un'altra squadra e si dà una sola risposta, decisa insieme: se è giusta, punti pieni a entrambe e il sigillo a chi ne ha diritto; l'alleata non alza il cartello in quella prova).
+## Sorprese lungo la strada
+Tra un giro e l'altro (o ogni due giri, o mai: si sceglie nella preparazione) una sorpresa coinvolge tutte le squadre. Vale 200 punti e chi vince può usare di nuovo «Apri la Bibbia»; non dà sigilli.
+
+- **Rispondono tutti:** una domanda, tutti alzano il cartello.
+- **Corsa alla Bibbia:** vince chi trova e legge per primo il passo. Servono Bibbie di carta, una per squadra.
+- **Senza parole:** la squadra ultima in classifica mima una scena. Vincono chi indovina e chi mima.
+- **La catena:** una parola a testa, senza ripetizioni; chi si blocca esce.
+- **Tutta la sala:** un elenco da completare insieme in 60 secondi; vincono tutti o nessuno.
+
+L'animatore può sempre saltarla. Passi, scene, categorie ed elenchi si modificano in fondo a `js/questions.js`.
+
+## Aiuti
+Una volta a partita: **Apri la Bibbia** (60 secondi di ricerca) e **Barnaba** (solo con almeno tre squadre: ci si allea con un'altra squadra e si dà una sola risposta, decisa insieme: se è giusta, punti pieni a entrambe e il sigillo a chi ne ha diritto; l'alleata non alza il cartello in quella prova).
 
 Impostazioni, nomi, partita in corso e prove già uscite restano salvati solo nel browser usato.
 

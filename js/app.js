@@ -10,9 +10,9 @@ const store = {
   del(k) { try { localStorage.removeItem('versogerusalemme.' + k); } catch { /* idem */ } }
 };
 const EMBLEMS = [['Lampada', 'lamp', '#b3382c'], ['Ulivo', 'leaf', '#2d6b3f'], ['Ancora', 'anchor', '#255f94'], ['Stella', 'star', '#7a4391'], ['Barca', 'boat', '#a8620c'], ['Pesce', 'fish', '#3d5058']];
-const prefs = Object.assign({ sound: true, motion: true, timer: 45, mode: 'media', count: 4, names: [] }, store.get('prefs', {}));
+const prefs = Object.assign({ sound: true, motion: true, timer: 45, mode: 'media', surprises: 1, count: 4, names: [] }, store.get('prefs', {}));
 const load = () => { const g = store.get('game', null);
-  try { if (!g || g.version !== 2 || g.phase === 'end' || !(g.teams.length >= 2)) return null; if (g.item) G.trial(g); return g; } catch { return null; } };
+  try { if (!g || g.version !== 2 || g.phase === 'end' || !(g.teams.length >= 2)) return null; if (g.item) G.trial(g); if (g.event) G.content(g); return g; } catch { return null; } };
 let game = load(), saved = null, screen = 'home', ui = {}, clock = null, moving = false;
 const demo = () => !!(game && game.demo);
 const savePrefs = () => store.set('prefs', prefs);
@@ -37,6 +37,10 @@ const P = {
   mute: '<path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
   full: '<path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   gear: '<path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>',
+  horn: '<path d="M2 9c8 1 12-1 18-7l2 14c-5-3-9-4-13-2l1 6H6l-1-6-3-1z"/>',
+  mask: '<path fill-rule="evenodd" d="M3 3c6 2 12 2 18 0 1 10-2 17-9 19C5 20 2 13 3 3zm3 6c1.500-1.500 3.500-1.500 5 0-1.500 1-3.500 1-5 0zm7 0c1.500-1.500 3.500-1.500 5 0-1.500 1-3.500 1-5 0zm-5 5c2 3 6 3 8 0-2.500 1-5.500 1-8 0z"/>',
+  chain: '<g fill="none" stroke="currentColor" stroke-width="2.600"><rect x="1.500" y="8" width="12" height="8" rx="4"/><rect x="10.500" y="8" width="12" height="8" rx="4"/></g>',
+  gift: '<path fill-rule="evenodd" d="M3 4h18v16H3zm2.500 2L12 11.500 18.500 6zM12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>',
   home: '<path d="M12 2L1 12h3v9h6v-6h4v6h6v-9h3z"/>'
 };
 const icon = (n, attr = 'class="i"') => `<svg ${attr} viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -56,7 +60,7 @@ function tone(notes, type = 'triangle', len = .16, gap = .11) {
       o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); });
   } catch { /* audio non disponibile */ }
 }
-const sfx = { tap: () => tone([330], 'sine', .07), go: () => tone([294, 392]), step: () => tone([196, 220, 196, 220], 'sine', .08, .2), tick: () => tone([700], 'sine', .05), time: () => tone([392, 330, 262], 'triangle', .3, .2), others: () => tone([440, 554]), right: () => tone([392, 494, 587, 784], 'triangle', .35), wrong: () => tone([262, 233], 'sine', .35, .2), stamp: () => tone([98, 82], 'square', .12, .05), win: () => tone([392, 392, 494, 587, 494, 587, 784], 'triangle', .45, .16) };
+const sfx = { tap: () => tone([330], 'sine', .07), go: () => tone([294, 392]), step: () => tone([196, 220, 196, 220], 'sine', .08, .2), tick: () => tone([700], 'sine', .05), time: () => tone([392, 330, 262], 'triangle', .3, .2), others: () => tone([440, 554]), right: () => tone([392, 494, 587, 784], 'triangle', .35), wrong: () => tone([262, 233], 'sine', .35, .2), stamp: () => tone([98, 82], 'square', .12, .05), horn: () => tone([196, 294, 392, 392], 'sawtooth', .28, .17), win: () => tone([392, 392, 494, 587, 494, 587, 784], 'triangle', .45, .16) };
 
 function stopClock() { clearInterval(clock); clock = null; }
 function startClock(sec) {
@@ -86,7 +90,7 @@ function pawnXY(i) {
 }
 const place = (el, [x, y]) => el.setAttribute('transform', `translate(${x} ${y})`);
 function drawMap() {
-  const on = game && screen === 'play', D = on && game.phase === 'map' && !moving && !G.ready(game) ? G.destinations(game) : [];
+  const on = game && screen === 'play', D = on && game.phase === 'map' && !moving && !game.event && !G.ready(game) ? G.destinations(game) : [];
   const step = {}; // strade da evidenziare
   if (D.length) { const r = G.routes(G.team(game).city); D.slice().sort((a, b) => b.steps - a.steps).forEach(d => r[d.city].path.slice(1).forEach((c, i) => { const k = roadIndex(r[d.city].path[i], c); step[k] = Math.min(step[k] || 9, d.steps); })); }
   roads.forEach((el, i) => el.setAttribute('class', 'road ' + (step[i] === 1 ? 'on' : step[i] === 2 ? 'far' : '')));
@@ -151,6 +155,7 @@ const NEED = ['', 'sigillo da Intermedio', 'sigillo solo a Esperto'];
 const side = {
   map: () => {
     if (moving) return head(n => `${n} in viaggio…`) + teamsHTML();
+    if (game.event) return `<div class="head"><div><small>Comincia il giro ${game.round} di ${game.rounds}</small><h1>C'è una sorpresa!</h1></div></div><button class="parcel" data-act="ev-open" data-primary><span class="wax">${icon('gift')}</span><b>Aprite la sorpresa</b><span>Coinvolge tutte le squadre e vale ${G.PRIZE} punti</span></button>` + teamsHTML();
     if (G.ready(game)) return head(n => `${n}, la strada è aperta!`) + `<p class="what">Avete i sigilli necessari. Vi aspetta la prova finale a Gerusalemme: chi la supera vince, a giro completato.</p><button class="btn" data-act="gofinal" data-primary>Andate a Gerusalemme</button>` + teamsHTML();
     const D = G.destinations(game), li = d => `<li><button data-act="travel" data-city="${d.city}" ${allowed(d.city) ? '' : 'disabled style="opacity:.4"'}>${seal(d.area, !d.has)}<div><b>${d.city}</b> <span>${G.TYPES[d.type]}</span></div><em>${d.has ? 'solo punti' : NEED[d.sealLevel] || (d.steps === 1 ? 'sigillo libero' : '')}</em></button></li>`;
     const far = D.filter(d => d.steps === 2);
@@ -204,15 +209,64 @@ function trialHTML() {
   if (!demo() && !done) h += `<div class="mini">${s.teams.map(m => `<div>${tk(m.emblem)}${esc(m.name)}: ${pts(m.score)}</div>`).join('')}</div>`;
   return h + '</section>';
 }
+// ---------- Sorprese lungo la strada ----------
+const EVENT = {
+  tutti: { icon: 'horn', how: 'Una sola domanda per tutte le squadre. Al segnale alzate insieme il cartello: chi ha ragione vince.' },
+  corsa: { icon: 'book', how: 'Bibbie chiuse e sollevate in alto, telefoni in tasca. Compare un passo: vince la prima squadra che lo trova e lo legge ad alta voce.' },
+  mimo: { icon: 'mask', how: n => `Una persona di ${n}, ultima in classifica, mima una scena biblica senza parlare. Tutti possono indovinare. Vincono chi indovina e la squadra di chi mima.` },
+  catena: { icon: 'chain', how: 'A turno ogni squadra dice una parola della categoria, senza ripetizioni e in 10 secondi. Chi sbaglia o si blocca esce. Vince l\'ultima rimasta.' },
+  coro: { icon: 'people', how: 'Per una volta giocate tutti insieme. Completate l\'elenco in 60 secondi: se la sala raggiunge l\'obiettivo, vincono tutte le squadre.' }
+};
+const eventTime = t => ({ tutti: prefs.timer, coro: 60, catena: 10 }[t] || 0);
+const teamPick = (act, on) => game.teams.map((t, i) => `<button data-act="${act}" data-v="${i}" aria-pressed="${on === i}">${tk(t.emblem)}${esc(t.name)}</button>`).join('');
+function eventHTML() {
+  const s = game, ev = s.event, E = EVENT[ev.type], c = G.content(s), done = ev.step === 'done', actor = s.teams[ev.turn];
+  let h = `<section class="page event ${ev.type} ${ev.step} ${ui.still ? '' : 'enter'} ${ui.shown ? 'shown' : ''}">`;
+  if (ev.step === 'intro') return h + `<div class="mid"><span class="wax">${icon(E.icon)}</span><p class="lead">Sorpresa lungo la strada</p><h2>${G.EVENTS[ev.type]}</h2><p class="how">${typeof E.how === 'function' ? E.how(`<b>${esc(actor.name)}</b>`) : E.how}</p><p class="prize">Premio: ${G.PRIZE} punti. Chi vince e ha già usato «Apri la Bibbia» può usarla di nuovo.</p><div class="row mid"><button class="btn" data-act="ev-start" data-primary>Cominciamo</button><button class="btn link" data-act="ev-skip">Salta</button></div></div></section>`;
+  h += `<div class="top"><span class="k">${G.EVENTS[ev.type]}</span><span>${G.PRIZE} punti</span>${!done && ui.time !== undefined ? `<span class="clock ${ui.time <= 5 ? 'low' : ''}" role="timer">${ui.time || 'Tempo!'}</span>` : ''}</div>`;
+  const end = (label, off) => `<button class="btn" data-act="ev-done" ${off ? 'disabled' : ''}>${label}</button>`;
+  if (ev.type === 'tutti') {
+    h += `<h2>${esc(c.question)}</h2><ul class="opts ${ui.deal ? 'deal' : ''}">${c.options.map((x, i) => { const l = G.LETTERS[i]; return `<li><div class="opt ${done ? l === c.right ? 'yes' : 'no' : ''}"><span class="L ${l}">${l}</span>${esc(x)}</div></li>`; }).join('')}</ul>`;
+    if (done) h += `<div class="answer">${esc(c.note)} <b>${esc(c.ref)}</b></div>`;
+    else h += `<div class="box"><h3>Tre, due, uno: su i cartelli!</h3><div class="votes">${s.teams.map((t, i) => voteRow(i, G.LETTERS.map(l => `<button class="${l}" data-act="ev-vote" data-i="${i}" data-v="${l}" aria-pressed="${ev.votes[i] === l}">${l}</button>`).join(''))).join('')}</div></div><div class="row">${end('Mostra la risposta')}</div>`;
+  }
+  if (ev.type === 'corsa') {
+    if (ev.open) h += `<p class="verse">${esc(c)}</p>`;
+    else h += ui.count ? `<p class="verse count">${ui.count}</p>` : `<p class="verse small">Bibbie in alto!</p><div class="row mid"><button class="btn" data-act="ev-go" data-primary>Mostra il passo</button></div>`;
+    if (ev.open && !done) h += `<div class="box"><h3>Chi lo ha letto per primo?</h3><div class="pal">${teamPick('ev-win', ev.win)}</div></div><div class="row">${end('Assegna il premio', ev.win === null)}<button class="btn link" data-act="ev-none">Nessuno lo ha trovato</button></div>`;
+  }
+  if (ev.type === 'mimo') {
+    if (done) h += `<p class="verse small">${esc(c)}</p>`;
+    else if (ui.secret) h += `<p class="lead mid">Occhi chiusi! Guarda solo chi mima.</p><p class="verse">${esc(c)}</p>`;
+    else if (!ev.open) h += `<p class="verse small">Chiudete tutti gli occhi!</p><p class="lead mid">Deve guardare solo chi mima per ${esc(actor.name)}. La scena resta visibile 6 secondi, poi sparisce.</p><div class="row mid"><button class="btn" data-act="ev-secret" data-primary>Occhi chiusi, mostra la scena</button></div>`;
+    else h += `<p class="verse small">Aprite gli occhi: che scena è?</p><div class="box"><h3>Chi ha indovinato per primo?</h3><div class="pal">${teamPick('ev-win', ev.win)}</div></div><div class="row">${end('Mostra la scena e assegna il premio', ev.win === null)}<button class="btn link" data-act="ev-none">Nessuno ha indovinato</button><button class="btn link" data-act="ev-secret">Rivedi la scena, a occhi chiusi</button></div>`;
+  }
+  if (ev.type === 'catena') {
+    h += `<p class="verse small">${esc(c)}</p><div class="ring-teams">${s.teams.map((t, i) => `<div class="link ${ev.out.includes(i) ? 'out' : i === ev.turn ? 'cur' : ''}">${tk(t.emblem)}<b>${esc(t.name)}</b><span>${ev.out.includes(i) ? 'fuori' : done ? 'vince!' : i === ev.turn ? 'tocca a voi' : 'in gioco'}</span></div>`).join('')}</div>`;
+    if (!done) h += `<div class="row mid"><button class="btn" data-act="ev-pass" data-primary>Valida, avanti</button><button class="btn alt" data-act="ev-out">Fuori: errore, ripetizione o tempo</button></div>`;
+  }
+  if (ev.type === 'coro') {
+    const goal = G.coroGoal(s), n = ev.found.length;
+    h += `<h2>${esc(c.title)}</h2><p class="lead">${done ? `<b>${esc(c.ref)}</b>` : `Obiettivo: ${goal} su ${c.items.length}. L'animatore tocca le risposte che sente; la sala vede solo l'iniziale.`}</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(n, goal)}"><i style="transform:scaleX(${Math.min(1, n / goal)})"></i></div>
+      <div class="tiles">${c.items.map((x, i) => { const f = ev.found.includes(i); return `<button data-act="ev-tile" data-v="${i}" class="${f ? 'found' : done ? 'missed' : ''} ${ui.tile === i ? 'flip' : ''}" ${done ? 'disabled' : ''} aria-pressed="${f}">${f || done ? esc(x) : `${esc(x[0])}…`}</button>`; }).join('')}</div>`;
+    if (!done) h += `<div class="row"><b>${n >= goal ? 'Obiettivo raggiunto!' : `Trovate ${n} di ${goal}`}</b>${end(n >= goal ? 'Premio a tutti!' : 'Concludi')}</div>`;
+  }
+  if (done) {
+    const w = G.eventWinners(s);
+    h += `<div class="gain ${ui.shown ? 'pop' : ''}" role="status">${w.length ? w.map(i => `<span>${tk(s.teams[i].emblem)}<b>${esc(s.teams[i].name)} +${G.PRIZE}</b>${s.teams[i].bible ? '' : `e di nuovo ${icon('book')} Apri la Bibbia`}</span>`).join('') : '<span>Questa volta il premio resta sulla strada. Si riparte!</span>'}</div><div class="row"><button class="btn link" data-act="ev-back">Correggi</button><button class="btn" data-act="ev-close" data-primary>Riprendiamo il viaggio</button></div>`;
+  }
+  return h + '</section>';
+}
 const voteRow = (i, buttons) => `<div class="vote" role="group" aria-label="${esc(game.teams[i].name)}">${tk(game.teams[i].emblem)}<span class="n">${esc(game.teams[i].name)}</span>${buttons}</div>`;
 
-const RULES = [['mount', 'Viaggiate', 'A ogni turno scegliete una città. Con la marcia lunga arrivate più lontano, ma la prova è più difficile.'], ['scroll', 'Superate la prova', 'Chi è di turno risponde senza opzioni a Chi sono? e Risposta diretta. Poi gli altri alzano i cartelli.'], ['tree', 'Raccogliete i sigilli', 'Uno per area della Bibbia. Il numero necessario dipende dalla durata scelta.'], ['city', 'Tornate a Gerusalemme', 'Chi supera la prova finale vince. Se nessuno arriva in tempo, contano sigilli e punti.'], ['book', 'Apri la Bibbia', 'Una volta a partita: 60 secondi per cercare la risposta nel testo.'], ['people', 'Barnaba', 'Con almeno tre squadre, una volta a partita vi alleate con un\'altra squadra: una sola risposta, decisa insieme. Se è giusta, guadagnate entrambe.']];
+const RULES = [['mount', 'Viaggiate', 'A ogni turno scegliete una città. Con la marcia lunga arrivate più lontano, ma la prova è più difficile.'], ['scroll', 'Superate la prova', 'Chi è di turno risponde senza opzioni a Chi sono? e Risposta diretta. Poi gli altri alzano i cartelli.'], ['tree', 'Raccogliete i sigilli', 'Uno per area della Bibbia. Il numero necessario dipende dalla durata scelta.'], ['gift', 'Aprite le sorprese', 'Tra un giro e l\'altro: domande per tutti, corsa alla Bibbia, mimo e altre sfide con tutta la sala.'], ['city', 'Tornate a Gerusalemme', 'Chi supera la prova finale vince. Se nessuno arriva in tempo, contano sigilli e punti.'], ['book', 'Usate gli aiuti', 'Una volta a partita: 60 secondi con la Bibbia aperta oppure, con almeno tre squadre, Barnaba: vi alleate con un\'altra squadra e guadagnate entrambe.']];
 const sheets = {
   home: () => `<section class="home enter"><h1>Verso Gerusalemme</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="demo">Impara giocando</button><a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a></div></section>`,
   setup: () => `<form class="page setup enter" data-form="setup"><h2>Prepariamo il viaggio</h2>
     <fieldset><legend>Quante squadre?</legend>${seg('count', [2, 3, 4, 5, 6].map(n => [n, n]))}</fieldset>
     <fieldset><legend>Nomi delle squadre</legend><div class="names">${EMBLEMS.slice(0, prefs.count).map((e, i) => `<label>${tk(i)}<span class="sr">Squadra ${i + 1}</span><input maxlength="20" placeholder="${e[0]}" value="${esc(prefs.names[i] || '')}" autocomplete="off"></label>`).join('')}</div></fieldset>
     <fieldset><legend>Durata</legend>${seg('mode', Object.entries(G.MODES).map(([k, m]) => [k, `${MODE_NAMES[k]}: ${m.goal} sigilli, massimo ${m.rounds} giri`]))}</fieldset>
+    <fieldset><legend>Sorprese lungo la strada</legend>${seg('surprises', [[1, 'A ogni giro'], [2, 'Ogni due giri'], [0, 'Senza']])}</fieldset>
     <fieldset><legend>Tempo per ragionare</legend>${seg('timer', TIMERS)}</fieldset>
     ${game ? '<p style="margin-top:.8rem">Iniziando, la partita in sospeso verrà sostituita.</p>' : ''}
     <div class="row"><button class="btn alt" type="button" data-act="home">Indietro</button><button class="btn" type="submit" data-v="play" data-primary>Partiamo</button><button class="btn alt" type="submit" data-v="demo">Prima la spiegazione giocata</button></div></form>`,
@@ -229,14 +283,14 @@ function render() {
   document.body.classList.toggle('home-on', !play);
   $('#side').innerHTML = play && ['map', 'level', 'final'].includes(ph) ? (moving ? side.map() : side[ph]()) : '';
   const sheet = $('#sheet'); sheet.className = screen === 'home' ? 'clear' : '';
-  sheet.innerHTML = !play ? sheets[screen]() : ph === 'trial' ? trialHTML() : ph === 'end' ? sheets.end() : '';
+  sheet.innerHTML = !play ? sheets[screen]() : ph === 'trial' ? trialHTML() : ph === 'event' ? eventHTML() : ph === 'end' ? sheets.end() : '';
   $('#tools').innerHTML = (screen !== 'home' ? `<button class="tool" data-act="home" aria-label="Schermata iniziale" title="Schermata iniziale">${icon('home')}</button>` : '') +
     `<button class="tool" data-act="mute" aria-label="${prefs.sound ? 'Disattiva' : 'Attiva'} i suoni" title="Suoni">${icon(prefs.sound ? 'sound' : 'mute')}</button>` +
     (document.documentElement.requestFullscreen ? `<button class="tool" data-act="full" aria-label="Schermo intero" title="Schermo intero">${icon('full')}</button>` : '') +
     `<button class="tool" data-act="settings" aria-label="Impostazioni" title="Impostazioni">${icon('gear')}</button>`;
   drawMap();
   camera();
-  ui.still = ph === 'trial'; ui.fresh = ui.deal = ui.hit = ui.shown = false; ui.planted = null;
+  ui.still = ph === 'trial' || ph === 'event'; delete ui.tile; ui.fresh = ui.deal = ui.hit = ui.shown = false; ui.planted = null;
   const p = $('[data-primary]'); if (p) p.focus({ preventScroll: true });
 }
 
@@ -287,7 +341,7 @@ function endDemo() { game = saved; saved = null; stopClock(); moving = false; }
 const acts = {
   home() { stopClock(); moving = false; if (screen === 'setup') { readNames(); savePrefs(); } if (demo()) endDemo(); if (game && game.phase === 'end') game = null; screen = 'home'; ui = {}; render(); },
   setup() { if (game && game.phase === 'end') game = null; screen = 'setup'; ui = {}; render(); },
-  resume() { screen = 'play'; ui = {}; if (game.phase === 'trial' && game.step === 'think') startClock(prefs.timer); render(); },
+  resume() { screen = 'play'; ui = {}; if (game.phase === 'trial' && game.step === 'think') startClock(prefs.timer); if (game.phase === 'event' && game.event.step === 'play') eventClock(); render(); },
   demo() { startDemo('home'); },
   'rules-end'() { screen = ui.then === 'play' ? 'play' : 'home'; ui = {}; sfx.go(); render(); },
   travel(el) { if (moving || !allowed(el.dataset.city)) return; if (G.travel(game, el.dataset.city)) { save(); journey(game.from, () => { sfx.tap(); render(); scrollTo(0, 0); }); if (!moving) render(); } },
@@ -319,6 +373,22 @@ const acts = {
     if (game.phase === 'end') { store.set('seen', game.seen); store.del('game'); sfx.win(); render(); confetti(); } else { save(); render(); reward(won, G.CITIES[city], before); }
     scrollTo(0, 0);
   },
+  'ev-open'() { if (!G.openEvent(game)) return; save(); ui = {}; sfx.horn(); render(); scrollTo(0, 0); },
+  'ev-start'() { game.event.step = 'play'; ui = { deal: true }; eventClock(); save(); sfx.go(); render(); },
+  'ev-skip'() { G.closeEvent(game); stopClock(); ui = {}; save(); render(); },
+  'ev-vote'(el) { const i = +el.dataset.i, v = game.event.votes; v[i] = v[i] === el.dataset.v ? null : el.dataset.v; save(); sfx.tap(); el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', v[i] === b.dataset.v)); },
+  'ev-go'() { const mine = ui = { still: true }; let n = 3;
+    (function step() { if (ui !== mine || screen !== 'play') return; if (n) { ui.count = n--; sfx.tick(); render(); setTimeout(step, 900); } else { delete ui.count; game.event.open = true; save(); sfx.horn(); render(); } })(); },
+  'ev-secret'() { stopClock(); const mine = ui = { still: true, secret: true }; render();
+    setTimeout(() => { if (ui !== mine || screen !== 'play') return; game.event.open = true; ui.secret = false; startClock(60); save(); sfx.horn(); render(); }, 6000); },
+  'ev-win'(el) { const i = +el.dataset.v; game.event.win = game.event.win === i ? null : i; save(); sfx.tap(); render(); },
+  'ev-none'() { game.event.win = null; endEvent(); },
+  'ev-done'() { endEvent(); },
+  'ev-pass'() { G.pass(game); startClock(10); save(); sfx.tap(); render(); },
+  'ev-out'() { G.knockOut(game); if (game.event.step === 'done') endEvent(); else { startClock(10); save(); sfx.wrong(); render(); } },
+  'ev-tile'(el) { const i = +el.dataset.v, f = game.event.found, at = f.indexOf(i); if (at < 0) { f.push(i); ui.tile = i; f.length === G.coroGoal(game) ? sfx.right() : sfx.tap(); } else f.splice(at, 1); save(); render(); const b = $(`.tiles [data-v="${i}"]`); if (b) b.focus({ preventScroll: true }); },
+  'ev-back'() { G.reopenEvent(game); delete ui.time; save(); render(); },
+  'ev-close'() { const w = G.eventWinners(game), gains = game.teams.map((t, i) => w.includes(i) ? G.PRIZE : 0), before = game.teams.map(t => t.score); if (!G.closeEvent(game)) return; ui = {}; save(); sfx.go(); render(); reward({ gains, seals: [] }, 0, before); scrollTo(0, 0); },
   mute() { prefs.sound = !prefs.sound; savePrefs(); render(); },
   full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); },
   settings() { settings(); $('#settings').showModal(); },
@@ -331,6 +401,8 @@ const acts = {
     const again = $(`${box} [data-k="${el.dataset.k}"][data-v='${el.dataset.v}']`); if (again) again.focus();
   }
 };
+function eventClock() { const t = eventTime(game.event.type); if (t) startClock(t); else { stopClock(); delete ui.time; } }
+function endEvent() { stopClock(); delete ui.time; game.event.step = 'done'; ui.shown = true; save(); const w = G.eventWinners(game).length; w ? sfx.right() : sfx.wrong(); render(); $('#sheet').scrollTo(0, 0); if (w === game.teams.length) confetti(); }
 function verdict() { ui.shown = true; if (!game.ok) return sfx.wrong(); sfx.right(); ui.hit = G.outcome(game).seals.length > 0; if (G.outcome(game).seals.length) setTimeout(sfx.stamp, 350); }
 
 document.addEventListener('click', e => {
@@ -342,7 +414,7 @@ document.addEventListener('mouseover', hover); document.addEventListener('focusi
 document.addEventListener('submit', e => {
   if (!e.target.matches('[data-form=setup]')) return;
   e.preventDefault(); readNames(); savePrefs();
-  game = G.create({ mode: prefs.mode, seen: store.get('seen', []), teams: EMBLEMS.slice(0, prefs.count).map((em, i) => ({ name: prefs.names[i] || em[0], emblem: i })) });
+  game = G.create({ mode: prefs.mode, surprises: prefs.surprises, seen: store.get('seen', []), teams: EMBLEMS.slice(0, prefs.count).map((em, i) => ({ name: prefs.names[i] || em[0], emblem: i })) });
   save(); ui = {};
   if (e.submitter && e.submitter.dataset.v === 'demo') startDemo('play'); else { screen = 'play'; sfx.go(); render(); }
 });

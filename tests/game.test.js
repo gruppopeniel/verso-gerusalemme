@@ -61,11 +61,34 @@ test('prova finale: vince chi la supera, a giro completato', () => {
   G.travel(s, 'Gerico'); G.chooseLevel(s, 'semplice'); G.reveal(s); s.ok = false; G.next(s);
   assert.equal(s.phase, 'end'); assert.deepEqual(G.winners(s), [0]);
 });
+const withEvent = (type, n = 3) => { const s = G.create({ teams: teams(n) }); G.prepareEvent(s, Math.random, type); assert.equal(G.travel(s, 'Gerico'), false); assert.ok(G.openEvent(s)); s.event.step = 'play'; return s; };
+test('sorprese: frequenza, senza ripetizioni e prima quella con la domanda per tutti', () => {
+  for (const [freq, rounds] of [[0, []], [1, [2, 3, 4, 5, 6, 7, 8]], [2, [3, 5, 7]]]) {
+    const s = G.create({ teams: teams(2), surprises: freq }), got = [], types = [];
+    while (s.phase !== 'end') {
+      if (s.event) { got.push(s.round); types.push(s.event.type); assert.ok(G.content(s)); G.openEvent(s); assert.ok(G.closeEvent(s)); }
+      G.travel(s, G.destinations(s)[0].city); G.chooseLevel(s, 'esperto'); G.reveal(s); s.ok = false; G.next(s);
+    }
+    assert.deepEqual(got, rounds);
+    if (freq === 1) { assert.equal(types[0], 'tutti'); assert.equal(new Set(types.slice(0, 5)).size, 5); types.forEach((t, i) => assert.notEqual(t, types[i - 1])); }
+  }
+});
+test('sorprese: vincitori e premio', () => {
+  let s = withEvent('tutti'); const r = G.content(s).right, w = G.LETTERS.find(l => l !== r); s.event.votes = [r, w, r]; s.teams[0].bible = false;
+  assert.deepEqual(G.eventWinners(s), []); s.event.step = 'done'; assert.deepEqual(G.eventWinners(s), [0, 2]);
+  G.closeEvent(s); assert.deepEqual(s.teams.map(t => t.score), [200, 0, 200]); assert.ok(s.teams[0].bible); assert.equal(s.phase, 'map'); assert.equal(s.event, null);
+  s = withEvent('corsa'); s.event.win = 1; s.event.step = 'done'; assert.deepEqual(G.eventWinners(s), [1]);
+  s = withEvent('mimo'); s.event.step = 'done'; assert.deepEqual(G.eventWinners(s), []); s.event.win = s.event.turn; assert.equal(G.eventWinners(s).length, 1); s.event.win = (s.event.turn + 1) % 3; assert.equal(G.eventWinners(s).length, 2);
+  s = withEvent('coro'); s.event.found = Array.from({ length: G.coroGoal(s) - 1 }, (_, i) => i); s.event.step = 'done'; assert.deepEqual(G.eventWinners(s), []); s.event.found.push(99); assert.deepEqual(G.eventWinners(s), [0, 1, 2]);
+  s = withEvent('catena'); const first = s.event.turn; G.knockOut(s); assert.notEqual(s.event.turn, first); const second = s.event.turn; G.knockOut(s); assert.equal(s.event.step, 'done'); assert.equal(G.eventWinners(s).length, 1);
+  G.reopenEvent(s); assert.equal(s.event.turn, second); assert.equal(G.alive(s).length, 2); G.pass(s); assert.ok(!s.event.out.includes(s.event.turn));
+});
 test('simulazione: ogni partita finisce, senza ripetizioni, anche dopo il salvataggio', () => {
   for (const mode of Object.keys(G.MODES)) for (const n of [2, 4, 6]) { let turns = 0, fin = 0; const N = 60;
     for (let k = 0; k < N; k++) {
-      let s = G.create({ teams: teams(n), mode });
+      let s = G.create({ teams: teams(n), mode, surprises: 1 });
       while (s.phase !== 'end') {
+        if (s.event) { G.openEvent(s); G.closeEvent(s); }
         s = JSON.parse(JSON.stringify(s));
         if (G.ready(s)) { G.goFinal(s); G.startFinal(s, Math.floor(Math.random() * 6)); }
         else { const d = G.destinations(s), good = d.filter(x => !x.has); const x = good[0] || d[0]; G.travel(s, x.city);

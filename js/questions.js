@@ -329,6 +329,63 @@ Object.entries({ diretta: STAGES.map(s => s.q), chi: CHI, ordine: ORDINE, intrus
     return [level, lines.map((l, n) => ({ id: `${type}-${area}-${level}-${n}`, type, area, level, ...TYPES[type](l.split('|')) }))];
   })));
 });
-const bank = { areas: STAGES.map(({ name, topic, icon }) => ({ name, topic, icon })), items };
+// SORPRESE LUNGO LA STRADA. Una voce per riga, si possono aggiungere o togliere liberamente.
+const lines = t => t.split('\n');
+const events = {
+  // Passi da trovare e leggere ad alta voce
+  corsa: lines(`Sofonia 3:17
+Michea 6:8
+Rut 1:16
+Lamentazioni 3:22-23
+Neemia 8:10
+2 Timoteo 1:7
+Abacuc 3:18
+Ebrei 4:12
+Zaccaria 4:6
+Ecclesiaste 4:12
+Tito 3:5
+Naum 1:7
+Ester 4:14
+3 Giovanni 4
+Esdra 7:10
+Filippesi 4:13`),
+  // Scene da mimare senza parlare
+  mimo: lines(`Davide affronta Golia
+Noè fa entrare gli animali nell'arca
+Giona e il grande pesce
+Zaccheo sale sul sicomoro
+Sansone abbatte le colonne
+Mosè davanti al pruno ardente
+Daniele nella fossa dei leoni
+Elia nutrito dai corvi
+Balaam e l'asina che parla
+Pietro cammina sull'acqua
+Il figlio prodigo tra i maiali
+Eutico si addormenta alla finestra
+Il buon Samaritano soccorre il ferito
+Il giro attorno alle mura di Gerico
+Adamo dà un nome agli animali
+Gedeone e il vello di lana`),
+  // Categorie per la catena: decide l'animatore se la parola vale
+  catena: lines(`Libri della Bibbia
+Donne della Bibbia
+Animali nominati nella Bibbia
+Miracoli di Gesù
+Parabole di Gesù
+Città e paesi della Bibbia
+Re di Israele e di Giuda
+Profeti
+Cibi e bevande nominati nella Bibbia
+Mestieri nominati nella Bibbia`),
+  // Elenchi da completare tutti insieme: titolo|riferimento|voci
+  coro: lines(`I dodici apostoli|Matteo 10:2-4|Pietro|Andrea|Giacomo di Zebedeo|Giovanni|Filippo|Bartolomeo|Tommaso|Matteo|Giacomo d'Alfeo|Taddeo|Simone|Giuda Iscariota
+Le dieci piaghe d'Egitto|Esodo 7–12|Sangue|Rane|Zanzare|Mosche|Morte del bestiame|Ulceri|Grandine|Locuste|Tenebre|Morte dei primogeniti
+I dodici figli di Giacobbe|Genesi 35:23-26|Ruben|Simeone|Levi|Giuda|Issacar|Zabulon|Giuseppe|Beniamino|Dan|Neftali|Gad|Aser
+Il frutto dello Spirito|Galati 5:22-23|Amore|Gioia|Pace|Pazienza|Benevolenza|Bontà|Fedeltà|Mansuetudine|Autocontrollo
+Le sette chiese dell'Apocalisse|Apocalisse 1:11|Efeso|Smirne|Pergamo|Tiatiri|Sardi|Filadelfia|Laodicea
+I dodici profeti minori|Da Osea a Malachia|Osea|Gioele|Amos|Abdia|Giona|Michea|Naum|Abacuc|Sofonia|Aggeo|Zaccaria|Malachia
+A chi scrisse Paolo?|Da Romani a Filemone|Romani|Corinzi|Galati|Efesini|Filippesi|Colossesi|Tessalonicesi|Timoteo|Tito|Filemone`).map(l => { const [title, ref, ...items] = l.split('|'); return { title, ref, items }; })
+};
+const bank = { events, areas: STAGES.map(({ name, topic, icon }) => ({ name, topic, icon })), items };
 if (typeof module !== 'undefined') module.exports = bank; else root.BANK = bank;
 })(typeof window !== 'undefined' ? window : globalThis);
