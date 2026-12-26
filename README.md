@@ -4,7 +4,7 @@ Il gioco biblico a squadre per tutta la chiesa: un viaggio sulla mappa delle ter
 
 ## Giocare
 Apri `index.html` in un browser: non serve installare nulla e funziona anche senza internet.
-Servono un computer, un proiettore, un animatore e, per ogni squadra, i cartelli A/B/C/D (`cartelli.html`), un foglio e una penna. «Come si gioca» spiega scopo e regole in sei pagine, con un turno di prova; durante la partita si riapre con il pulsante «?».
+Servono un computer, un proiettore, un animatore e, per ogni squadra, i cartelli A/B/C/D (`cartelli.html`), un foglio e una penna. Per le missioni segrete si possono stampare le carte (`missioni.html`). «Come si gioca» spiega scopo e regole in sette pagine, con un turno di prova; durante la partita si riapre con il pulsante «?».
 
 ## Scopo
 Raccogliere i sigilli della Bibbia (3, 4 o 6 secondo la durata), tornare a Gerusalemme e superare la prova finale. I punti contano solo a parità di sigilli o tra squadre arrivate insieme.
@@ -37,6 +37,24 @@ Le sorprese arrivano a caso tra un turno e l'altro, mai due volte di fila, e coi
 
 L'animatore può sempre saltarla. Passi, scene, categorie ed elenchi si modificano in fondo a `js/questions.js`.
 
+## Imprevisti di viaggio
+Arrivano a caso all'inizio di un giro, durano un giro e valgono per tutte le squadre. Prima si sentono (pioggia, vento, onde), poi si vedono.
+
+| Imprevisto | Che cosa cambia |
+|---|---|
+| Tempesta sul mare (Atti 27) | non si può andare a Tiro, Carmelo, Cesarea e Ioppe |
+| Briganti sulla strada (Luca 10) | è chiusa la strada Gerusalemme–Gerico |
+| Le acque si aprono (Esodo 14) | si raggiunge qualsiasi città, a qualsiasi livello |
+| La stella (Matteo 2) | 200 punti in più a chi supera la prova nella città illuminata |
+| Cadono le mura (Giosuè 6) | i sigilli si conquistano a qualsiasi livello |
+| La manna (Esodo 16) | chi è ultimo recupera gli aiuti usati, oppure riceve 200 punti |
+
+## Missione segreta
+Dopo il sorteggio ogni squadra riceve una missione, con la carta stampata o sullo schermo mentre gli altri chiudono gli occhi. Il gioco controlla da solo se è compiuta: si svela all'arrivo e vale 500 punti. Si può togliere nella preparazione e rivedere dalle impostazioni.
+
+## Arrivo
+Le porte di Gerusalemme si aprono, si svelano le missioni, si proclama chi vince e si ricorda il viaggio: la prova più difficile superata, chi ha aiutato con Barnaba, chi ha viaggiato di più e i passi da rileggere a casa.
+
 ## Aiuti
 Una volta a partita: **Apri la Bibbia** (60 secondi di ricerca) e **Barnaba** (solo con almeno tre squadre: ci si allea con un'altra squadra e si dà una sola risposta, decisa insieme: se è giusta, punti pieni a entrambe e il sigillo a chi ne ha diritto; l'alleata non alza il cartello in quella prova).
 
@@ -51,6 +69,6 @@ Sono tutte in `js/questions.js` (360 domande dirette, 72 «Chi sono?», 72 seque
 ## Testo biblico
 Le prove sono originali e rimandano ai passi senza riportare versetti alla lettera. Le grafie dei nomi seguono la Nuova Riveduta 2006 (Absalom, Capernaum, Mical, Iairo, Beer-Sceba…) e sono state confrontate con i capitoli citati.
 
-La musica di sottofondo è originale (`js/music.js`): una danza nello spirito dei canti ebraici di festa come «L'shanah haba'ah birushalayim», di cui segue il ritmo delle parole ma non la melodia. È calcolata dal browser. Si spegne con il pulsante della nota.
+La musica di sottofondo è originale (`js/music.js`): una danza nello spirito dei canti ebraici di festa come «L'shanah haba'ah birushalayim», di cui segue il ritmo delle parole ma non la melodia. All'arrivo la musica cambia. È tutto calcolato dal browser, suoni compresi. Si spegne con il pulsante della nota.
 
 Caratteri IM Fell English e Alegreya: licenze nella cartella `fonts`.

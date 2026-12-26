@@ -73,8 +73,9 @@ test('sorteggio: ogni squadra può iniziare e l\'ordine del giro resta lo stesso
   assert.equal(first.size, 4);
 });
 test('musica: brano intero, senza stacchi né distorsioni', () => {
-  const M = require('../js/music.js'); M.FORM.forEach(([m]) => assert.equal(m.split(/\s+/).reduce((n, x) => n + +x.split(':')[1], 0), 64));
+  const M = require('../js/music.js'); Object.values(M.PIECES).flat().forEach(([m]) => assert.equal(m.split(/\s+/).reduce((n, x) => n + +x.split(':')[1], 0), 64));
   const x = M.render(8000); assert.equal(x.length, Math.round(M.LENGTH * 8000)); assert.ok(x.every(v => Math.abs(v) <= .9)); assert.ok(Math.abs(x[0] - x.at(-1)) < .05);
+  const a = M.render(8000, 'arrivo'); assert.equal(a.length, Math.round(3 * 64 * 30 / M.BPM * 8000)); assert.ok(a.every(v => Math.abs(v) <= .9));
 });
 const withEvent = (type, n = 3) => { const s = G.create({ teams: teams(n) }); G.prepareEvent(s, Math.random, type); assert.equal(G.travel(s, 'Gerico'), false); assert.ok(G.openEvent(s)); s.event.step = 'play'; return s; };
 test('sorprese: casuali, mai di fila, senza ripetizioni e prima quella con la domanda per tutti', () => {
@@ -84,7 +85,7 @@ test('sorprese: casuali, mai di fila, senza ripetizioni e prima quella con la do
       const s = G.create({ teams: teams(n), surprises: freq, mode: 'completa' }), types = []; let quiet = 0;
       while (s.phase !== 'end') {
         if (s.event) { count++; mid.add(s.turn); assert.ok(quiet >= 2); quiet = 0; types.push(s.event.type); assert.ok(G.content(s)); G.openEvent(s); assert.ok(G.closeEvent(s)); }
-        else assert.ok(quiet < Math.ceil(limit * n));
+        else assert.ok(quiet < Math.ceil(limit * n)); if (s.omen) G.acceptOmen(s);
         G.travel(s, G.destinations(s)[0].city); G.chooseLevel(s, 'esperto'); G.reveal(s); s.ok = false; G.next(s); quiet++;
       }
       rounds += s.rounds; assert.equal(s.event, null);
@@ -105,21 +106,53 @@ test('sorprese: vincitori e premio', () => {
   s = withEvent('catena'); const first = s.event.turn; G.knockOut(s); assert.notEqual(s.event.turn, first); const second = s.event.turn; G.knockOut(s); assert.equal(s.event.step, 'done'); assert.equal(G.eventWinners(s).length, 1);
   G.reopenEvent(s); assert.equal(s.event.turn, second); assert.equal(G.alive(s).length, 2); G.pass(s); assert.ok(!s.event.out.includes(s.event.turn));
 });
-test('simulazione: ogni partita finisce, senza ripetizioni, anche dopo il salvataggio', () => {
-  for (const mode of Object.keys(G.MODES)) for (const n of [2, 4, 6]) { let turns = 0, fin = 0; const N = 60;
+test('imprevisti: effetti sulla mappa e sui punti', () => {
+  const at = (type, city, k = G) => { const s = G.create({ teams: teams(3), surprises: 1 }); s.teams[0].city = city; G.prepareOmen(s, Math.random, type); assert.equal(G.travel(s, G.destinations(s)[0].city), false); assert.ok(G.acceptOmen(s)); assert.equal(G.acceptOmen(s), false); return s; };
+  // nessuna squadra resta mai bloccata, ovunque si trovi
+  for (const type of Object.keys(G.OMENS)) for (const c of [G.HUB, ...Object.keys(G.CITIES)]) { const s = at(type, c); assert.ok(G.destinations(s).length, type + c); assert.ok(G.ways(s, c)[G.HUB]); }
+  let s = at('tempesta', 'Samaria'); assert.ok(!G.destinations(s).some(d => G.SEA.includes(d.city))); assert.equal(G.travel(s, 'Ioppe'), false);
+  s = at('briganti', G.HUB); assert.ok(!G.destinations(s).some(d => d.city === 'Gerico' && d.steps === 1));
+  s = at('acque', G.HUB); assert.equal(G.destinations(s).length, 12); G.travel(s, 'Damasco'); assert.ok(G.chooseLevel(s, 'semplice'));
+  s = at('mura', G.HUB); s.cities.Gerico.won = 2; G.travel(s, 'Gerico'); assert.ok(G.givesSeal(s, 0, 'semplice'));
+  s = at('stella', G.HUB); s.omen.city = 'Gerico'; only(s, 'diretta'); G.travel(s, 'Gerico'); G.chooseLevel(s, 'semplice'); G.reveal(s); s.ok = true; assert.equal(G.outcome(s).gains[0], 400 + G.STAR);
+  s = G.create({ teams: teams(3) }); s.teams[0].score = 500; s.teams[1].bible = false; G.prepareOmen(s, Math.random, 'manna'); assert.deepEqual(G.needy(s), [1, 2]); assert.deepEqual(G.acceptOmen(s), [0, 0, G.MANNA]); assert.ok(s.teams[1].bible); assert.equal(s.omen, null);
+});
+test('imprevisti: durano un giro, senza ripetizioni e mai insieme a una sorpresa', () => {
+  let n = 0;
+  for (let k = 0; k < 40; k++) { const s = G.create({ teams: teams(3), surprises: 1, mode: 'completa' }); let seen = []; let last = null;
+    while (s.phase !== 'end') {
+      if (s.event) { assert.ok(!s.omen || !s.omen.fresh); G.openEvent(s); G.closeEvent(s); }
+      if (s.omen && s.omen.fresh) { n++; assert.equal(s.turn, 0); if (seen.length < 6) assert.ok(!seen.includes(s.omen.type)); seen.push(s.omen.type); G.acceptOmen(s); last = s.round; }
+      if (s.omen) assert.equal(s.round, last);
+      G.travel(s, G.destinations(s)[0].city); G.chooseLevel(s, 'esperto'); G.reveal(s); s.ok = false; G.next(s);
+    } }
+  assert.ok(n > 80);
+  const s = G.create({ teams: teams(2) }); for (let i = 0; i < 6; i++) { G.travel(s, G.destinations(s)[0].city); G.chooseLevel(s, 'esperto'); G.reveal(s); s.ok = false; G.next(s); assert.equal(s.omen, null); }
+});
+test('missioni: diverse per ogni squadra, si svelano solo alla fine e danno punti', () => {
+  const s = G.create({ teams: teams(6), missions: true, lots: true, mode: 'breve' }); assert.equal(new Set(s.teams.map(t => t.mission)).size, 6);
+  G.castLots(s); assert.ok(G.begin(s)); assert.equal(s.phase, 'missions'); assert.ok(G.embark(s)); s.teams.forEach((t, i) => { t.mission = i === 0 ? 2 : 1; });
+  while (s.phase !== 'end') { assert.equal(s.awards, null); G.travel(s, G.destinations(s)[0].city); G.chooseLevel(s, 'esperto'); G.reveal(s); s.ok = s.turn === 0 && s.round === 1; G.next(s); }
+  assert.deepEqual(s.awards, [true, false, false, false, false, false]); assert.ok(s.teams[0].score >= G.MISSION + 600);
+  const m = G.memories(s); assert.equal(m.hardest.team, 0); assert.ok(m.reread.length); G.MISSIONS.forEach(x => assert.ok(x.name && x.task && x.ref));
+});
+test('simulazione: ogni partita finisce, senza ripetizioni, anche dopo il salvataggio', () => { const per = {};
+  for (const mode of Object.keys(G.MODES)) for (const n of [2, 4, 6]) { let turns = 0, fin = 0, mis = 0; const N = 60;
     for (let k = 0; k < N; k++) {
-      let s = G.create({ teams: teams(n), mode, surprises: 1 });
+      let s = G.create({ teams: teams(n), mode, surprises: 1, missions: true });
       while (s.phase !== 'end') {
         if (s.event) { G.openEvent(s); G.closeEvent(s); }
+        if (s.omen && s.omen.fresh) G.acceptOmen(s);
         s = JSON.parse(JSON.stringify(s));
         if (G.ready(s)) { G.goFinal(s); G.startFinal(s, Math.floor(Math.random() * 6)); }
         else { const d = G.destinations(s), good = d.filter(x => !x.has); const x = good[0] || d[0]; G.travel(s, x.city);
-          const lv = G.LEVEL_IDS[Math.max(x.sealLevel, x.steps - 1)]; assert.ok(G.chooseLevel(s, lv)); }
+          const lv = G.LEVEL_IDS[Math.max(x.sealLevel, G.omen(s, 'acque') ? 0 : x.steps - 1)]; assert.ok(G.chooseLevel(s, lv)); }
         G.reveal(s); s.ok = Math.random() < [.7, .55, .4][G.LEVEL_IDS.indexOf(s.level)]; G.next(s); turns++;
       }
       s.used.forEach((id, i) => { if (s.used.indexOf(id) < i) { const { area, level } = G.byId[id]; // una prova torna solo se la casella è del tutto esaurita
-        assert.ok(Object.values(BANK.items).flatMap(t => t[area][level]).every(q => s.used.slice(0, i).includes(q.id)), id); } }); if (s.teams.some(t => t.finished)) fin++;
+        assert.ok(Object.values(BANK.items).flatMap(t => t[area][level]).every(q => s.used.slice(0, i).includes(q.id)), id); } }); if (s.teams.some(t => t.finished)) fin++; mis += s.awards.filter(Boolean).length / n; s.teams.forEach((t, i) => { const m = per[t.mission] = per[t.mission] || [0, 0]; m[1]++; m[0] += s.awards[i]; });
     }
-    console.log(`${mode} ${n} squadre: ${Math.round(turns / N)} turni, prova finale superata ${Math.round(fin / N * 100)}%`);
+    console.log(`${mode} ${n} squadre: ${Math.round(turns / N)} turni, prova finale superata ${Math.round(fin / N * 100)}%, missioni riuscite ${Math.round(mis / N * 100)}%`);
   }
+  console.log('missioni', Object.entries(per).map(([m, [a, b]]) => `${G.MISSIONS[m].name} ${Math.round(a / b * 100)}%`).join(', '));
 });

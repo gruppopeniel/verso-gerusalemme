@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], G = window.Game, BANK = window.BANK;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], G = window.Game, BANK = window.BANK, SC = window.Scene;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------- Salvataggio nel browser ----------
@@ -10,9 +10,9 @@ const store = {
   del(k) { try { localStorage.removeItem('versogerusalemme.' + k); } catch { /* idem */ } }
 };
 const EMBLEMS = [['Stella di Davide', 'magen', '#255f94'], ['Menorà', 'menora', '#a8620c'], ['Melograno', 'melograno', '#b3382c'], ['Shofar', 'shofar', '#2d6b3f'], ['Arpa di Davide', 'arpa', '#7a4391'], ['Tavole della legge', 'tavole', '#3d5058']];
-const prefs = Object.assign({ sound: true, music: .5, motion: true, timer: 45, mode: 'media', surprises: 1, count: 4, names: [] }, store.get('prefs', {}));
+const prefs = Object.assign({ sound: true, music: .5, motion: true, timer: 45, mode: 'media', surprises: 1, missions: true, count: 4, names: [] }, store.get('prefs', {}));
 const load = () => { const g = store.get('game', null);
-  try { if (!g || g.version !== 3 || g.phase === 'end' || !(g.teams.length >= 2)) return null; if (g.item) G.trial(g); if (g.event) G.content(g); return g; } catch { return null; } };
+  try { if (!g || g.version !== 4 || g.phase === 'end' || !(g.teams.length >= 2)) return null; if (g.item) G.trial(g); if (g.event) G.content(g); return g; } catch { return null; } };
 let game = load(), saved = null, screen = 'home', ui = {}, clock = null, moving = false;
 const demo = () => !!(game && game.demo);
 const savePrefs = () => store.set('prefs', prefs);
@@ -44,6 +44,13 @@ const P = {
   mask: '<path fill-rule="evenodd" d="M3 3c6 2 12 2 18 0 1 10-2 17-9 19C5 20 2 13 3 3zm3 6c1.500-1.500 3.500-1.500 5 0-1.500 1-3.500 1-5 0zm7 0c1.500-1.500 3.500-1.500 5 0-1.500 1-3.500 1-5 0zm-5 5c2 3 6 3 8 0-2.500 1-5.500 1-8 0z"/>',
   chain: '<g fill="none" stroke="currentColor" stroke-width="2.600"><rect x="1.500" y="8" width="12" height="8" rx="4"/><rect x="10.500" y="8" width="12" height="8" rx="4"/></g>',
   gift: '<path fill-rule="evenodd" d="M3 4h18v16H3zm2.500 2L12 11.500 18.500 6zM12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>',
+  storm: '<path d="M7 14a5 5 0 0 1 .5-10A6 6 0 0 1 19 6a4 4 0 0 1 0 8z"/><path d="M8 16l-2 5M13 16l-2 6M18 16l-2 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  robber: '<path d="M2 1l13 11 2-2 2 2-2.500 2.500 5 5-2 2-5-5L12 19l-2-2 2-2L1 3z"/>',
+  waters: '<path d="M1 3c5 1 8 4 8 9s-2 8-5 10H1zM23 3c-5 1-8 4-8 9s2 8 5 10h3z"/><path d="M12 6v15" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2.500"/>',
+  star: '<path d="M12 0l2 9 7 2-7 2-2 11-2-11-7-2 7-2z"/>',
+  walls: '<path d="M1 22v-9h8v9zM10 22v-5h7v5zM18 22v-9h5v9zM3 11l5-3 2 5-3 0zM12 14l1-6 6 2-2 5z"/>',
+  bread: '<path d="M2 14c0-6 5-9 10-9s10 3 10 9c0 3-2 5-4 5H6c-2 0-4-2-4-5zm5-4l2 4M11.500 8.500l1 5M16 10l0 4" fill-rule="evenodd"/>',
+  eye: '<path fill-rule="evenodd" d="M12 5c6 0 10 7 10 7s-4 7-10 7S2 12 2 12s4-7 10-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>',
   home: '<path d="M12 2L1 12h3v9h6v-6h4v6h6v-9h3z"/>'
 };
 const icon = (n, attr = 'class="i"') => `<svg ${attr} viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -63,25 +70,56 @@ function tone(notes, type = 'triangle', len = .16, gap = .11) {
       o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); });
   } catch { /* audio non disponibile */ }
 }
-const sfx = { tap: () => tone([330], 'sine', .07), go: () => tone([294, 392]), step: () => tone([196, 220, 196, 220], 'sine', .08, .2), tick: () => tone([700], 'sine', .05), time: () => tone([392, 330, 262], 'triangle', .3, .2), others: () => tone([440, 554]), right: () => tone([392, 494, 587, 784], 'triangle', .35), wrong: () => tone([262, 233], 'sine', .35, .2), stamp: () => tone([98, 82], 'square', .12, .05), horn: () => tone([196, 294, 392, 392], 'sawtooth', .28, .17), win: () => tone([392, 392, 494, 587, 494, 587, 784], 'triangle', .45, .16) };
+const sfx = { tap: () => tone([330], 'sine', .07), go: () => tone([294, 392]), step: () => tone([196, 220, 196, 220], 'sine', .08, .2), tick: () => tone([700], 'sine', .05), time: () => tone([392, 330, 262], 'triangle', .3, .2), others: () => tone([440, 554]), right: () => tone([392, 494, 587, 784], 'triangle', .35), wrong: () => tone([262, 233], 'sine', .35, .2), stamp: () => tone([98, 82], 'square', .12, .05), horn: () => tone([196, 294, 392, 392], 'sawtooth', .28, .17), storm: () => tone([70, 62, 55, 66, 50], 'sawtooth', .5, .16), star: () => tone([784, 988, 1175, 1568, 1175], 'sine', .7, .14), gates: () => tone([147, 196, 220, 294, 294, 392], 'sawtooth', .5, .24), win: () => tone([392, 392, 494, 587, 494, 587, 784], 'triangle', .45, .16) };
 
 // ---------- Musica ----------
-// Il brano si calcola una volta sola, fuori dalla pagina principale, e parte dal primo tocco (lo chiedono i browser)
-let song = null, songGain, songWait = false;
+// Suoni d'ambiente degli imprevisti: si sentono prima di vedere la scena e finiscono quando si riparte.
+// Ogni strato è rumore filtrato: [filtro, frequenza, volume, ondeggiamento al secondo]
+const AIR = { tempesta: [['highpass', 1800, .12, .13], ['bandpass', 420, .4, .09]], briganti: [['bandpass', 520, .4, .16]], acque: [['lowpass', 500, .45, .22]], stella: [['bandpass', 900, .12, .1]], mura: [['lowpass', 110, .9, .5]], manna: [['bandpass', 700, .25, .12]] };
+let air = null, noise;
+function thunder(delay) {
+  const t = ac.currentTime + delay, n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noise; f.type = 'lowpass'; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(60, t + 2.4);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.8, t + .09); g.gain.exponentialRampToValueAtTime(.0001, t + 2.8); n.connect(f).connect(g).connect(air.out); n.start(t); n.stop(t + 3);
+}
+function ambience() {
+  const type = screen === 'play' && fresh() && !demo() && prefs.sound ? game.omen.type : '';
+  if (air && air.type !== type) { const a = air; air = null; clearInterval(a.timer); a.out.gain.setTargetAtTime(0, ac.currentTime, .5); a.nodes.forEach(n => n.stop(ac.currentTime + 3)); }
+  if (!type) return delete document.documentElement.dataset.air;
+  try {
+    if (!air) {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (!document.hidden) ac.resume();
+      if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      air = { type, out: ac.createGain(), nodes: [] }; air.out.gain.value = 0; air.out.connect(ac.destination);
+      AIR[type].forEach(([kind, freq, vol, rate], i) => {
+        const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), depth = ac.createGain();
+        n.buffer = noise; n.loop = true; f.type = kind; f.frequency.value = freq; g.gain.value = vol; l.frequency.value = rate; depth.gain.value = vol * .5;
+        l.connect(depth).connect(g.gain); n.connect(f).connect(g).connect(air.out); n.start(0, i); l.start(); air.nodes.push(n, l);
+      });
+      if (type === 'tempesta') { thunder(2.5); air.timer = setInterval(() => { if (air && !document.hidden) thunder(0); }, 9000); }
+    }
+    air.out.gain.setTargetAtTime(ui.omen ? 1 : .5, ac.currentTime, .8); document.documentElement.dataset.air = type;
+  } catch { air = null; }
+}
+// I due brani (viaggio e arrivo) si calcolano una volta sola, fuori dalla pagina principale; si parte dal primo tocco (lo chiedono i browser)
+const RATE = 24000, tunes = {}; let song = null, songGain, songName = '';
+const wanted = () => screen === 'play' && game && !demo() && (['final', 'end'].includes(game.phase) || (game.phase === 'trial' && game.final)) ? 'arrivo' : 'viaggio';
 function music() {
+  const name = wanted();
   if (!prefs.music && !song) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (!document.hidden) ac.resume();
-    if (song) return songGain.gain.setTargetAtTime(prefs.music * .22, ac.currentTime, .25);
-    if (songWait) return; songWait = true;
-    const rate = 24000, play = data => {
-      const buf = ac.createBuffer(1, data.length, rate); buf.copyToChannel(data, 0);
-      song = ac.createBufferSource(); song.buffer = buf; song.loop = true; songGain = ac.createGain(); songGain.gain.value = 0;
-      song.connect(songGain).connect(ac.destination); song.start(); document.documentElement.dataset.music = 'on'; music();
-    };
-    const here = () => setTimeout(() => play(window.Music.render(rate)), 50);
+    if (song && songName === name) return songGain.gain.setTargetAtTime(prefs.music * (fresh() && !demo() && prefs.sound ? .07 : .22), ac.currentTime, .4);
+    if (tunes[name] === 'wait') return;
+    if (tunes[name]) {
+      if (song) { const old = song; songGain.gain.setTargetAtTime(0, ac.currentTime, .3); old.stop(ac.currentTime + 1.5); }
+      song = ac.createBufferSource(); song.buffer = tunes[name]; song.loop = true; songGain = ac.createGain(); songGain.gain.value = 0; songName = name;
+      song.connect(songGain).connect(ac.destination); song.start(); document.documentElement.dataset.music = 'on'; document.documentElement.dataset.tune = name; return music();
+    }
+    tunes[name] = 'wait';
+    const play = data => { const buf = ac.createBuffer(1, data.length, RATE); buf.copyToChannel(data, 0); tunes[name] = buf; music(); };
+    const here = () => setTimeout(() => play(window.Music.render(RATE, name)), 50);
     try {
-      const url = URL.createObjectURL(new Blob([`const M=(${window.Music.source})();const x=M.render(${rate});postMessage(x,[x.buffer])`], { type: 'text/javascript' })), w = new Worker(url);
+      const url = URL.createObjectURL(new Blob([`const M=(${window.Music.source})();const x=M.render(${RATE},'${name}');postMessage(x,[x.buffer])`], { type: 'text/javascript' })), w = new Worker(url);
       w.onmessage = e => { w.terminate(); URL.revokeObjectURL(url); play(e.data); }; w.onerror = e => { e.preventDefault(); w.terminate(); here(); };
     } catch { here(); }
   } catch { /* audio non disponibile */ }
@@ -102,12 +140,12 @@ function startClock(sec) {
 // ---------- Mappa ----------
 const POS = { Damasco: [784, 119], Tiro: [482, 168], Capernaum: [576, 281], Carmelo: [430, 363], Nazaret: [523, 385], Cesarea: [390, 449], Samaria: [482, 508], Ioppe: [353, 577], Gerico: [622, 602], Gerusalemme: [470, 655], Nebo: [712, 716], Ebron: [430, 769], 'Beer-Sceba': [333, 851] };
 const roadD = ([a, b], i) => { const p = POS[a], q = POS[b], k = i % 2 ? .12 : -.12; return `M${p}Q${(p[0] + q[0]) / 2 + (q[1] - p[1]) * k} ${(p[1] + q[1]) / 2 - (q[0] - p[0]) * k} ${q}`; };
-const WALL = 'M-19 9V-7h7v-8h7v8h3v-15h8v15h3v-8h7v8h5V9z';
-$('#map').innerHTML = `<svg viewBox="0 0 1000 900" preserveAspectRatio="xMinYMid meet"><g id="cam"><image href="img/mappa.webp" x="-300" y="-200" width="2050" height="1300"/>
+$('#map').innerHTML = `<svg viewBox="0 0 1000 900" preserveAspectRatio="xMinYMid meet"><g id="cam"><image href="img/mappa.webp" x="-300" y="-200" width="2050" height="1300"/><rect id="tint" x="-300" y="-200" width="2050" height="1300"/><g id="stars">${Array.from({ length: 26 }, (_, i) => `<circle class="star" cx="${(i * 97) % 330 - 60}" cy="${(i * 53) % 330 - 60}" r="${1 + i % 3 * .6}" fill="#fff6d8" style="--n:${i % 7}"/>`).join('')}</g><defs><radialGradient id="halo"><stop offset="0" stop-color="#fff3b8"/><stop offset=".4" stop-color="#ffd35e" stop-opacity=".55"/><stop offset="1" stop-color="#ffc23c" stop-opacity="0"/></radialGradient></defs>
   <g transform="translate(150 430)"><g class="ship"><g stroke="#4a2c17" stroke-width="2.4" stroke-linejoin="round"><path d="M-46 0H50L34 24H-32z" fill="#a8743f"/><path d="M2 0V-72" fill="none"/><path d="M-32-62Q4-52 36-62 30-34 38-10 2-20-34-10-24-36-32-62z" fill="#f4e4ba"/><path d="M-30 9H44M2-72l16 5-16 5" fill="#a32a1c"/><path d="M-66 30q9-9 18 0t18 0 18 0 18 0 18 0 18 0 18 0" fill="none"/></g></g></g><g transform="translate(196 575)"><g class="fish"><g stroke="#4a2c17" stroke-width="2.4" fill="#6f8d86" stroke-linejoin="round"><path d="M-50 8C-46-24 10-34 36-4 46-6 50-20 62-24 58-8 60 2 66 14 52 14 44 10 38 8z"/><circle cx="-26" cy="-8" r="2.6" fill="#4a2c17"/><path d="M-48 4q14 6 26 0" fill="none"/><path d="M-14-24q-4-14-14-14m14 14q2-16 12-16" fill="none"/><path d="M-66 12q9-9 18 0t18 0 18 0 18 0 18 0 18 0 18 0" fill="none"/></g></g></g>
   <g class="birds" fill="none" stroke="#4a2c17" stroke-width="2.4" stroke-linecap="round"><path d="M0 0q8-9 14 0q6-9 14 0"/><path d="M34 16q7-8 12 0q5-8 12 0"/><path d="M-18 24q6-7 11 0q5-7 11 0"/></g>
   ${G.ROADS.map((r, i) => `<path class="road" d="${roadD(r, i)}"/>`).join('')}
-  ${Object.entries(POS).map(([n, [x, y]]) => `<g class="city" data-city="${n}" transform="translate(${x} ${y})"><circle r="60" fill="transparent"/><circle class="ring" r="34" cy="-4"/><path class="wall" d="${WALL}" ${n === G.HUB ? 'transform="scale(1.5)"' : ''}/><g class="flags"></g><text y="${n === G.HUB ? 38 : 32}">${n}</text></g>`).join('')}<g id="trail"></g><g id="pawns"></g></g></svg>`;
+  <circle class="halo" cx="470" cy="640" r="120" fill="url(#halo)"/><g id="omen"></g>
+  ${Object.entries(POS).map(([n, [x, y]]) => `<g class="city ${n === G.HUB ? 'hub' : ''}" data-city="${n}" transform="translate(${x} ${y})"><circle r="60" fill="transparent"/><ellipse class="ring" rx="42" ry="17" cy="9"/><ellipse class="base" rx="${n === G.HUB ? 60 : 37}" ry="${n === G.HUB ? 19 : 13}" cy="9"/>${SC.city(n)}<g class="flags"></g><text y="${n === G.HUB ? 42 : 39}">${n}</text></g>`).join('')}<g id="trail"></g><g id="pawns"></g><g class="clouds" fill="#fffaf0">${[0, 1, 2].map(i => `<g style="--n:${i}"><ellipse cx="0" cy="${120 + i * 270}" rx="120" ry="26"/><ellipse cx="52" cy="${100 + i * 270}" rx="66" ry="30"/><ellipse cx="-46" cy="${106 + i * 270}" rx="52" ry="22"/></g>`).join('')}</g></g></svg>`;
 const roads = $$('.road');
 const pawnSVG = e => `<ellipse cx="9" cy="2" rx="21" ry="7" fill="#0005"/><path d="M-15 0C-15-14-6-16-6-32H6C6-16 15-14 15 0A15 6 0 0 1-15 0z" fill="${EMBLEMS[e][2]}" stroke="#2a1709" stroke-width="1.600"/><circle cy="-40" r="14" fill="${EMBLEMS[e][2]}" stroke="#2a1709" stroke-width="1.600"/>${icon(EMBLEMS[e][1], 'x="-9" y="-49" width="18" height="18" fill="#fff" color="#fff"')}`;
 function pawnXY(i) {
@@ -115,15 +153,32 @@ function pawnXY(i) {
   return here.length === 1 ? [x + 30, y + 4] : [x + [30, -32, 60, -62, 45, -47][n], y + (n > 3 ? -24 : 4)];
 }
 const place = (el, [x, y]) => el.setAttribute('transform', `translate(${x} ${y})`);
+const fresh = () => !!(game && game.omen && game.omen.fresh);
+// Il giorno passa con il viaggio: alba alla partenza, tramonto e luci accese verso la fine
+function daytime() {
+  if (!game || screen !== 'play') return 3;
+  if (game.phase === 'end') return 4;
+  return Math.round(4 * Math.max((game.round - 1) / game.rounds, Math.max(...game.teams.map(t => t.seals.length)) / game.goal * .75));
+}
+// Segni degli imprevisti sulla mappa
+function drawOmen() {
+  const o = game && screen === 'play' && !fresh() && game.omen, el = $('#omen'), key = o ? o.type + (o.city || '') : '';
+  $('#map').dataset.omen = o ? o.type : ''; if (el.dataset.k === key) return; el.dataset.k = key;
+  if (!o) return void (el.innerHTML = '');
+  if (o.type === 'stella') { const [x, y] = POS[o.city]; el.innerHTML = `<g class="lodestar"><circle cx="${x}" cy="${y - 30}" r="95" fill="url(#halo)"/><path transform="translate(${x} ${y - 64})" d="M0-34l6 25 22 8-22 8-6 50-6-50-22-8 22-8z" fill="#fff8d8" stroke="#c98a1c" stroke-width="1.500"/></g>`; }
+  if (o.type === 'tempesta') el.innerHTML = `<g class="squall" fill="#33444d">${[[150, 90], [260, 200], [90, 330], [230, 480], [110, 640], [220, 760]].map(([x, y], i) => `<g style="--n:${i}"><ellipse cx="${x}" cy="${y}" rx="92" ry="28"/><ellipse cx="${x + 30}" cy="${y - 20}" rx="50" ry="28"/><path d="M${x - 50} ${y + 34}l-9 26M${x - 12} ${y + 34}l-9 26M${x + 26} ${y + 34}l-9 26M${x + 60} ${y + 34}l-9 26" stroke="#e4f1f4" stroke-width="3" stroke-linecap="round"/></g>`).join('')}</g>`;
+  if (o.type === 'briganti') { const k = roadIndex(...G.AMBUSH), p = roads[k].getPointAtLength(roads[k].getTotalLength() / 2); el.innerHTML = `<g transform="translate(${p.x} ${p.y})"><circle r="21" fill="#3a2212"/>${icon('robber', 'x="-13" y="-14" width="26" height="26" fill="#f4c653"')}</g>`; }
+}
 function drawMap() {
-  const on = game && screen === 'play', D = on && game.phase === 'map' && !moving && !game.event && !G.ready(game) ? G.destinations(game) : [];
+  $('#map').dataset.time = daytime(); drawOmen();
+  const on = game && screen === 'play', D = on && game.phase === 'map' && !moving && !game.event && !fresh() && !G.ready(game) ? G.destinations(game) : [];
   const step = {}; // strade da evidenziare
-  if (D.length) { const r = G.routes(G.team(game).city); D.slice().sort((a, b) => b.steps - a.steps).forEach(d => r[d.city].path.slice(1).forEach((c, i) => { const k = roadIndex(r[d.city].path[i], c); step[k] = Math.min(step[k] || 9, d.steps); })); }
-  roads.forEach((el, i) => el.setAttribute('class', 'road ' + (step[i] === 1 ? 'on' : step[i] === 2 ? 'far' : '')));
+  if (D.length) { const r = G.ways(game, G.team(game).city); D.slice().sort((a, b) => b.steps - a.steps).forEach(d => r[d.city].path.slice(1).forEach((c, i) => { const k = roadIndex(r[d.city].path[i], c); step[k] = Math.min(step[k] || 9, d.steps); })); }
+  roads.forEach((el, i) => el.setAttribute('class', 'road ' + (on && G.omen(game, 'briganti') && G.AMBUSH.every(c => G.ROADS[i].includes(c)) ? 'cut' : step[i] === 1 ? 'on' : step[i] === 2 ? 'far' : '')));
   $$('.city').forEach(el => { const c = el.dataset.city, d = D.find(x => x.city === c);
-    el.setAttribute('class', `city ${d && allowed(c) ? 'go' : ''} ${d && d.steps === 2 ? 'far' : ''} ${d && !d.has && allowed(c) ? 'need' : ''}`);
+    el.setAttribute('class', `city ${c === G.HUB ? 'hub' : ''} ${on && G.shut(game, c) ? 'shut' : ''} ${d && allowed(c) ? 'go' : ''} ${d && d.steps === 2 ? 'far' : ''} ${d && !d.has && allowed(c) ? 'need' : ''}`);
     const w = on && game.cities[c] ? game.cities[c].won : 0;
-    el.querySelector('.flags').innerHTML = w ? `<path class="flag" d="M2-22v-24l18 7-18 7" fill="${w > 1 ? '#a32a1c' : '#e3b04b'}" ${ui.planted === c ? 'data-new' : ''}/>` : ''; });
+    el.querySelector('.flags').innerHTML = w ? `<path class="flag" d="M24 6v-44l20 8-20 8" fill="${w > 1 ? '#a32a1c' : '#e3b04b'}" ${ui.planted === c ? 'data-new' : ''}/>` : ''; });
   $('#pawns').innerHTML = !on ? WALKERS : game.teams.map((t, i) => i).sort((a, b) => pawnXY(a)[1] - pawnXY(b)[1]).map(i => `<g data-i="${i}" transform="translate(${pawnXY(i)})"><g class="pawn ${i === game.turn && game.phase !== 'end' ? 'now' : ''}">${pawnSVG(game.teams[i].emblem)}</g></g>`).join('');
 }
 // Pellegrini che attraversano la mappa nella schermata iniziale
@@ -137,7 +192,7 @@ function camera() {
 }
 const roadIndex = (a, b) => G.ROADS.findIndex(r => r.includes(a) && r.includes(b));
 function journey(from, done) {
-  const to = G.team(game).city, path = G.routes(from)[to].path, el = () => $(`#pawns [data-i="${game.turn}"]`);
+  const to = G.team(game).city, path = G.ways(game, from)[to].path, el = () => $(`#pawns [data-i="${game.turn}"]`);
   if (calm() || path.length < 2) return done();
   moving = true; render(); sfx.step();
   const legs = path.slice(1).map((c, i) => { const k = roadIndex(path[i], c); return { road: roads[k], len: roads[k].getTotalLength(), back: G.ROADS[k][0] !== path[i] }; });
@@ -183,14 +238,15 @@ const side = {
   map: () => {
     if (moving) return head(n => `${n} in viaggio…`) + teamsHTML();
     if (game.event) return `<div class="head"><div><small>Prima che tocchi a ${esc(G.team(game).name)}</small><h1>C'è una sorpresa!</h1></div></div><button class="parcel" data-act="ev-open" data-primary><span class="wax">${icon('gift')}</span><b>Aprite la sorpresa</b><span>Coinvolge tutte le squadre e vale ${G.PRIZE} punti</span></button>` + teamsHTML();
+    if (fresh()) return `<div class="head"><div><small>Comincia il giro ${game.round} di ${game.rounds}</small><h1>Qualcosa accade lungo la strada…</h1></div></div><button class="parcel omen" data-act="omen-open" data-primary><span class="wax">${icon('eye')}</span><b>${prefs.sound ? 'Tendete l\'orecchio…' : 'Alzate lo sguardo'}</b><span>Un imprevisto cambia il viaggio per tutte le squadre</span></button>` + teamsHTML();
     if (G.ready(game)) return head(n => `${n}, la strada è aperta!`) + `<p class="what">Avete i sigilli necessari. Vi aspetta la prova finale a Gerusalemme: chi la supera vince, a giro completato.</p><button class="btn" data-act="gofinal" data-primary>Andate a Gerusalemme</button>` + teamsHTML();
     const D = G.destinations(game), li = d => `<li><button data-act="travel" data-city="${d.city}" ${allowed(d.city) ? '' : 'disabled style="opacity:.4"'}>${seal(d.area, !d.has)}<div><b>${d.city}</b> <span>${G.TYPES[d.type]}</span></div><em>${d.has ? 'solo punti' : NEED[d.sealLevel] || (d.steps === 1 ? 'sigillo libero' : '')}</em></button></li>`;
     const far = D.filter(d => d.steps === 2);
-    return coach('map') + head(n => `${n}, dove andate?`) + `<p class="sub">Una tappa</p><ul class="dest">${D.filter(d => d.steps === 1).map(li).join('')}</ul>${far.length && !demo() ? `<p class="sub">Marcia lunga: livello minimo Intermedio</p><ul class="dest two">${far.map(li).join('')}</ul>` : ''}` + teamsHTML();
+    return coach('map') + head(n => `${n}, dove andate?`) + (game.omen ? `<p class="omen-bar">${icon(OMEN[game.omen.type].icon)}<span>${OMEN[game.omen.type].bar()}</span></p>` : '') + `<p class="sub">Una tappa</p><ul class="dest">${D.filter(d => d.steps === 1).map(li).join('')}</ul>${far.length && !demo() ? `<p class="sub">${G.omen(game, 'acque') ? 'Più lontano: a qualsiasi livello' : 'Marcia lunga: livello minimo Intermedio'}</p><ul class="dest two">${far.map(li).join('')}</ul>` : ''}` + teamsHTML();
   },
   level: () => {
     const c = G.team(game).city, st = game.cities[c], type = st.type, b = { chi: 'fino a 500', ordine: 200, intruso: 300, diretta: 400 }[type];
-    return coach('level') + head(() => c, `${esc(G.team(game).name)}, siete a`) + `<div class="head">${seal(G.CITIES[c])}<div><b>${G.TYPES[type]}</b><br>${BANK.areas[G.CITIES[c]].topic}</div></div><p class="what">${HELP[type]}</p>
+    return coach('level') + head(() => c, `${esc(G.team(game).name)}, siete a`) + `<div class="head">${seal(G.CITIES[c])}<div><b>${G.TYPES[type]}</b><br>${BANK.areas[G.CITIES[c]].topic}</div></div><p class="what">${G.starred(game) ? `<b>La stella vi ha guidati qui: +${G.STAR} punti se superate la prova.</b> ` : ''}${HELP[type]}</p>
       <div class="lev">${G.LEVEL_IDS.map(id => { const l = G.LEVELS[id], ok = G.canLevel(game, id); return `<button data-act="level" data-v="${id}" ${ok ? '' : 'disabled'}><span class="x">×${l.mult}</span><b>${l.name}</b><span class="v">${type === 'chi' ? `max ${pts(500 * l.mult)}` : pts(b * l.mult)}</span><span>${!ok ? 'Non disponibile dopo una marcia lunga' : G.givesSeal(game, game.turn, id) ? 'Punti e sigillo' : 'Solo punti'}</span></button>`; }).join('')}</div>` + teamsHTML();
   },
   final: () => head(n => `Prova finale per ${n}`) + `<p class="what">Le altre squadre si consultano e scelgono l'argomento della domanda. Non ci sono opzioni: serve la risposta esatta.</p><div class="areas">${BANK.areas.map((a, i) => `<button data-act="area" data-v="${i}">${seal(i)}${a.name}</button>`).join('')}</div>` + teamsHTML()
@@ -236,6 +292,25 @@ function trialHTML() {
   if (!demo() && !done) h += `<div class="mini">${s.teams.map(m => `<div>${tk(m.emblem)}${esc(m.name)}: ${pts(m.score)}</div>`).join('')}</div>`;
   return h + '</section>';
 }
+// ---------- Imprevisti ----------
+const OMEN = {
+  tempesta: { icon: 'storm', ref: 'Atti 27:14', how: () => `Il vento agita il mare, come nel viaggio di Paolo verso Roma. <b>Per questo giro nessuno può andare a ${listing(G.SEA)}.</b> Chi è già lì può ripartire.`, bar: () => 'Tempesta: le città sul mare sono chiuse' },
+  briganti: { icon: 'robber', ref: 'Luca 10:30', how: () => '<b>Per questo giro la strada tra Gerusalemme e Gerico è chiusa</b>, come se vi aspettassero i briganti della parabola. Per arrivarci bisogna fare il giro lungo.', bar: () => 'Briganti: chiusa la strada Gerusalemme–Gerico' },
+  acque: { icon: 'waters', ref: 'Esodo 14:21-22', how: () => 'La strada si apre, come il mare davanti a Israele. <b>Per questo giro potete raggiungere qualsiasi città</b> e scegliere qualsiasi livello.', bar: () => 'Le acque aperte: tutte le città sono raggiungibili' },
+  stella: { icon: 'star', ref: 'Matteo 2:9-10', how: () => `Una stella si ferma su <b>${game.omen.city}</b>. Per questo giro, chi va lì e supera la prova guadagna <b>${G.STAR} punti in più</b>.`, bar: () => `La stella è su ${game.omen.city}: +${G.STAR} punti` },
+  mura: { icon: 'walls', ref: 'Giosuè 6:20', how: () => 'Le mura crollano, come a Gerico. <b>Per questo giro i sigilli si conquistano a qualsiasi livello</b>, anche dove altre squadre hanno già vinto.', bar: () => 'Mura cadute: sigilli a qualsiasi livello' },
+  manna: { icon: 'bread', ref: 'Esodo 16:14-15', how: () => { const N = G.needy(game), one = N.length === 1; return `Un dono per chi è rimasto indietro: <b>${listing(N.map(i => esc(game.teams[i].name)))}</b> ${one ? 'può' : 'possono'} usare di nuovo gli aiuti già spesi. Chi li ha ancora tutti riceve ${G.MANNA} punti.`; }, bar: () => '' }
+};
+const omenHTML = () => { const o = game.omen, E = OMEN[o.type]; return `<section class="tableau enter ${o.type}">${SC.omen(o.type)}<div class="caption"><p class="lead">${icon(E.icon)} Imprevisto di viaggio</p><h2>${G.OMENS[o.type]}</h2><p class="how">${E.how()} <span class="ref">${E.ref}</span></p><button class="btn" data-act="omen-ok" data-primary>Riprendiamo il viaggio</button></div></section>`; };
+
+// ---------- Missioni segrete ----------
+const missionsHTML = () => { const m = ui.peek !== undefined && G.MISSIONS[game.teams[ui.peek].mission];
+  if (m) return `<section class="page missions mid"><p class="lead">Occhi chiusi! Guarda solo ${esc(game.teams[ui.peek].name)}.</p><div class="secret"><small>Carta ${game.teams[ui.peek].mission + 1}</small><b>${m.name}</b><p>${m.task}</p><small>${m.ref}</small></div></section>`;
+  return `<section class="page missions mid ${ui.still ? '' : 'enter'}"><h2>Una missione segreta per ogni squadra</h2><p class="lead">Leggetela in silenzio e non ditela a nessuno. Chi la compie riceve <b>${G.MISSION} punti</b>: si scopre solo all'arrivo.</p>
+    <div class="cards">${game.teams.map((t, i) => `<div class="card" style="--n:${i};--t:${EMBLEMS[t.emblem][2]}">${tk(t.emblem)}<b>${esc(t.name)}</b><span class="num">Carta ${t.mission + 1}</span><button class="btn alt" data-act="peek" data-v="${i}">${icon('eye')}Mostra qui</button></div>`).join('')}</div>
+    <p class="tip">Con le carte stampate, date a ogni squadra quella con il suo numero. Senza carte, toccate «Mostra qui» mentre tutti gli altri chiudono gli occhi: la missione resta visibile 7 secondi.</p>
+    <div class="row mid"><button class="btn" data-act="embark" data-primary>Tutti sanno la propria missione</button><a class="btn link" href="missioni.html" target="_blank" rel="noopener">Stampa le carte</a></div></section>`; };
+
 // ---------- Sorprese lungo la strada ----------
 const EVENT = {
   tutti: { icon: 'horn', how: 'Una sola domanda per tutte le squadre. Al segnale alzate insieme il cartello: chi ha ragione vince.' },
@@ -298,8 +373,10 @@ const GUIDE = [
     `I sigilli sono sei, uno per area della Bibbia, e ogni area ha due città. <b>Ve ne servono ${need()} diversi.</b> Dove un'altra squadra ha già vinto, per il sigillo serve un livello più alto: chi arriva prima è avvantaggiato.`],
   () => ['Le quattro prove', `<div class="g-types"><div><b>Chi sono?</b><small>Cinque indizi: meno ne usate, più punti fate.</small></div><div><b>Risposta diretta</b><small>Una domanda, senza opzioni.</small></div><div><b>Metti in ordine</b><small>Quattro elementi nella giusta sequenza.</small></div><div><b>L'intruso</b><small>Trovate quello che non c'entra, e dite perché.</small></div></div>`,
     'In Chi sono? e Risposta diretta la squadra di turno <b>scrive la risposta su un foglio prima di vedere le opzioni</b>. Le opzioni A, B, C, D compaiono dopo e servono solo alle altre squadre.'],
-  () => ['Giocano sempre tutti', `<div class="g-flow"><div><span class="g-pic cards">${G.LETTERS.map(l => `<span class="L ${l}">${l}</span>`).join('')}</span><b>I cartelli</b><small>Se la squadra di turno sbaglia, guadagna punti chi ha alzato quello giusto.</small></div><div><span class="g-pic big">${icon('gift')}</span><b>Le sorprese</b><small>Arrivano quando meno ve lo aspettate: una sfida per tutte le squadre.</small></div><div><span class="g-pic big">${icon('people')}</span><b>Gli aiuti</b><small>Una volta a partita: Apri la Bibbia per 60 secondi. Da tre squadre in su, Barnaba: rispondete con un'altra squadra.</small></div></div>`,
+  () => ['Giocano sempre tutti', `<div class="g-flow"><div><span class="g-pic cards">${G.LETTERS.map(l => `<span class="L ${l}">${l}</span>`).join('')}</span><b>I cartelli</b><small>Se la squadra di turno sbaglia, guadagna punti chi ha alzato quello giusto.</small></div><div><span class="g-pic big">${icon('gift')}</span><b>Le sorprese</b><small>Ogni tanto, una sfida per tutte le squadre insieme.</small></div><div><span class="g-pic big">${icon('people')}</span><b>Gli aiuti</b><small>Una volta a partita: Apri la Bibbia per 60 secondi. Da tre squadre in su, Barnaba: rispondete con un'altra squadra.</small></div></div>`,
     'Anche quando non è il vostro turno, <b>pensate alla risposta e alzate il cartello</b>.'],
+  () => ['Il viaggio riserva imprevisti', `<div class="g-flow"><div><span class="g-pic big">${icon('storm')}</span><b>Gli imprevisti</b><small>A volte, a inizio giro, la mappa cambia per tutti: una tempesta chiude il mare, una stella illumina una città…</small></div><div><span class="g-pic big">${icon('eye')}</span><b>La missione segreta</b><small>Ogni squadra ne riceve una e non la rivela. Si scopre all'arrivo e vale ${G.MISSION} punti.</small></div></div>`,
+    'Gli imprevisti durano un giro e valgono allo stesso modo per tutte le squadre. <b>Tenete d\'occhio la mappa e la vostra missione</b>, ma i sigilli contano di più.'],
   () => ['Come si vince', `<ol class="g-win"><li><b>Prova finale superata.</b> Con ${need()} sigilli andate a Gerusalemme: le altre squadre scelgono l'argomento e voi rispondete senza opzioni. Se sbagliate, riprovate al turno dopo.</li><li><b>Più sigilli.</b> Se i giri finiscono e nessuno ha superato la prova finale, vince chi ha più sigilli.</li><li><b>Più punti.</b> I punti decidono solo in caso di parità.</li></ol>`,
     'Quando una squadra supera la prova finale si completa il giro, così tutte hanno giocato lo stesso numero di turni.']
 ];
@@ -315,55 +392,61 @@ const lotsHTML = () => { const T = game.teams.slice().sort((a, b) => a.emblem - 
   return `<section class="page lots mid ${ui.still ? '' : 'enter'}"><h2>${shown ? `Comincia ${esc(w.name)}!` : 'Chi comincia?'}</h2><p class="lead">${shown ? `Poi, nell'ordine: ${listing(game.teams.slice(1).map(t => esc(t.name)))}.` : 'Si tira a sorte, come facevano gli Israeliti (Proverbi 16:33).'}</p>
     <div class="lot-row">${T.map(t => `<div class="lot ${shown ? t === w ? 'won' : 'dim' : ''}" data-e="${t.emblem}">${tk(t.emblem)}<b>${esc(t.name)}</b></div>`).join('')}</div>
     <div class="row mid">${shown ? '<button class="btn" data-act="begin" data-primary>Si parte!</button>' : `<button class="btn" data-act="lots" ${ui.spin ? 'disabled' : 'data-primary'}>Tirate a sorte</button>`}</div></section>`; };
-const RULES = [['mount', 'Viaggiate', 'A ogni turno scegliete una città. Con la marcia lunga arrivate più lontano, ma la prova è più difficile.'], ['scroll', 'Superate la prova', 'Chi è di turno risponde senza opzioni a Chi sono? e Risposta diretta. Poi gli altri alzano i cartelli.'], ['tree', 'Raccogliete i sigilli', 'Uno per area della Bibbia. Il numero necessario dipende dalla durata scelta.'], ['gift', 'Aprite le sorprese', 'Arrivano a caso tra un turno e l\'altro: domande per tutti, corsa alla Bibbia, mimo e altre sfide con tutta la sala.'], ['city', 'Tornate a Gerusalemme', 'Chi supera la prova finale vince. Se nessuno arriva in tempo, contano sigilli e punti.'], ['book', 'Usate gli aiuti', 'Una volta a partita: 60 secondi con la Bibbia aperta oppure, con almeno tre squadre, Barnaba: vi alleate con un\'altra squadra e guadagnate entrambe.']];
+const RULES = [['mount', 'Viaggiate', 'A ogni turno scegliete una città. Con la marcia lunga arrivate più lontano, ma la prova è più difficile.'], ['scroll', 'Superate la prova', 'Chi è di turno risponde senza opzioni a Chi sono? e Risposta diretta. Poi gli altri alzano i cartelli.'], ['tree', 'Raccogliete i sigilli', 'Uno per area della Bibbia. Il numero necessario dipende dalla durata scelta.'], ['gift', 'Aprite le sorprese', 'Arrivano a caso tra un turno e l\'altro: domande per tutti, corsa alla Bibbia, mimo e altre sfide con tutta la sala.'], ['storm', 'Attenti agli imprevisti', 'Durano un giro e cambiano la mappa per tutti: strade chiuse, città illuminate, vie aperte.'], ['eye', 'Compite la missione', `È segreta e si scopre solo all\'arrivo: vale ${G.MISSION} punti.`], ['city', 'Tornate a Gerusalemme', 'Chi supera la prova finale vince. Se nessuno arriva in tempo, contano sigilli e punti.'], ['book', 'Usate gli aiuti', 'Una volta a partita: 60 secondi con la Bibbia aperta oppure, con almeno tre squadre, Barnaba: vi alleate con un\'altra squadra e guadagnate entrambe.']];
 const sheets = {
-  home: () => `<section class="home enter"><h1>Verso Gerusalemme</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="guide">Come si gioca</button><a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a></div></section>`,
+  home: () => `<section class="home enter"><h1>Verso Gerusalemme</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="guide">Come si gioca</button><a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a><a class="btn link" href="missioni.html" target="_blank" rel="noopener">Stampa le missioni segrete</a></div></section>`,
   setup: () => `<form class="page setup enter" data-form="setup"><h2>Prepariamo il viaggio</h2>
     <fieldset><legend>Quante squadre?</legend>${seg('count', [2, 3, 4, 5, 6].map(n => [n, n]))}</fieldset>
     <fieldset><legend>Nomi delle squadre</legend><div class="names">${EMBLEMS.slice(0, prefs.count).map((e, i) => `<label>${tk(i)}<span class="sr">Squadra ${i + 1}</span><input maxlength="20" placeholder="${e[0]}" value="${esc(prefs.names[i] || '')}" autocomplete="off"></label>`).join('')}</div></fieldset>
     <fieldset><legend>Durata</legend>${seg('mode', Object.entries(G.MODES).map(([k, m]) => [k, `${MODE_NAMES[k]}: ${m.goal} sigilli, massimo ${m.rounds} giri`]))}</fieldset>
-    <fieldset><legend>Sorprese lungo la strada</legend>${seg('surprises', [[1, 'A caso'], [2, 'A caso, più rare'], [0, 'Senza']])}</fieldset>
+    <div class="pair"><fieldset><legend>Sorprese e imprevisti</legend>${seg('surprises', [[1, 'A caso'], [2, 'A caso, più rari'], [0, 'Senza']])}</fieldset>
+    <fieldset><legend>Missione segreta per ogni squadra</legend>${seg('missions', [[true, 'Sì'], [false, 'No']])}</fieldset></div>
     <fieldset><legend>Tempo per ragionare</legend>${seg('timer', TIMERS)}</fieldset>
     ${game ? '<p style="margin-top:.8rem">Iniziando, la partita in sospeso verrà sostituita.</p>' : ''}
     <div class="row"><button class="btn alt" type="button" data-act="home">Indietro</button><button class="btn" type="submit" data-v="play" data-primary>Partiamo</button><button class="btn alt" type="submit" data-v="demo">Prima la spiegazione</button></div></form>`,
   rules: () => `<section class="page enter"><h2>Ora sapete come si gioca. In breve:</h2><ul class="rules">${RULES.map(([i, t, d]) => `<li><span class="ic">${icon(i)}</span><div><b>${t}</b>${d}</div></li>`).join('')}</ul><div class="row"><button class="btn" data-act="rules-end" data-primary>${ui.then === 'play' ? 'Al sorteggio!' : 'Ho capito'}</button></div></section>`,
-  end: () => { const w = G.winners(game), R = G.ranking(game), names = w.map(i => esc(game.teams[i].name));
-    return `<section class="page end enter"><h2>${names.length > 1 ? `Vincono insieme ${listing(names)}!` : `Vince ${names[0]}!`}</h2><p class="lead mid">${game.teams.some(t => t.finished) ? 'La prova finale a Gerusalemme è superata.' : 'Il tempo del viaggio è finito: contano i sigilli, poi i punti.'}</p>
+  end: () => FINALE[finSteps()[ui.fin || 0]]()
+};
+
+// Arrivo in quattro quadri: le porte, le missioni svelate, chi vince, i ricordi del viaggio
+const finSteps = () => ['gate', ...(game.awards.some(a => a !== null) ? ['missions'] : []), 'winner', 'memories'];
+const FINALE = {
+  gate: () => { const done = game.teams.some(t => t.finished); return `<section class="tableau arrival">${SC.gate(game.teams.map(t => pawnSVG(t.emblem)), true)}<div class="caption"><h2>${done ? 'Si aprono le porte!' : 'Il viaggio è finito: si aprono le porte!'}</h2><p class="how">I pellegrini sono arrivati a Gerusalemme. <span class="ref">Salmo 122:1-2</span></p><button class="btn" data-act="fin" data-primary>${finSteps()[1] === 'missions' ? 'Sveliamo le missioni' : 'Chi ha vinto?'}</button></div></section>`; },
+  missions: () => `<section class="page missions end ${ui.still ? '' : 'enter'}"><h2>Le missioni segrete</h2><p class="lead mid">Chi l'ha compiuta riceve ${G.MISSION} punti.</p><ul class="reveal">${game.teams.map((t, i) => { const m = G.MISSIONS[t.mission], ok = game.awards[i]; return `<li class="${ok ? 'ok' : ''}" style="--n:${i}">${tk(t.emblem)}<div><b>${esc(t.name)}: ${m.name}</b><span>${m.task}</span></div><em>${ok ? `Compiuta! +${G.MISSION}` : 'Non compiuta'}</em></li>`; }).join('')}</ul><div class="row mid"><button class="btn" data-act="fin" data-primary>Chi ha vinto?</button></div></section>`,
+  winner: () => { const w = G.winners(game), R = G.ranking(game), names = w.map(i => esc(game.teams[i].name));
+    return `<section class="page end enter"><div class="hero"><svg viewBox="-200 -200 400 400" aria-hidden="true">${SC.rays(0, 0)}</svg>${w.map(i => tk(game.teams[i].emblem)).join('')}</div><h2>${names.length > 1 ? `Vincono insieme ${listing(names)}!` : `Vince ${names[0]}!`}</h2><p class="lead mid">${game.teams.some(t => t.finished) ? 'La prova finale a Gerusalemme è superata.' : 'Il tempo del viaggio è finito: contano i sigilli, poi i punti.'}</p>
       <ol class="rank">${R.map((i, n) => { const t = game.teams[i]; return `<li class="${w.includes(i) ? 'top' : ''}" style="--n:${R.length - 1 - n}">${tk(t.emblem)}<span class="n">${esc(t.name)}</span><span class="s">${t.seals.map(a => seal(a)).join('')}</span><span class="p">${pts(t.score)}</span></li>`; }).join('')}</ol>
-      <div class="row mid"><button class="btn alt" data-act="home">Schermata iniziale</button><button class="btn" data-act="setup" data-primary>Nuova partita</button></div></section>`; }
+      <div class="row mid"><button class="btn" data-act="fin" data-primary>I ricordi del viaggio</button></div></section>`; },
+  memories: () => { const m = G.memories(game), who = i => `<span class="who">${tk(game.teams[i].emblem)}<b>${esc(game.teams[i].name)}</b></span>`, H = m.hardest, q = H && G.byId[H.id];
+    const card = (ic, title, body, n) => `<div class="memo" style="--n:${n}"><span class="ic">${icon(ic)}</span><div><h3>${title}</h3>${body}</div></div>`;
+    const cards = [H && card('mount', 'La prova più difficile', `<p>${who(H.team)}</p><p>${G.TYPES[H.type]}, livello ${G.LEVELS[H.level].name}: ${esc(H.type === 'diretta' || H.type === 'chi' ? q.options[0] : q.ref)}</p>`, 0),
+      m.friends.length ? card('people', 'Cuore di Barnaba', `<p>${m.friends.slice(0, 2).map(([a, b]) => `${who(a)} con ${who(b)}`).join('<br>')}</p><p>Prova superata insieme</p>`, 1) : '',
+      m.traveller && card('scroll', 'Chi ha viaggiato di più', `<p>${m.traveller.teams.map(who).join(' ')}</p><p>${m.traveller.n} ${m.traveller.n === 1 ? 'città visitata' : 'città visitate'}</p>`, 2),
+      m.streak && m.streak.n > 1 ? card('flame', 'La serie più lunga', `<p>${m.streak.teams.map(who).join(' ')}</p><p>${m.streak.n} prove superate di fila</p>`, 3) : ''].filter(Boolean).join('');
+    return `<section class="page end memories enter"><h2>I ricordi del viaggio</h2><div class="memos">${cards}</div>${m.reread.length ? `<div class="reread"><h3>Da rileggere a casa</h3><p>${m.reread.map(r => `<span>${esc(r)}</span>`).join('')}</p><small>Sono i passi delle prove non superate.</small></div>` : ''}<div class="row mid"><button class="btn link" data-act="fin-back">Torna alla classifica</button><button class="btn alt" data-act="home">Schermata iniziale</button><button class="btn" data-act="setup" data-primary>Nuova partita</button></div></section>`; }
 };
 
 function render() {
   const play = screen === 'play', ph = play ? game.phase : null;
   document.documentElement.classList.toggle('calm', calm());
-  document.body.classList.toggle('home-on', !play);
+  document.body.classList.toggle('home-on', !play); document.body.classList.toggle('first', screen === 'home');
   $('#side').innerHTML = play && ['map', 'level', 'final'].includes(ph) ? (moving ? side.map() : side[ph]()) : '';
-  const sheet = $('#sheet'); sheet.className = screen === 'home' ? 'clear' : '';
-  sheet.innerHTML = !play ? sheets[screen]() : ph === 'trial' ? trialHTML() : ph === 'event' ? eventHTML() : ph === 'lots' ? lotsHTML() : ph === 'end' ? sheets.end() : '';
+  const sheet = $('#sheet'); sheet.className = screen === 'home' ? 'clear' : (ph === 'end' && !ui.fin) || (ph === 'map' && fresh() && ui.omen) ? 'full' : ph === 'end' ? 'dusk' : '';
+  sheet.innerHTML = !play ? sheets[screen]() : ph === 'trial' ? trialHTML() : ph === 'event' ? eventHTML() : ph === 'lots' ? lotsHTML() : ph === 'missions' ? missionsHTML() : ph === 'map' && fresh() && ui.omen ? omenHTML() : ph === 'end' ? sheets.end() : '';
   $('#tools').innerHTML = (screen !== 'home' ? `<button class="tool" data-act="home" aria-label="Schermata iniziale" title="Schermata iniziale">${icon('home')}</button>` : '') +
-    (screen !== 'home' && !demo() ? `<button class="tool" data-act="guide" aria-label="Come si gioca" title="Come si gioca">${icon('help')}</button>` : '') +
+    (screen !== 'home' && !demo() && ph !== 'end' ? `<button class="tool" data-act="guide" aria-label="Come si gioca" title="Come si gioca">${icon('help')}</button>` : '') +
     `<button class="tool ${prefs.music ? '' : 'off'}" data-act="tune" aria-label="${prefs.music ? 'Spegni' : 'Accendi'} la musica" title="Musica">${icon('note')}</button>` +
     `<button class="tool" data-act="mute" aria-label="${prefs.sound ? 'Disattiva' : 'Attiva'} i suoni" title="Suoni">${icon(prefs.sound ? 'sound' : 'mute')}</button>` +
     (document.documentElement.requestFullscreen ? `<button class="tool" data-act="full" aria-label="Schermo intero" title="Schermo intero">${icon('full')}</button>` : '') +
     `<button class="tool" data-act="settings" aria-label="Impostazioni" title="Impostazioni">${icon('gear')}</button>`;
   drawMap();
-  camera();
-  ui.still = ['trial', 'event', 'lots'].includes(ph); delete ui.tile; ui.fresh = ui.deal = ui.hit = ui.shown = false; ui.planted = null;
+  camera(); music(); ambience();
+  ui.still = ['trial', 'event', 'lots', 'missions'].includes(ph); delete ui.tile; ui.fresh = ui.deal = ui.hit = ui.shown = false; ui.planted = null;
   const p = $('[data-primary]'); if (p) p.focus({ preventScroll: true });
 }
 
-function confetti() {
-  if (calm()) return;
-  const c = $('#confetti'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight, cols = EMBLEMS.map(e => e[2]).concat('#e3b04b', '#f8ebca');
-  const bits = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: -Math.random() * H, v: H / 4 + Math.random() * H / 4, s: W / 180 + Math.random() * 6, a: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
-  const t0 = performance.now(); let last = t0;
-  requestAnimationFrame(function step(t) {
-    const dt = Math.max(0, t - last) / 1000; last = t; x.clearRect(0, 0, W, H);
-    if (t - t0 > 7000 || screen !== 'play') return;
-    bits.forEach(b => { b.y += b.v * dt; b.a += dt * 4; x.save(); x.translate(b.x + Math.sin(b.a) * 18, b.y); x.rotate(b.a); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); x.restore(); });
-    requestAnimationFrame(step);
-  });
-}
+const confetti = () => { if (!calm()) SC.fx.confetti(EMBLEMS.map(e => e[2]).concat('#e3b04b', '#f8ebca')); };
+const sparkle = (el, n) => { if (calm() || !el) return; const b = el.getBoundingClientRect(); SC.fx.burst(b.left + b.width / 2, b.top + b.height / 2, n); };
 function settings() {
   $('#settings').innerHTML = `<h2 id="set-title">Impostazioni</h2>
     <fieldset><legend>Musica di sottofondo</legend>${seg('music', [[0, 'Spenta'], [.5, 'Bassa'], [1, 'Normale']])}</fieldset>
@@ -371,6 +454,7 @@ function settings() {
     <fieldset><legend>Animazioni</legend>${seg('motion', [[true, 'Attive'], [false, 'Ridotte']])}</fieldset>
     <fieldset><legend>Tempo per ragionare</legend>${seg('timer', TIMERS)}<small>Vale dalla prossima prova.</small></fieldset>
     <fieldset><legend>Prove già uscite: ${store.get('seen', []).length} su ${Object.keys(G.byId).length - 1}</legend><button class="btn alt" data-act="reset-seen">Rimetti in gioco tutte le prove</button><small>Le prove nuove escono sempre per prime. Tutto resta salvato solo in questo browser.</small></fieldset>
+    ${game && !demo() && screen === 'play' && game.phase !== 'end' && game.teams[0].mission !== undefined ? `<fieldset><legend>Rivedere una missione segreta</legend>${ui.recall !== undefined ? `<p class="tip"><b>${G.MISSIONS[game.teams[ui.recall].mission].name}.</b> ${G.MISSIONS[game.teams[ui.recall].mission].task}</p>` : `<div class="pal">${game.teams.map((t, i) => `<button data-act="recall" data-v="${i}">${tk(t.emblem)}${esc(t.name)}</button>`).join('')}</div>`}<small>Le altre squadre chiudono gli occhi: resta visibile 7 secondi.</small></fieldset>` : ''}
     <div class="row"><button class="btn" data-act="close">Fatto</button></div>`;
 }
 
@@ -389,7 +473,7 @@ function reward({ gains, seals }, area, before) {
     if (b.top > innerHeight) return; // fuori dallo schermo del telefono
     fly.className = 'seal fly'; Object.assign(fly.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
     document.body.append(fly); goal.style.opacity = 0;
-    const done = () => { fly.remove(); goal.style.opacity = ''; goal.classList.add('got'); };
+    const done = () => { fly.remove(); goal.style.opacity = ''; goal.classList.add('got'); if (goal.isConnected) sparkle(goal, 26); };
     const a = fly.animate([{ transform: `translate(${dx}px,${dy}px) scale(5) rotate(-20deg)`, opacity: 0 }, { transform: `translate(${dx}px,${dy}px) scale(5)`, opacity: 1, offset: .25 }, { transform: `translate(${dx * .45}px,${dy * .8 - 60}px) scale(3)`, opacity: 1, offset: .65 }, { transform: 'none', opacity: 1 }], { duration: 1100, delay: n * 180, easing: 'ease-in-out', fill: 'both' });
     a.onfinish = done; a.oncancel = done;
   });
@@ -398,7 +482,7 @@ const readNames = () => { $$('.names input').forEach((el, i) => { prefs.names[i]
 function openTrial() { ui = { then: ui.then, deal: true }; startClock(demo() ? 0 : prefs.timer); if (demo()) delete ui.time; save(); sfx.go(); render(); scrollTo(0, 0); }
 function endDemo() { game = saved; saved = null; stopClock(); moving = false; }
 const acts = {
-  home() { stopClock(); moving = false; if (screen === 'setup') { readNames(); savePrefs(); } if (demo()) endDemo(); if (game && game.phase === 'end') game = null; screen = 'home'; ui = {}; render(); },
+  home() { stopClock(); moving = false; SC.fx.stop(); if (screen === 'setup') { readNames(); savePrefs(); } if (demo()) endDemo(); if (game && game.phase === 'end') game = null; screen = 'home'; ui = {}; render(); },
   setup() { if (game && game.phase === 'end') game = null; screen = 'setup'; ui = {}; render(); },
   resume() { screen = 'play'; ui = {}; if (game.phase === 'trial' && game.step === 'think') startClock(prefs.timer); if (game.phase === 'event' && game.event.step === 'play') eventClock(); render(); },
   guide() { ui.page = 0; $('#guide').showModal(); guide(); },
@@ -415,6 +499,17 @@ const acts = {
     })();
   },
   begin() { if (G.begin(game)) { ui = {}; save(); sfx.go(); render(); scrollTo(0, 0); } },
+  embark() { if (G.embark(game)) { ui = {}; save(); sfx.horn(); render(); scrollTo(0, 0); } },
+  peek(el) { const mine = ui = { still: true, peek: +el.dataset.v }; sfx.others(); render(); setTimeout(() => { if (ui !== mine || screen !== 'play') return; ui = { still: true }; sfx.horn(); render(); }, 7000); },
+  recall(el) { const mine = ui; ui.recall = +el.dataset.v; settings(); setTimeout(() => { delete mine.recall; if ($('#settings').open) settings(); }, 7000); },
+  'omen-open'() { if (!fresh()) return; ui = { omen: true }; const t = game.omen.type; ({ tempesta: () => air && thunder(.9), briganti: sfx.wrong, stella: sfx.star, manna: sfx.star, acque: sfx.gates, mura: sfx.horn })[t](); render(); scrollTo(0, 0);
+    if (calm()) return; if (t === 'tempesta') setTimeout(() => { if (ui.omen) SC.fx.rain(10); }, 900); if (t === 'manna') SC.fx.manna(); if (t === 'stella') SC.fx.fireflies(); if (t === 'mura') setTimeout(() => { if (ui.omen) { SC.fx.dust(innerWidth / 2, innerHeight * .55); sfx.storm(); } }, 900); },
+  'omen-ok'() { const before = game.teams.map(t => t.score), gains = G.acceptOmen(game); if (!gains) return; SC.fx.stop(); ui = {}; save(); sfx.go(); render(); reward({ gains, seals: [] }, 0, before); scrollTo(0, 0); },
+  fin() { ui = { fin: (ui.fin || 0) + 1 }; SC.fx.stop(); render(); $('#sheet').scrollTo(0, 0); const st = finSteps()[ui.fin];
+    if (st === 'missions') { sfx.others(); if (!calm()) $$('.reveal .ok').forEach(el => setTimeout(() => { if (el.isConnected) { sparkle(el.querySelector('em'), 34); sfx.right(); } }, 700 + 650 * +el.style.getPropertyValue('--n'))); }
+    if (st === 'winner') { sfx.win(); confetti(); setTimeout(() => sparkle($('.hero .tk'), 80), 500); }
+    if (st === 'memories') sfx.star(); },
+  'fin-back'() { ui.fin--; render(); },
   tune() { prefs.music = prefs.music ? 0 : .5; savePrefs(); music(); render(); },
   'rules-end'() { screen = ui.then === 'play' ? 'play' : 'home'; ui = {}; sfx.go(); render(); },
   travel(el) { if (moving || !allowed(el.dataset.city)) return; if (G.travel(game, el.dataset.city)) { save(); journey(game.from, () => { sfx.tap(); render(); scrollTo(0, 0); }); if (!moving) render(); } },
@@ -443,7 +538,7 @@ const acts = {
     const won = G.outcome(game), city = G.team(game).city, before = game.teams.map(t => t.score);
     if (!G.next(game)) return; stopClock(); ui = { then: ui.then, planted: won.seals.length ? city : null };
     if (demo()) { const then = ui.then; endDemo(); screen = 'rules'; ui = { then }; return render(); }
-    if (game.phase === 'end') { store.set('seen', game.seen); store.del('game'); sfx.win(); render(); confetti(); } else { save(); render(); reward(won, G.CITIES[city], before); }
+    if (game.phase === 'end') { store.set('seen', game.seen); store.del('game'); sfx.gates(); render(); if (!calm()) setTimeout(() => { if (game && game.phase === 'end' && !ui.fin) SC.fx.fireflies(); }, 1500); } else { save(); render(); reward(won, G.CITIES[city], before); }
     scrollTo(0, 0);
   },
   'ev-open'() { if (!G.openEvent(game)) return; save(); ui = {}; sfx.horn(); render(); scrollTo(0, 0); },
@@ -465,18 +560,18 @@ const acts = {
   mute() { prefs.sound = !prefs.sound; savePrefs(); render(); },
   full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); },
   settings() { settings(); $('#settings').showModal(); },
-  close() { $('#settings').close(); },
+  close() { delete ui.recall; $('#settings').close(); },
   'reset-seen'() { store.del('seen'); if (game && !demo()) { game.seen = game.used.slice(); save(); } settings(); },
   pref(el) {
     const box = el.closest('dialog') ? '#settings' : '#sheet'; if (box === '#sheet') readNames();
-    prefs[el.dataset.k] = JSON.parse(el.dataset.v); savePrefs(); if (el.dataset.k === 'music') { music(); render(); }
+    prefs[el.dataset.k] = JSON.parse(el.dataset.v); savePrefs(); if (['music', 'sound'].includes(el.dataset.k)) render();
     if (box === '#settings') { settings(); document.documentElement.classList.toggle('calm', calm()); } else { render(); $('.page').classList.remove('enter'); }
     const again = $(`${box} [data-k="${el.dataset.k}"][data-v='${el.dataset.v}']`); if (again) again.focus();
   }
 };
 function eventClock() { const t = eventTime(game.event.type); if (t) startClock(t); else { stopClock(); delete ui.time; } }
 function endEvent() { stopClock(); delete ui.time; game.event.step = 'done'; ui.shown = true; save(); const w = G.eventWinners(game).length; w ? sfx.right() : sfx.wrong(); render(); $('#sheet').scrollTo(0, 0); if (w === game.teams.length) confetti(); }
-function verdict() { ui.shown = true; if (!game.ok) return sfx.wrong(); sfx.right(); ui.hit = G.outcome(game).seals.length > 0; if (G.outcome(game).seals.length) setTimeout(sfx.stamp, 350); }
+function verdict() { ui.shown = true; if (!game.ok) return sfx.wrong(); sfx.right(); ui.hit = G.outcome(game).seals.length > 0; if (G.outcome(game).seals.length) setTimeout(() => { sfx.stamp(); sparkle($('.gain .seal'), 60); }, 480); else setTimeout(() => sparkle($('.gain .tk'), 26), 200); if (game.final) confetti(); }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'), city = e.target.closest('.city.go');
@@ -489,7 +584,7 @@ document.addEventListener('mouseover', hover); document.addEventListener('focusi
 document.addEventListener('submit', e => {
   if (!e.target.matches('[data-form=setup]')) return;
   e.preventDefault(); readNames(); savePrefs();
-  game = G.create({ mode: prefs.mode, surprises: prefs.surprises, lots: true, seen: store.get('seen', []), teams: EMBLEMS.slice(0, prefs.count).map((em, i) => ({ name: prefs.names[i] || em[0], emblem: i })) });
+  game = G.create({ mode: prefs.mode, surprises: prefs.surprises, missions: prefs.missions, lots: true, seen: store.get('seen', []), teams: EMBLEMS.slice(0, prefs.count).map((em, i) => ({ name: prefs.names[i] || em[0], emblem: i })) });
   save(); ui = {};
   screen = 'play'; sfx.go(); render();
   if (e.submitter && e.submitter.dataset.v === 'demo') { ui.then = 'play'; acts.guide(); }
