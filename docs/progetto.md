@@ -1,17 +1,11 @@
-# In cammino – progetto e piano
+# In cammino – scelte di progetto
 
-**Perché:** un quiz biblico da giocare in presenza con tutta la chiesa (proiettore, animatore, 2-6 squadre), pubblicabile online.
+**Perché:** un gioco biblico in presenza per tutta la chiesa (proiettore, animatore, 2-6 squadre), pubblicabile online.
 
-**Vincoli:** italiano; riferimento Riveduta 2020, solo riferimenti e nessuna citazione letterale; canone di 66 libri; nessun tema che divide le chiese evangeliche; niente dadi né scommesse; nome e grafica originali; leggero, senza server, funziona anche aprendo `index.html` senza internet.
+**Vincoli:** italiano; Riveduta 2020 come riferimento, senza citazioni letterali; canone di 66 libri; nessun tema che divide le chiese evangeliche; niente dadi né scommesse; nome e grafica originali; leggero, senza server.
 
-**Approcci valutati:** A) viaggio a tappe con risposta collettiva (scelto: giocano sempre tutti); B) griglia di caselle (chi non è di turno si annoia); C) risposte dal telefono (richiede rete, esclude anziani e bambini).
+**Storia:** la prima versione (quiz lineare a tappe) è stata scartata perché troppo semplice nella grafica, nelle regole e nelle domande. Tra tre stili (mappa antica, notte dorata, tavolo 3D) è stata scelta la mappa antica.
 
-**Regole:** 6 tappe (breve: 3). A turno ogni squadra sceglie Semplice ×1, Intermedio ×2, Esperto ×3 su base 100. Rispondono tutte con i cartelli A/B/C/D: le altre squadre prendono 50. Chi sbaglia non perde punti. "Apri la Bibbia": una volta a squadra, 60 secondi. Finale da 300 per tutti. Parità: spareggio o vittoria condivisa.
+**Struttura:** `js/questions.js` contenuti, `js/game.js` regole pure e testate, `js/app.js` interfaccia, `img/mappa.webp` terreno; strade, città e pedine sono disegnate sopra in SVG.
 
-**Salvataggio locale:** impostazioni, squadre, partita in corso, domande già uscite.
-
-## Piano
-1. `js/questions.js` (dati), `js/game.js` (regole pure), test con `node --test`.
-2. `index.html`, `css/style.css`, `js/app.js`: schermate, mappa, spiegazione, suoni, salvataggio.
-3. `cartelli.html`: cartelli da stampare.
-4. Partita completa automatica nel browser, controllo visivo su proiettore e telefono.
+**Equilibrio:** nelle simulazioni le partite durano da 10 a 40 turni circa, a seconda di squadre e durata.

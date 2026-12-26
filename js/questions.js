@@ -1,18 +1,8 @@
-// Formato: domanda|risposta giusta|sbagliata|sbagliata|sbagliata|riferimento|spiegazione
+// DOMANDE DIRETTE. Formato: domanda|risposta giusta|sbagliata|sbagliata|sbagliata|riferimento|spiegazione
 // La risposta giusta è sempre la prima: il gioco mescola l'ordine da solo.
 (function (root) {
 const STAGES = [
 { name: 'Le origini', topic: 'Pentateuco e libri storici', icon: 'tree', q: [
-`Chi costruì l'arca?|Noè|Mosè|Abraamo|Davide|Genesi 6:13-22|Noè ubbidì a Dio: nell'arca si salvarono la sua famiglia e gli animali.
-Secondo il racconto della Genesi, in quale giorno Dio si riposò?|Il settimo|Il primo|Il terzo|Il quinto|Genesi 2:2-3|Dio benedisse il settimo giorno e lo santificò.
-Come si chiamava la moglie di Adamo?|Eva|Sara|Lea|Ada|Genesi 3:20|Adamo la chiamò Eva perché è stata la madre di tutti i viventi.
-Quale mare si aprì davanti agli Israeliti in fuga dall'Egitto?|Il Mar Rosso|Il Mar Morto|Il mare di Galilea|Il Mar Mediterraneo|Esodo 14:21-22|Il popolo attraversò all'asciutto, con le acque a destra e a sinistra.
-Chi sconfisse il gigante Goliat?|Davide|Saul|Gionatan|Sansone|1 Samuele 17:48-50|Il giovane pastore affrontò Goliat confidando nel nome del Signore.
-Su quale monte Dio diede i dieci comandamenti?|Sinai|Carmelo|Sion|Ararat|Esodo 19:20|Mosè salì sul monte Sinai, dove Dio parlò al suo popolo.
-Quanti comandamenti furono scritti sulle tavole di pietra?|Dieci|Sette|Dodici|Quattro|Esodo 34:28|Le dieci parole del patto furono scritte su due tavole.
-Attorno a quale città marciarono gli Israeliti finché le mura crollarono?|Gerico|Gerusalemme|Ninive|Betel|Giosuè 6:15-20|Il settimo giorno fecero sette giri, poi il popolo gridò e le mura caddero.
-Come si chiamava il fratello che uccise Abele?|Caino|Set|Cam|Esaù|Genesi 4:8|Dio aveva avvertito Caino di dominare il peccato.
-Quale segno pose Dio nelle nuvole dopo il diluvio?|L'arcobaleno|Una stella|Un lampo|La luna|Genesi 9:13-15|L'arco nelle nuvole è il segno del patto di Dio con la terra.`,
 `Quanti anni aveva Abraamo quando nacque Isacco?|100|75|90|120|Genesi 21:5|Dio mantenne la promessa quando umanamente sembrava impossibile.
 Che cosa chiese Salomone a Dio a Gabaon?|Saggezza per governare|Grandi ricchezze|Una lunga vita|La vittoria sui nemici|1 Re 3:5-14|Dio gradì la richiesta e aggiunse anche ricchezza e gloria.
 Quale fu la prima piaga d'Egitto?|L'acqua mutata in sangue|Le rane|La grandine|Le tenebre|Esodo 7:20|Le acque del Nilo furono colpite davanti al faraone.
@@ -31,20 +21,20 @@ Chi uccise Sisera, capo dell'esercito cananeo?|Iael|Debora|Barac|Dalila|Giudici 
 Quale artigiano fu riempito dello Spirito di Dio per i lavori del tabernacolo?|Besaleel|Itamar|Caleb|Core|Esodo 31:2-5|Dio gli diede abilità e intelligenza per ogni sorta di lavori.
 Quale profetessa fu consultata quando Giosia ritrovò il libro della legge?|Culda|Debora|Maria|Anna|2 Re 22:14|Il re Giosia si umiliò davanti alla parola di Dio.
 Quanti anni visse Metusela?|969|930|950|912|Genesi 5:27|È la vita più lunga riportata nella Bibbia.
-Quale nome portava Giosuè prima che Mosè glielo cambiasse?|Osea|Eleazar|Caleb|Finea|Numeri 13:16|Osea, figlio di Nun, era uno dei dodici esploratori.
-Quale re di Persia permise agli esuli di tornare a ricostruire il tempio?|Ciro|Dario|Artaserse|Assuero|Esdra 1:1-3|Dio destò lo spirito di Ciro, compiendo la parola data a Geremia.`] },
+Quale nome portava Giosuè prima che Mosè glielo cambiasse?|Osea|Eleazar|Caleb|Fineas|Numeri 13:16|Osea, figlio di Nun, era uno dei dodici esploratori.
+Quale re di Persia permise agli esuli di tornare a ricostruire il tempio?|Ciro|Dario|Artaserse|Assuero|Esdra 1:1-3|Dio destò lo spirito di Ciro, compiendo la parola data a Geremia.`,
+`Quale re di Giuda morì con una malattia ai piedi, dopo aver cercato i medici e non il Signore?|Asa|Ioas|Uzzia|Ieoram|2 Cronache 16:12-13|All'inizio del regno si era invece appoggiato con fiducia a Dio.
+Quale generale fu ucciso da Ioab presso la porta di Ebron?|Abner|Amasa|Assalonne|Uria|2 Samuele 3:27|Ioab vendicò così la morte del fratello Asael.
+Quale re d'Israele regnò soltanto sette giorni?|Zimri|Tibni|Ela|Omri|1 Re 16:15-18|Aveva preso il potere con una congiura e morì nell'incendio del palazzo.
+Quale giudice uccise seicento Filistei con un pungolo da buoi?|Samgar|Sansone|Eud|Tola|Giudici 3:31|La Bibbia gli dedica appena un versetto, più un cenno nel canto di Debora.
+Come si chiamavano le due levatrici che disubbidirono al faraone?|Sifra e Pua|Ada e Silla|Bila e Zilpa|Orpa e Rut|Esodo 1:15-17|Temettero Dio e lasciarono vivere i bambini.
+Quale figlio di Saul fu proclamato re da Abner?|Is-Boset|Mefiboset|Gionatan|Malchisua|2 Samuele 2:8-9|Regnò su Israele mentre Davide regnava su Giuda.
+Quale sacerdote fermò un flagello intervenendo con una lancia?|Fineas|Eleazar|Itamar|Abiatar|Numeri 25:7-8|Era nipote di Aaronne.
+Quale re d'Israele era riconoscibile perché guidava il carro all'impazzata?|Ieu|Omri|Acazia|Baasa|2 Re 9:20|La sentinella lo riconobbe da lontano.
+Quale popolo ingannò Giosuè con pane ammuffito e abiti logori?|I Gabaoniti|I Gebusei|Gli Amalechiti|Gli Edomiti|Giosuè 9:3-15|Israele fece un patto senza consultare il Signore.
+Quale donna usurpò il trono di Giuda per circa sei anni?|Atalia|Izebel|Maaca|Micol|2 Re 11:1-3|Il piccolo Ioas fu nascosto nel tempio e si salvò.`] },
 
 { name: 'Sapienza e profeti', topic: 'Libri poetici e profetici', icon: 'scroll', q: [
-`Chi fu gettato nella fossa dei leoni?|Daniele|Geremia|Ezechiele|Isaia|Daniele 6:16-22|Dio mandò il suo angelo e chiuse la bocca ai leoni.
-Chi fu inghiottito da un grande pesce?|Giona|Amos|Elia|Osea|Giona 1–2|Dal ventre del pesce Giona pregò il Signore.
-Con quale immagine è presentato il Signore all'inizio del Salmo 23?|Pastore|Roccia|Scudo|Fuoco|Salmo 23:1|Chi è guidato da lui non manca di nulla.
-Quale libro della Bibbia raccoglie 150 canti e preghiere?|Salmi|Proverbi|Lamentazioni|Ecclesiaste|Salmo 150|I Salmi si concludono con un invito universale alla lode.
-Verso quale città Dio mandò Giona a predicare?|Ninive|Babilonia|Gerusalemme|Damasco|Giona 1:1-2|Quando Giona infine predicò, la città si ravvide.
-Quanti amici di Daniele furono gettati nella fornace ardente?|Tre|Due|Quattro|Sette|Daniele 3:23-25|Il re ne vide quattro camminare nel fuoco: non erano soli.
-Chi perse figli e beni ma continuò ad adorare Dio?|Giobbe|Salomone|Isaia|Amos|Giobbe 1:20-22|In tutto questo Giobbe non peccò contro Dio.
-Secondo Proverbi 1:7, qual è il principio della conoscenza?|Il timore del Signore|L'esperienza|La ricchezza|L'età avanzata|Proverbi 1:7|La vera sapienza parte da un cuore che onora Dio.
-A quale re è attribuita gran parte dei Proverbi?|Salomone|Saul|Ezechia|Acab|Proverbi 1:1|Salomone, figlio di Davide, era noto per la sua sapienza.
-Nel Salmo 119:105, a che cosa è paragonata la parola di Dio?|A una lampada|A una spada|A un fiume|A una torre|Salmo 119:105|La parola di Dio illumina i passi e il sentiero.`,
 `Quale profeta vide una valle piena di ossa secche?|Ezechiele|Daniele|Geremia|Zaccaria|Ezechiele 37:1-10|Dio mostrò di poter ridare vita al suo popolo.
 Verso quale città cercò di fuggire Giona?|Tarsis|Tiro|Cesarea|Damasco|Giona 1:3|Giona andò nella direzione opposta a Ninive, ma Dio lo raggiunse.
 Chi interpretò il sogno della grande statua di Nabucodonosor?|Daniele|Geremia|Esdra|Mardocheo|Daniele 2:26-45|Daniele diede gloria a Dio, che rivela i segreti.
@@ -64,19 +54,19 @@ Quale parola compare due volte nella scritta sulla parete al banchetto di Baldas
 Per quanti anni Geremia annunciò la servitù a Babilonia?|70|40|50|120|Geremia 25:11|Dio promise anche che poi avrebbe ricondotto il suo popolo.
 Chi scriveva le parole dettate da Geremia?|Baruc|Esdra|Safan|Sofonia|Geremia 36:4|Il re bruciò il rotolo, ma Baruc ne scrisse un altro.
 Quale profeta vide quattro carri uscire tra due monti di bronzo?|Zaccaria|Aggeo|Malachia|Naum|Zaccaria 6:1|È una delle visioni notturne ricevute dal profeta.
-Quale profeta scrisse che il giusto vivrà per la fede?|Abacuc|Naum|Sofonia|Malachia|Abacuc 2:4; Romani 1:17|Paolo riprende queste parole nella lettera ai Romani.`] },
+Quale profeta scrisse che il giusto vivrà per la fede?|Abacuc|Naum|Sofonia|Malachia|Abacuc 2:4; Romani 1:17|Paolo riprende queste parole nella lettera ai Romani.`,
+`Quale re bruciò il rotolo delle profezie di Geremia?|Ioiachim|Sedechia|Ioacaz|Manasse|Geremia 36:22-23|Lo tagliò pezzo per pezzo e lo gettò nel braciere.
+Quale falso profeta spezzò il giogo dal collo di Geremia?|Anania|Pascur|Semaia|Acab|Geremia 28:10|Aveva promesso una liberazione entro due anni.
+Quale figlio di Isaia aveva un nome che significa «un residuo tornerà»?|Sear-Iasub|Emmanuele|Maer-Salal-Cas-Baz|Eliachim|Isaia 7:3|Accompagnò il padre all'incontro con il re Acaz.
+Come si chiamava la prima delle figlie nate a Giobbe dopo la prova?|Iemima|Chesia|Cheren-Appuc|Dina|Giobbe 42:14-15|Le tre figlie ricevettero un'eredità insieme ai fratelli.
+Quale amico di Giobbe prende la parola per primo?|Elifaz|Bildad|Zofar|Eliu|Giobbe 4:1|Era di Teman.
+A chi sono attribuite le parole di Proverbi 30?|Agur|Lemuel|Asaf|Eman|Proverbi 30:1|Agur chiede a Dio di non dargli né povertà né ricchezza.
+Quale angelo spiegò a Daniele la visione del montone e del capro?|Gabriele|Michele|Un serafino|Un cherubino|Daniele 8:16|Secoli dopo Luca lo nomina negli annunci a Zaccaria e a Maria.
+Di quale metallo erano il ventre e le cosce della statua sognata da Nabucodonosor?|Bronzo (o rame)|Argento|Ferro|Oro|Daniele 2:32|La testa era d'oro, il petto d'argento e le gambe di ferro.
+Di quale località era originario Amos?|Tecoa|Anatot|Moreset|Elcos|Amos 1:1|Si trovava in Giuda, ma Amos fu mandato a profetizzare in Israele.
+Quale nome fu dato alla figlia di Osea, con il significato di «non compatita»?|Lo-Ruama|Gomer|Oola|Ooliba|Osea 1:6|Dio promise poi di mostrare di nuovo compassione.`] },
 
 { name: 'Gesù', topic: 'Vita e insegnamenti nei Vangeli', icon: 'boat', q: [
-`In quale città nacque Gesù?|Betlemme|Nazaret|Gerusalemme|Cafarnao|Matteo 2:1|Crebbe poi a Nazaret, in Galilea.
-Come si chiamava la madre di Gesù?|Maria|Marta|Elisabetta|Anna|Luca 1:30-31|L'angelo Gabriele le annunciò la nascita di Gesù.
-Chi battezzò Gesù?|Giovanni Battista|Pietro|Andrea|Giacomo|Matteo 3:13-17|Lo Spirito scese come una colomba e il Padre parlò dal cielo.
-Quanti apostoli scelse Gesù?|12|7|10|40|Luca 6:13|Prima di sceglierli passò la notte in preghiera.
-Quanti pani e pesci aveva il ragazzo quando Gesù sfamò la folla?|5 pani e 2 pesci|7 pani e 3 pesci|2 pani e 5 pesci|3 pani e 3 pesci|Giovanni 6:9-13|Tutti furono saziati e avanzarono dodici ceste.
-Quale discepolo tradì Gesù?|Giuda Iscariota|Pietro|Tommaso|Filippo|Matteo 26:14-16|Lo consegnò ai capi dei sacerdoti in cambio di denaro.
-In quale giorno risuscitò Gesù?|Il terzo|Il secondo|Il settimo|Il decimo|Luca 24:46|La tomba vuota è al centro della nostra speranza.
-In che cosa Gesù trasformò l'acqua alle nozze di Cana?|Vino|Olio|Latte|Miele|Giovanni 2:7-11|Fu il primo dei suoi segni miracolosi.
-Come raggiunse Gesù i discepoli sulla barca, in una notte di vento?|Camminando sul mare|Con un'altra barca|A nuoto|Lungo la riva|Matteo 14:25|Anche Pietro camminò sull'acqua finché guardò a Gesù.
-Quale animale si smarrì nella parabola del pastore con cento capi?|Una pecora|Un asino|Un cammello|Un bue|Luca 15:4-7|C'è gioia in cielo per un solo peccatore che si ravvede.`,
 `Chi chiese a Pilato il corpo di Gesù?|Giuseppe d'Arimatea|Simone di Cirene|Giairo|Zaccheo|Matteo 27:57-60|Lo depose nella propria tomba nuova, scavata nella roccia.
 Per quanti giorni Gesù digiunò nel deserto?|40|7|12|30|Matteo 4:2|Rispose alla tentazione citando le Scritture.
 Su quale albero salì Zaccheo per vedere Gesù?|Un sicomoro|Un olivo|Una palma|Un cedro|Luca 19:4|Gesù lo chiamò per nome e andò a casa sua.
@@ -96,19 +86,19 @@ Quale discepolo era detto Didimo?|Tommaso|Matteo|Andrea|Taddeo|Giovanni 11:16|Di
 Quante ceste avanzarono quando Gesù sfamò i quattromila?|7|12|5|10|Matteo 15:37-38|Le dodici ceste appartengono all'episodio dei cinquemila.
 Quanti anni aveva circa la figlia di Giairo?|12|7|10|15|Luca 8:41-42|Gesù la prese per mano e le ridiede la vita.
 Come si chiamava il mendicante cieco guarito a Gerico?|Bartimeo|Malco|Cleopa|Natanaele|Marco 10:46-52|Riacquistata la vista, seguì Gesù per la via.
-Chi era imperatore quando Giovanni Battista iniziò a predicare?|Tiberio|Augusto|Claudio|Nerone|Luca 3:1-2|Era il quindicesimo anno del suo impero.`] },
+Chi era imperatore quando Giovanni Battista iniziò a predicare?|Tiberio|Augusto|Claudio|Nerone|Luca 3:1-2|Era il quindicesimo anno del suo impero.`,
+`Come si chiamava la moglie di Cuza, che sosteneva il ministero di Gesù?|Giovanna|Susanna|Salome|Marta|Luca 8:3|Suo marito era amministratore di Erode.
+Chi era tetrarca dell'Abilene quando iniziò a predicare Giovanni Battista?|Lisania|Filippo|Erode|Areta|Luca 3:1|Luca colloca il racconto con precisione nella storia.
+Quale soprannome diede Gesù a Giacomo e Giovanni?|Boanerghes|Didimo|Zelota|Barsabba|Marco 3:17|Significa figli del tuono.
+Di quale città erano Filippo, Andrea e Pietro?|Betsaida|Cafarnao|Cana|Corazin|Giovanni 1:44|Gesù la rimproverò perché non si era ravveduta.
+Quale uomo fu visto da Gesù sotto il fico?|Natanaele|Filippo|Andrea|Tommaso|Giovanni 1:48|Subito dopo riconobbe Gesù come Figlio di Dio.
+Secondo i Giudei che parlarono con Gesù, in quanti anni era stato costruito il tempio?|46|40|38|70|Giovanni 2:20|Gesù parlava però del tempio del suo corpo.
+Come si chiamava il suocero di Caiafa?|Anna|Anania|Eli|Zaccaria|Giovanni 18:13|Dopo l'arresto, Gesù fu condotto prima da lui.
+Qual era il nome ebraico del luogo detto Lastrico, dove sedette Pilato?|Gabbatà|Golgota|Getsemani|Betesda|Giovanni 19:13|Lì Pilato sedette in tribunale.
+A quale classe sacerdotale apparteneva Zaccaria, padre di Giovanni Battista?|Abiia|Sadoc|Itamar|Eleazar|Luca 1:5|Elisabetta era a sua volta discendente di Aaronne.
+Quante persone morirono sotto la torre di Siloe?|18|12|30|40|Luca 13:4|Gesù ne parlò per chiamare tutti al ravvedimento.`] },
 
 { name: 'La chiesa', topic: 'Atti, lettere e Apocalisse', icon: 'flame', q: [
-`Chi incontrò Gesù sulla via di Damasco?|Saulo|Pietro|Stefano|Barnaba|Atti 9:3-5|Il persecutore della chiesa diventò l'apostolo Paolo.
-Durante quale festa lo Spirito Santo scese sui discepoli?|Pentecoste|Pasqua|Capanne|Purim|Atti 2:1-4|Quel giorno circa tremila persone si aggiunsero ai credenti.
-Qual è l'ultimo libro della Bibbia?|Apocalisse|Giuda|Ebrei|Malachia|Apocalisse 22:20-21|Si conclude con l'attesa del ritorno del Signore Gesù.
-Quale aspetto del frutto dello Spirito è elencato per primo?|Amore|Pace|Pazienza|Autocontrollo|Galati 5:22|Lo Spirito forma in noi il carattere di Cristo.
-Che cosa è più grande tra quelle che durano, secondo 1 Corinzi 13?|L'amore|La fede|La speranza|La conoscenza|1 Corinzi 13:13|Senza amore anche i doni più grandi non servono a nulla.
-Chi scrisse la lettera ai Romani?|Paolo|Pietro|Giovanni|Giacomo|Romani 1:1|Paolo la dettò a Terzio, che aggiunse i suoi saluti.
-Secondo Efesini 2:8, mediante la fede siamo salvati per che cosa?|Per grazia|Per opere|Per nascita|Per conoscenza|Efesini 2:8-9|La salvezza è dono di Dio, perché nessuno se ne vanti.
-Nell'armatura di Dio, che cos'è la spada dello Spirito?|La parola di Dio|La fede|La giustizia|La pace|Efesini 6:17|La fede è lo scudo, la giustizia è la corazza.
-Chi fece uscire Pietro dalla prigione?|Un angelo|Un soldato|Paolo|Erode|Atti 12:7-10|Intanto la chiesa pregava intensamente per lui.
-Che cosa nascose Gesù alla vista dei discepoli durante l'ascensione?|Una nuvola|Un turbine|Un fuoco|Un velo|Atti 1:9-11|Due uomini in vesti bianche annunciarono il suo ritorno.`,
 `Chi fu lapidato mentre pregava per i suoi persecutori?|Stefano|Giacomo|Filippo|Barnaba|Atti 7:59-60|Saulo approvava la sua uccisione.
 In quale città i discepoli furono chiamati cristiani per la prima volta?|Antiochia|Gerusalemme|Efeso|Corinto|Atti 11:26|Barnaba e Saulo vi insegnarono per un anno intero.
 Con chi cantava Paolo nella prigione di Filippi?|Sila|Barnaba|Timoteo|Luca|Atti 16:25|Quella notte il carceriere credette con tutta la sua casa.
@@ -128,19 +118,19 @@ Quale dottore della legge invitò il Sinedrio alla prudenza?|Gamaliele|Nicodemo|
 Quale chiesa dell'Apocalisse non è né fredda né fervente?|Laodicea|Efeso|Smirne|Sardi|Apocalisse 3:14-16|A questa chiesa Gesù dice di stare alla porta e bussare.
 Quale orefice provocò un tumulto a Efeso?|Demetrio|Alessandro|Erasto|Crispo|Atti 19:24-29|Temeva di perdere il commercio dei tempietti di Artemide.
 Qual è la prima pietra elencata nelle fondamenta della nuova Gerusalemme?|Diaspro|Zaffiro|Smeraldo|Topazio|Apocalisse 21:19|Le fondamenta sono dodici, adorne di pietre preziose.
-Quanti uomini giurarono di non mangiare finché non avessero ucciso Paolo?|Più di 40|Circa 12|Circa 25|Più di 100|Atti 23:12-13|Il nipote di Paolo scoprì il complotto e lo avvertì.`] },
+Quanti uomini giurarono di non mangiare finché non avessero ucciso Paolo?|Più di 40|Circa 12|Circa 25|Più di 100|Atti 23:12-13|Il nipote di Paolo scoprì il complotto e lo avvertì.`,
+`Come si chiamava il mago che perse la vista a Cipro?|Elima|Simone|Sceva|Demetrio|Atti 13:6-11|Era detto anche Bar-Gesù e si opponeva a Paolo.
+Quale proconsole di Cipro credette?|Sergio Paolo|Gallione|Felice|Festo|Atti 13:7-12|È descritto come un uomo intelligente.
+Quale membro dell'Areopago credette ascoltando Paolo?|Dionisio|Demetrio|Apollo|Crispo|Atti 17:34|Insieme a lui credette anche una donna di nome Damaris.
+Quale serva riconobbe la voce di Pietro ma, per la gioia, non gli aprì?|Rode|Lidia|Tabita|Damaris|Atti 12:13-14|I credenti pregavano per Pietro, ma non le credettero.
+In quale via di Damasco si trovava Saulo quando arrivò Anania?|La via Diritta|La via Appia|La via Regia|La via del Mare|Atti 9:11|Era ospite nella casa di un uomo di nome Giuda.
+Quale profeta si legò mani e piedi con la cintura di Paolo?|Agabo|Anania|Sila|Simeone|Atti 21:10-11|In precedenza aveva predetto una grande carestia.
+Chi scrisse materialmente la lettera ai Romani per conto di Paolo?|Terzio|Tichico|Sostene|Timoteo|Romani 16:22|Aggiunse un saluto personale alla fine.
+Quale testimone fedele fu ucciso a Pergamo?|Antipa|Stefano|Giacomo|Trofimo|Apocalisse 2:13|Gesù lo chiama il suo testimone fedele.
+Quale oratore accusò Paolo davanti al governatore Felice?|Tertullo|Gamaliele|Demetrio|Alessandro|Atti 24:1-2|Iniziò il discorso con molti complimenti al governatore.
+Quale capo della sinagoga di Corinto credette con tutta la sua famiglia?|Crispo|Sostene|Giasone|Gaio|Atti 18:8|Paolo ricorda di averlo battezzato personalmente.`] },
 
 { name: 'I testimoni', topic: 'Personaggi della Bibbia', icon: 'people', q: [
-`A quale figlio Giacobbe donò una veste speciale?|Giuseppe|Beniamino|Ruben|Giuda|Genesi 37:3|La preferenza del padre suscitò la gelosia dei fratelli.
-Chi perse la forza quando gli furono tagliati i capelli?|Sansone|Gedeone|Assalonne|Goliat|Giudici 16:19-20|La sua forza veniva da Dio, non dai capelli.
-Chi guidò Israele fuori dall'Egitto?|Mosè|Giosuè|Samuele|Giacobbe|Esodo 3:10|Dio lo chiamò dal pruno ardente.
-Quale regina intercedette per salvare il popolo ebraico?|Ester|Rut|Izebel|Vasti|Ester 7:3-4|Rischiò la vita presentandosi al re.
-Quale lavoro faceva Pietro prima di seguire Gesù?|Pescatore|Medico|Esattore|Falegname|Matteo 4:18-20|Gesù lo chiamò a diventare pescatore di uomini.
-Chi era il fratello gemello di Giacobbe?|Esaù|Labano|Ismaele|Giuseppe|Genesi 25:24-26|Vendette la primogenitura per una minestra.
-Quale moglie di Abraamo fu la madre di Isacco?|Sara|Rebecca|Rachele|Lea|Genesi 21:2-3|Partorì in vecchiaia, nel tempo che Dio aveva indicato.
-Quale ragazzo sentì Dio chiamarlo di notte?|Samuele|Davide|Giosia|Timoteo|1 Samuele 3:4-10|Eli gli insegnò a rispondere al Signore con ascolto.
-Quale discepolo volle vedere i segni dei chiodi?|Tommaso|Andrea|Matteo|Giovanni|Giovanni 20:25-28|Davanti a Gesù confessò: è il mio Signore e il mio Dio.
-Chi guidò Israele dopo la morte di Mosè?|Giosuè|Caleb|Aaronne|Gedeone|Giosuè 1:1-2|Dio gli promise di essere con lui ovunque.`,
 `Quale figlio di Saul fu grande amico di Davide?|Gionatan|Abner|Ioab|Assalonne|1 Samuele 18:1-3|Strinse un patto con Davide perché lo amava come sé stesso.
 Chi sposò Rut a Betlemme?|Boaz|Elimelec|Obed|Isai|Rut 4:13|Dalla loro discendenza nacque il re Davide.
 Quale capo dell'esercito siro guarì dalla lebbra nel Giordano?|Naaman|Sisera|Ben-Adad|Abner|2 Re 5:14|All'inizio si era offeso per l'ordine semplice di Eliseo.
@@ -160,19 +150,19 @@ Quale re di Salem benedisse Abramo?|Melchisedec|Abimelec|Itro|Balac|Genesi 14:18
 Chi nascose nella sua tenda oggetti presi a Gerico?|Acan|Core|Nabal|Datan|Giosuè 7:20-21|La sua disubbidienza ebbe conseguenze per tutto Israele.
 Quale Etiope fece tirare Geremia fuori dalla cisterna?|Ebed-Melec|Sefatia|Pascur|Nabal|Geremia 38:7-13|Usò corde e stracci per tirarlo su senza ferirlo.
 Di chi era cugino Marco?|Di Barnaba|Di Paolo|Di Sila|Di Timoteo|Colossesi 4:10|Barnaba gli diede una nuova opportunità di servizio.
-Chi era il marito della profetessa Debora?|Lappidot|Barac|Eber|Manoà|Giudici 4:4|Debora era giudice d'Israele in quel tempo.`] },
+Chi era il marito della profetessa Debora?|Lappidot|Barac|Eber|Manoà|Giudici 4:4|Debora era giudice d'Israele in quel tempo.`,
+`Come si chiamava il padre di Giosuè?|Nun|Gefunne|Cur|Amram|Esodo 33:11|Giosuè apparteneva alla tribù di Efraim.
+Come si chiamava la nutrice di Rebecca?|Debora|Bila|Zilpa|Ada|Genesi 35:8|Fu sepolta sotto una quercia presso Betel.
+Chi lanciò pietre e maledizioni contro Davide in fuga?|Simei|Siba|Aitofel|Seba|2 Samuele 16:5-13|Davide impedì ad Abisai di ucciderlo.
+Quale figlio di Gionatan era zoppo da entrambi i piedi?|Mefiboset|Is-Boset|Mica|Obed|2 Samuele 4:4; 9:6-7|Davide lo accolse per sempre alla sua tavola.
+Quale Edomita uccise i sacerdoti di Nob?|Doeg|Uria|Abisai|Adad|1 Samuele 22:18|Le guardie di Saul si erano rifiutate di colpirli.
+Come si chiamava la madre di Assalonne?|Maaca|Agghit|Abigail|Ainoam|2 Samuele 3:3|Era figlia di Talmai, re di Ghesur.
+Quale anziano di Galaad rifornì Davide durante la fuga?|Barzillai|Cusai|Ittai|Achis|2 Samuele 19:31-32|Aveva ottant'anni e rifiutò gli onori della corte.
+Chi è ricordato nella Genesi come artefice di strumenti di rame e di ferro?|Tubal-Cain|Iubal|Iabal|Metusael|Genesi 4:22|Suo fratellastro Iubal è legato invece alla musica.
+Quale eunuco del re Assuero si prese cura di Ester nella casa delle donne?|Egai|Memucan|Bigtan|Carsena|Ester 2:8-9|Le diede il posto migliore e sette ancelle.
+Quale uomo di Damasco Abramo considerava suo probabile erede?|Eliezer|Gheazi|Efron|Abimelec|Genesi 15:2-4|Dio promise invece un erede nato da lui.`] },
 
-{ name: 'La mappa', topic: 'Luoghi, numeri e oggetti', icon: 'mount', q: [
-`Per quanti anni Israele rimase nel deserto?|40|7|12|100|Numeri 14:33-34|Un anno per ogni giorno dell'esplorazione di Canaan.
-In quale fiume fu battezzato Gesù?|Giordano|Nilo|Eufrate|Tigri|Matteo 3:13|Nello stesso fiume si era immerso Naaman.
-Quante erano le tribù d'Israele?|12|7|10|24|Genesi 49:28|Discendevano dai figli di Giacobbe.
-Con che cosa Davide colpì Goliat alla fronte?|Una pietra|Una lancia|Una freccia|Un bastone|1 Samuele 17:49|La lanciò con la sua fionda da pastore.
-Per quanti giorni e notti cadde la pioggia del diluvio?|40|7|12|100|Genesi 7:12|Le acque restarono poi alte sulla terra per 150 giorni.
-Che cosa misero i soldati sul capo di Gesù?|Una corona di spine|Un turbante|Un elmo|Una corona d'alloro|Matteo 27:29|Lo schernivano come re, senza sapere chi avevano davanti.
-In quale giardino Dio pose Adamo?|Eden|Getsemani|Saron|Carmelo|Genesi 2:15|Lo pose lì perché lo coltivasse e lo custodisse.
-Dove fu confusa la lingua degli uomini che costruivano una torre?|Babele|Ninive|Gerico|Tiro|Genesi 11:9|Da lì il Signore li disperse su tutta la terra.
-Quanti libri ha la Bibbia usata nelle chiese evangeliche?|66|27|39|73|Da Genesi ad Apocalisse|Sono 39 nell'Antico Testamento e 27 nel Nuovo.
-Dove fu adagiato Gesù appena nato?|In una mangiatoia|In una cesta|Su una barca|In una culla d'oro|Luca 2:7|Non c'era posto per loro nell'albergo.`,
+{ name: 'Luoghi e oggetti', topic: 'Luoghi, numeri e oggetti della Bibbia', icon: 'mount', q: [
 `Di quale città era originario Paolo?|Tarso|Damasco|Antiochia|Efeso|Atti 21:39|Tarso si trovava in Cilicia.
 Su quale monte Elia sfidò i profeti di Baal?|Carmelo|Sinai|Nebo|Tabor|1 Re 18:19-20|Il fuoco del Signore consumò l'olocausto e perfino l'acqua.
 Quante monete d'argento ricevette Giuda per tradire Gesù?|30|20|12|50|Matteo 26:15|Preso dal rimorso, poi le restituì.
@@ -192,32 +182,153 @@ Quante persone erano sulla nave di Paolo prima del naufragio?|276|120|153|300|At
 Per quanto tempo Paolo si fermò a Corinto dopo la visione del Signore?|Un anno e sei mesi|Tre mesi|Due anni|Tre anni|Atti 18:9-11|Il Signore lo incoraggiò a parlare senza temere.
 Quale nome diede Giacobbe al luogo in cui sognò la scala?|Betel|Peniel|Mispa|Sichem|Genesi 28:12-19|Betel significa casa di Dio.
 Di quale legno era fatta l'arca del patto?|Acacia|Cedro|Cipresso|Olivo|Esodo 25:10-11|Era rivestita d'oro puro dentro e fuori.
-Dove Paolo tenne il suo discorso agli Ateniesi sul Dio sconosciuto?|Areopago|Teatro|Pretorio|Portico di Salomone|Atti 17:22-23|Partì da un altare dedicato a un dio sconosciuto.`] }
+Dove Paolo tenne il suo discorso agli Ateniesi sul Dio sconosciuto?|Areopago|Teatro|Pretorio|Portico di Salomone|Atti 17:22-23|Partì da un altare dedicato a un dio sconosciuto.`,
+`Su quale monte morì Aaronne?|Or|Nebo|Sinai|Ebal|Numeri 20:27-28|Le sue vesti passarono al figlio Eleazar.
+Quante sorgenti d'acqua trovò Israele a Elim?|12|7|40|70|Esodo 15:27|C'erano anche settanta palme.
+Da quale monte furono pronunciate le maledizioni della legge?|Ebal|Gherizim|Tabor|Ermon|Deuteronomio 27:12-13|Le benedizioni erano associate al monte Gherizim.
+Quanto era alto Goliat?|6 cubiti e un palmo|5 cubiti|4 cubiti e mezzo|9 cubiti|1 Samuele 17:4|Sono quasi tre metri.
+In quale città cadde la statua di Dagon davanti all'arca?|Asdod|Gat|Ecron|Gaza|1 Samuele 5:1-4|La seconda volta si spezzarono la testa e le mani.
+Come si chiamavano le due colonne del tempio di Salomone?|Iachin e Boaz|Urim e Tummim|Ebal e Gherizim|Pison e Ghion|1 Re 7:21|Stavano davanti al portico del tempio.
+Quanti cubiti era alta la forca preparata da Aman?|50|20|30|100|Ester 5:14; 7:9-10|Aman l'aveva preparata per Mardocheo, ma vi fu appeso lui.
+In quale porto Paolo si fece radere il capo per un voto?|Cencrea|Troas|Mileto|Assos|Atti 18:18|Era il porto orientale di Corinto.
+Presso quale torrente Elia fu nutrito dai corvi?|Cherit|Chison|Iabboc|Besor|1 Re 17:3-6|Quando il torrente si seccò, Dio lo mandò a Sarepta.
+Quale insegna portava la nave su cui Paolo lasciò Malta?|I Dioscuri (Castore e Polluce)|Artemide|Zeus|Ermes|Atti 28:11|Era una nave di Alessandria che aveva svernato nell'isola.`] }
 ];
 
-// Finale e spareggi
-const FINAL = `A quale re Dio aggiunse quindici anni di vita?|Ezechia|Giosia|Asa|Manasse|2 Re 20:5-6|Dio ascoltò la sua preghiera e vide le sue lacrime.
-Chi si lavò le mani davanti alla folla durante il processo a Gesù?|Pilato|Felice|Festo|Erode|Matteo 27:24|Dichiarò la propria innocenza, ma consegnò Gesù alla croce.
-Quale animale parlò a Balaam?|Un'asina|Un cammello|Un bue|Un leone|Numeri 22:28|L'asina aveva visto l'angelo prima di lui.
-Quale uccello portò a Noè una foglia d'olivo?|Una colomba|Un corvo|Un'aquila|Un passero|Genesi 8:11|Noè capì che le acque erano diminuite.
-Come si chiamava la sorella di Mosè e Aaronne?|Maria|Sefora|Debora|Iochebed|Esodo 15:20; Numeri 26:59|Guidò le donne nel canto dopo il passaggio del mare.
-Presso quale porta del tempio fu guarito lo zoppo?|La porta Bella|La porta del Pesce|La porta delle Acque|La porta di Beniamino|Atti 3:2-8|Fu guarito nel nome di Gesù ed entrò lodando Dio.
-Quali uccelli portarono cibo a Elia?|Corvi|Quaglie|Colombe|Aquile|1 Re 17:4-6|Dio provvide a lui presso il torrente Cherit.
-Che cosa chiese Eliseo prima che Elia fosse portato via?|Una doppia parte del suo spirito|Una lunga vita|Il trono d'Israele|Il dono delle lingue|2 Re 2:9|Poi raccolse il mantello caduto a Elia.
-Quale sommo sacerdote interrogò Gesù davanti al Sinedrio?|Caiafa|Eli|Zaccaria|Sadoc|Matteo 26:57-64|Gesù confermò di essere il Cristo, il Figlio di Dio.
-Quante furono le piaghe d'Egitto?|10|7|9|12|Esodo 7–12|L'ultima fu la morte dei primogeniti, nella notte della Pasqua.
-La moglie di chi diventò una statua di sale?|Lot|Noè|Giobbe|Potifar|Genesi 19:26|Si era voltata indietro durante la fuga da Sodoma.
-Chi interpretò i sogni del faraone?|Giuseppe|Daniele|Mosè|Giacobbe|Genesi 41:25-32|Annunciò sette anni di abbondanza e sette di carestia.`;
+
+// CHI SONO? risposta|sbagliata|sbagliata|sbagliata|riferimento|indizio 1 (difficile) … indizio 5 (facile)
+// Per ogni area, nell'ordine: 2 semplici, 2 intermedi, 2 esperti. Lo stesso vale per le prove che seguono.
+const CHI = [
+`Gedeone|Sansone|Barac|Iefte|Giudici 6–8|La mia famiglia era la più povera di Manasse|Ero nascosto in uno strettoio quando un angelo mi chiamò|Mi fu dato anche il nome Ierubbaal|Chiesi un segno con un vello di lana|Vinsi con trecento uomini, trombe e brocche
+Salomone|Davide|Roboamo|Ezechia|2 Samuele 12:24-25; 1 Re 3–11|Il profeta Natan mi chiamò anche Iedidia|Mia madre era Bat-Seba|Ricevetti legname da Chiram, re di Tiro|Una regina venne da lontano a mettermi alla prova|Costruii il tempio di Gerusalemme
+Iefte|Gedeone|Sansone|Eud|Giudici 11–12|I miei fratelli mi cacciarono di casa|Vissi nel paese di Tob|Gli anziani di Galaad vennero a cercarmi|Combattei contro gli Ammoniti|Feci un voto che coinvolse mia figlia
+Esdra|Neemia|Zorobabele|Aggeo|Esdra 7–10; Neemia 8|Discendevo da Aaronne|Proclamai un digiuno presso il fiume Aava|Artaserse mi affidò una lettera|Ero uno scriba esperto nella legge di Mosè|Lessi la legge al popolo dal mattino a mezzogiorno
+Micaia|Elia|Natan|Sedechia|1 Re 22|Sono figlio di Imla|Il re diceva di odiarmi|Vidi Israele disperso come pecore senza pastore|Un altro profeta mi schiaffeggiò|Annunciai ad Acab la sconfitta a Ramot di Galaad
+Ieoiada|Abiatar|Sadoc|Eli|2 Re 11–12; 2 Cronache 22–24|Vissi centotrenta anni|Fui sepolto con i re, pur non essendo re|Mia moglie salvò un bambino della famiglia reale|Ero sacerdote al tempo di Atalia|Misi la corona sul capo del piccolo Ioas`,
+`Giona|Naum|Abdia|Osea|Giona 1–4|Sono figlio di Amittai|Pagai il prezzo di un viaggio sbagliato|Dormivo durante una tempesta|Mi arrabbiai per una pianta seccata|Passai tre giorni nel ventre di un pesce
+Ezechiele|Geremia|Daniele|Zaccaria|Ezechiele 1–37|Ero un sacerdote, figlio di Buzi|Vivevo tra i deportati presso il fiume Chebar|Mangiai un rotolo dolce come il miele|Fui posto come sentinella per Israele|Vidi delle ossa secche riprendere vita
+Osea|Amos|Gioele|Michea|Osea 1–3|Sono figlio di Beeri|Profetizzai ai tempi di Uzzia|Chiamai il mio primo figlio Izreel|Ricomprai mia moglie con argento e orzo|Sposai Gomer
+Aggeo|Malachia|Zaccaria|Sofonia|Aggeo 1–2|Parlai nel secondo anno del re Dario|Invitai il popolo a riflettere sulla propria condotta|Parlai di salari messi in una borsa forata|Incoraggiai Zorobabele e il sommo sacerdote Giosuè|Dissi di salire sui monti a prendere legname per la casa di Dio
+Eliu|Bildad|Zofar|Elifaz|Giobbe 32–37|Sono figlio di Barachel|Appartengo alla famiglia di Ram|Aspettai a parlare per rispetto dell'età|Ero più giovane degli altri|Mi adirai contro Giobbe e contro i suoi tre amici
+Asaf|Eman|Etan|Agur|1 Cronache 6:39; 16:4-7; Salmi 73–83|Sono figlio di Berechia|Appartenevo ai Leviti|Suonavo i cembali|Davide mi affidò la lode davanti all'arca|Dodici salmi portano il mio nome`,
+`Zaccheo|Matteo|Bartimeo|Nicodemo|Luca 19:1-10|Ero ricco|Abitavo a Gerico|Dirigevo gli esattori delle imposte|Promisi di restituire quattro volte tanto|Salii su un albero perché ero piccolo di statura
+Marta|Maria di Betania|Elisabetta|Giovanna|Luca 10:38-42; Giovanni 11|Accolsi Gesù in casa mia|Vivevo a Betania|Confessai che Gesù è il Cristo, il Figlio di Dio|Mio fratello fu risuscitato|Ero presa da molte faccende mentre mia sorella ascoltava
+Nicodemo|Giuseppe d'Arimatea|Gamaliele|Caiafa|Giovanni 3; 7:50-51; 19:39|Ero un capo dei Giudei|Chiesi che Gesù fosse ascoltato prima di essere giudicato|Portai circa cento libbre di mirra e aloe|Non capivo come si potesse nascere di nuovo|Andai da Gesù di notte
+Simeone|Zaccaria|Giuseppe|Eli|Luca 2:25-35|Vivevo a Gerusalemme|Ero giusto e timorato di Dio|Aspettavo la consolazione d'Israele|Sapevo che avrei visto il Cristo prima di morire|Presi il bambino Gesù tra le braccia nel tempio
+Cleopa|Natanaele|Malco|Giairo|Luca 24:13-35|Parlavo di fatti dolorosi con un amico|Chiesi a uno straniero se fosse l'unico a non sapere|Raccontai ciò che le donne avevano detto del sepolcro|Il cuore mi ardeva ascoltando le Scritture|Camminavo verso Emmaus
+Natanaele|Filippo|Andrea|Tommaso|Giovanni 1:45-51; 21:2|Ero di Cana di Galilea|Fui presente alla pesca dopo la risurrezione|Gesù mi definì un Israelita senza falsità|Dubitai che da Nazaret venisse qualcosa di buono|Gesù mi vide sotto il fico`,
+`Stefano|Filippo|Giacomo|Barnaba|Atti 6–7|Fui scelto tra sette uomini|Ero pieno di grazia e di potenza|Il mio volto sembrò quello di un angelo|Ripercorsi la storia d'Israele davanti al Sinedrio|Fui lapidato mentre pregavo per i miei uccisori
+Timoteo|Tito|Sila|Luca|Atti 16:1-3; 2 Timoteo 1:5; 3:15|Mio padre era greco|A Listra parlavano bene di me|Conoscevo le Scritture fin da bambino|Mia madre si chiamava Eunice|Paolo mi scrisse due lettere
+Apollo|Sila|Tito|Crispo|Atti 18:24-28; 1 Corinzi 3:6|Ero nato ad Alessandria|Ero eloquente e forte nelle Scritture|Conoscevo soltanto il battesimo di Giovanni|Aquila e Priscilla mi spiegarono meglio la via di Dio|Paolo scrisse: lui ha piantato, io ho annaffiato
+Tabita|Lidia|Febe|Rode|Atti 9:36-42|Abitavo a Ioppe|Facevo molte opere buone|Confezionavo tuniche e vesti|Le vedove piansero la mia morte|Pietro pregò e tornai in vita
+Epafrodito|Epafra|Tichico|Onesimo|Filippesi 2:25-30; 4:18|Paolo mi chiamò suo compagno d'armi|Mi dispiaceva che i miei sapessero della mia malattia|Fui vicino alla morte|Rischiai la vita per il servizio|Portai a Paolo i doni dei Filippesi
+Anania di Damasco|Giuda di Damasco|Barnaba|Agabo|Atti 9:10-19; 22:12|Tutti i Giudei del luogo parlavano bene di me|Il Signore mi parlò in visione|Avevo paura di incontrare un uomo|Andai nella via Diritta|Imposi le mani a Saulo, che riacquistò la vista`,
+`Rut|Ester|Naomi|Rachele|Rut 1–4|Ero straniera in Israele|Rimasi vedova|Lasciai il paese di Moab|Spigolai in un campo d'orzo|Sposai Boaz
+Giuseppe|Beniamino|Daniele|Mosè|Genesi 30:22-24; 37–50|Mia madre era stata a lungo sterile|Fui accusato ingiustamente e incarcerato|Ebbi due figli: Manasse ed Efraim|Mio padre mi donò una veste speciale|Governai l'Egitto durante la carestia
+Abigail|Micol|Bat-Seba|Ainoam|1 Samuele 25|Ero saggia e di bell'aspetto|Preparai in fretta pani, vino e fichi|Il mio primo marito era duro e malvagio|Fermai Davide prima che si vendicasse|Mio marito si chiamava Nabal
+Caleb|Giosuè|Fineas|Cur|Numeri 13–14; Giosuè 14|Appartenevo alla tribù di Giuda|A ottantacinque anni ero ancora forte|Ricevetti Ebron in eredità|Fui uno dei dodici esploratori|Con Giosuè invitai il popolo a fidarsi di Dio
+Rispa|Merab|Maaca|Agghit|2 Samuele 3:7; 21:8-14|Mio padre si chiamava Aia|Per causa mia litigarono Abner e Is-Boset|Fui concubina di Saul|Stesi un cilicio sulla roccia|Protessi i corpi dei miei figli da uccelli e bestie
+Barzillai|Cusai|Ittai|Siba|2 Samuele 17:27-29; 19:31-39|Venivo da Roghelim|Ero molto ricco|Portai cibo a Davide a Maanaim|Avevo ottant'anni|Rifiutai di trasferirmi alla corte di Gerusalemme`,
+`Il Giordano|Il Nilo|L'Eufrate|Il Chison|2 Re 2; 5; 6; Giosuè 3; Matteo 3|Elia mi colpì con il suo mantello|Un'ascia di ferro galleggiò su di me|Mi fermai davanti ai sacerdoti con l'arca|Naaman si immerse in me sette volte|Gesù fu battezzato nelle mie acque
+Betlemme|Nazaret|Ebron|Betania|Genesi 35:19; Rut 1; 1 Samuele 16; Matteo 2|Ero chiamata anche Efrata|Rachele fu sepolta sulla strada che porta a me|Qui tornò Naomi dal paese di Moab|Qui Samuele unse Davide|Qui nacque Gesù
+L'arca del patto|Il candelabro|L'altare di bronzo|La mensa dei pani|Esodo 25; 1 Samuele 4–6; Ebrei 9:4|Fui costruita in legno d'acacia|Mi trasportavano con delle stanghe|Tornai su un carro tirato da due vacche|Fui catturata dai Filistei|Contenevo le tavole della legge
+Babilonia|Ninive|Tiro|Susa|2 Re 20:12-18; Salmo 137; Daniele 4–5|Il mio re mandò ambasciatori a Ezechia|Gli esuli piansero presso i miei fiumi|Un re si vantò di avermi costruita|Qui una mano scrisse su una parete|Qui Daniele servì alla corte di Nabucodonosor
+Silo|Betel|Mispa|Nob|Giosuè 18:1-10; Giudici 21:19-21; 1 Samuele 1–4|Qui i Beniaminiti rapirono delle fanciulle durante una festa|Qui Giosuè tirò a sorte i territori|Qui fu montata la tenda di convegno|Qui Anna pregò per avere un figlio|Qui Eli era sacerdote
+Il serpente di bronzo|Il vitello d'oro|Il bastone di Aaronne|L'efod di Gedeone|Numeri 21:8-9; 2 Re 18:4; Giovanni 3:14|Fui fatto da Mosè|Più tardi gli Israeliti mi offrirono incenso|Ezechia mi fece a pezzi|Gesù parlò di me a Nicodemo|Chi mi guardava, dopo un morso, restava in vita`];
+
+// METTI IN ORDINE: consegna|riferimento|primo|secondo|terzo|quarto
+const T = 'Dal primo all\'ultimo avvenimento';
+const ORDINE = [
+`${T}|Genesi 6–12|Il diluvio|La torre di Babele|La chiamata di Abramo|Il viaggio di Abramo in Egitto
+${T}|Esodo 3–20|Il pruno ardente|La notte della Pasqua|Il passaggio del mare|I dieci comandamenti
+${T}|Giosuè 2–9|Raab nasconde le spie|Il passaggio del Giordano|La caduta di Gerico|L'inganno dei Gabaoniti
+${T}|1 Samuele 10 – 1 Re 12|Saul diventa re|Davide porta l'arca a Gerusalemme|Salomone costruisce il tempio|Il regno si divide
+I giudici, dal primo all'ultimo|Giudici 3–11|Otniel|Eud|Gedeone|Iefte
+I re di Giuda, dal primo all'ultimo|2 Cronache 17–36|Giosafat|Ezechia|Giosia|Sedechia`,
+`${T}|Giona 1–4|Giona viene gettato in mare|Prega dal ventre del pesce|Predica a Ninive|Si adira per la pianta seccata
+${T}|Daniele 1–6|Daniele rifiuta i cibi del re|Interpreta il sogno della statua|Legge la scritta sulla parete|È gettato nella fossa dei leoni
+I libri, nell'ordine in cui si trovano nella Bibbia|Indice della Bibbia|Isaia|Lamentazioni|Ezechiele|Osea
+${T}|Giobbe 1–42|Giobbe perde beni e figli|È colpito da una malattia|Discute con i suoi amici|Dio gli risponde dalla tempesta
+I metalli della statua, dalla testa in giù|Daniele 2:32-33|Oro|Argento|Bronzo|Ferro
+I profeti, nell'ordine in cui si trovano nella Bibbia|Indice della Bibbia|Abdia|Michea|Abacuc|Malachia`,
+`${T}|Matteo 3–21|Il battesimo di Gesù|La tentazione nel deserto|La trasfigurazione|L'ingresso a Gerusalemme
+La parabola dei due figli, dall'inizio alla fine|Luca 15:11-32|Il figlio chiede la sua parte|Sperpera i suoi beni|Pascola i porci|Il padre gli corre incontro
+${T}|Matteo 26–27; Giovanni 13|Gesù lava i piedi ai discepoli|Prega nel Getsemani|Pietro lo rinnega|Compare davanti a Pilato
+I segni raccontati da Giovanni, dal primo all'ultimo|Giovanni 2–11|L'acqua cambiata in vino|Il malato di Betesda|La moltiplicazione dei pani|La risurrezione di Lazzaro
+${T}|Luca 1–2|L'annuncio a Zaccaria|L'annuncio a Maria|La nascita di Giovanni|La visita dei pastori
+A chi appare Gesù risorto, nel racconto di Giovanni|Giovanni 20–21|A Maria Maddalena|Ai discepoli senza Tommaso|Ai discepoli con Tommaso|Ai discepoli sul lago`,
+`${T}|Atti 1–9|L'ascensione|La Pentecoste|La morte di Stefano|La conversione di Saulo
+Paolo a Filippi, dal primo all'ultimo avvenimento|Atti 16:14-34|Lidia crede|Una serva è liberata da uno spirito|Paolo e Sila sono in prigione|Il carceriere crede
+${T}|Atti 10–15|Pietro va da Cornelio|Un angelo libera Pietro|Paolo e Barnaba partono in missione|L'incontro degli apostoli a Gerusalemme
+${T}|Atti 26–28|Paolo parla davanti ad Agrippa|La tempesta in mare|La vipera a Malta|L'arrivo a Roma
+Le chiese, nell'ordine dei messaggi|Apocalisse 2–3|Efeso|Smirne|Pergamo|Sardi
+Le città del secondo viaggio di Paolo, nell'ordine|Atti 16–18|Filippi|Tessalonica|Atene|Corinto`,
+`La vita di Davide, dal primo all'ultimo avvenimento|1 Samuele 16 – 2 Samuele 5|È unto da Samuele|Affronta Goliat|Diventa re a Ebron|Conquista Gerusalemme
+La vita di Mosè, dal primo all'ultimo avvenimento|Esodo 2–19|È salvato dalle acque|Fugge in Madian|Affronta il faraone|Incontra il suocero nel deserto
+La vita di Giuseppe, dal primo all'ultimo avvenimento|Genesi 37–41|Sogna i covoni|È venduto dai fratelli|Lavora per Potifar|Interpreta i sogni del faraone
+La vita di Elia, dal primo all'ultimo avvenimento|1 Re 17–19|È nutrito dai corvi|Aiuta la vedova di Sarepta|Sfida i profeti di Baal|Fugge verso l'Oreb
+Gli antenati, dal più antico|Genesi 5|Set|Enoc|Metusela|Noè
+I figli di Lea, dal primo nato|Genesi 29:32-35|Ruben|Simeone|Levi|Giuda`,
+`I giorni della creazione, nell'ordine|Genesi 1|La luce|L'asciutto e le piante|Sole, luna e stelle|Pesci e uccelli
+Dal numero più piccolo al più grande|Esodo 7–12; Luca 6:13|I Vangeli|Le piaghe d'Egitto|Gli apostoli|I libri del Nuovo Testamento
+Dal numero più piccolo al più grande|Esodo 34; Genesi 41; Matteo 26:15; Genesi 7:12|Le tavole della legge|Le vacche grasse del sogno|Le monete di Giuda|I giorni di pioggia del diluvio
+Le tappe di Abramo, dalla prima all'ultima|Genesi 11:31 – 12:10|Ur|Caran|Sichem|Egitto
+Le piaghe d'Egitto, dalla prima all'ultima|Esodo 8–10|Rane|Mosche|Grandine|Tenebre
+Dal numero più piccolo al più grande|Salmo 150; Giovanni 21:11; Atti 27:37; Giudici 7:7|I salmi|I pesci nella rete|Le persone sulla nave di Paolo|Gli uomini di Gedeone`];
+
+// L'INTRUSO: intruso|elemento|elemento|elemento|riferimento|perché
+const INTRUSO = [
+`Neemia|Saul|Ezechia|Giosia|Neemia 1–2|Gli altri furono re; Neemia fu coppiere e poi governatore.
+Set|Sem|Cam|Iafet|Genesi 5:3; 5:32|Gli altri sono figli di Noè; Set era figlio di Adamo.
+Abner|Eud|Iefte|Samgar|Giudici 3; 11; 1 Samuele 14:50|Gli altri furono giudici; Abner era il capo dell'esercito di Saul.
+Il terremoto|Le zanzare|Le locuste|Le ulceri|Esodo 8–10|Le altre sono piaghe d'Egitto.
+Giosafat|Omri|Ieu|Baasa|1 Re 15–22; 2 Re 9|Gli altri regnarono su Israele; Giosafat regnò su Giuda.
+Ghersom|Nadab|Abiu|Itamar|Esodo 2:22; 6:23|Gli altri sono figli di Aaronne; Ghersom era figlio di Mosè.`,
+`Mardocheo|Sadrac|Mesac|Abed-Nego|Daniele 3; Ester 2:7|Gli altri furono gettati nella fornace; Mardocheo era il parente di Ester.
+Elia|Amos|Gioele|Naum|1 Re 17|Gli altri danno il nome a un libro della Bibbia; Elia no.
+Baruc|Elifaz|Bildad|Zofar|Giobbe 2:11; Geremia 36:4|Gli altri sono gli amici di Giobbe; Baruc scriveva per Geremia.
+Rut|Giobbe|Proverbi|Cantico dei Cantici|Rut 1:1|Gli altri sono libri poetici; Rut è un racconto storico.
+Amos|Aggeo|Zaccaria|Malachia|Amos 1:1; Aggeo 1:1|Gli altri profetizzarono dopo l'esilio; Amos molto prima.
+Sear-Iasub|Izreel|Lo-Ruama|Lo-Ammi|Osea 1:4-9; Isaia 7:3|Gli altri sono figli di Osea; Sear-Iasub era figlio di Isaia.`,
+`Nicodemo|Andrea|Filippo|Bartolomeo|Matteo 10:2-4|Gli altri erano tra i dodici apostoli; Nicodemo no.
+Nardo|Oro|Incenso|Mirra|Matteo 2:11; Marco 14:3|Gli altri sono i doni dei magi; con il nardo Gesù fu unto a Betania.
+Le nozze di Cana|Le dieci vergini|I talenti|Il seminatore|Giovanni 2; Matteo 13; 25|Le altre sono parabole; le nozze di Cana sono un fatto accaduto.
+Tabita|Lazzaro|La figlia di Giairo|Il figlio della vedova di Nain|Atti 9:40; Luca 7–8; Giovanni 11|Gli altri furono risuscitati da Gesù; Tabita tornò in vita quando Pietro pregò.
+Elisabetta|Maria Maddalena|Giovanna|Maria, madre di Giacomo|Luca 24:10|Le altre portarono la notizia del sepolcro vuoto.
+La pietra angolare|La luce del mondo|La porta|La vera vite|Giovanni 8:12; 10:9; 15:1; Atti 4:11|Le altre sono dichiarazioni «Io sono» di Gesù in Giovanni; della pietra parla Pietro.`,
+`1 Pietro|Galati|Filippesi|Colossesi|1 Pietro 1:1|Le altre lettere sono di Paolo.
+Sapienza|Gioia|Pace|Mansuetudine|Galati 5:22|Gli altri sono aspetti del frutto dello Spirito in Galati 5.
+L'arco|Lo scudo|L'elmo|La corazza|Efesini 6:14-17|Gli altri fanno parte dell'armatura di Dio.
+Mattia|Sila|Timoteo|Luca|Atti 1:26; 16|Gli altri viaggiarono con Paolo; Mattia fu scelto al posto di Giuda.
+Tichico|Procoro|Nicanore|Timone|Atti 6:5; 20:4|Gli altri erano tra i sette scelti per servire; Tichico era collaboratore di Paolo.
+Colosse|Smirne|Tiatiri|Filadelfia|Apocalisse 1:11|Le altre sono tra le sette chiese dell'Apocalisse.`,
+`Agar|Lea|Rachele|Bila|Genesi 16; 29–30|Le altre diedero figli a Giacobbe; Agar fu la madre di Ismaele.
+Gionatan|Eliab|Abinadab|Samma|1 Samuele 14:1; 16:6-9|Gli altri sono fratelli di Davide; Gionatan era il suo amico, figlio di Saul.
+Ester|Tamar|Raab|Rut|Matteo 1:3-5|Le altre sono nominate nella genealogia di Gesù in Matteo.
+Efraim|Neftali|Gad|Zabulon|Genesi 35:23-26; 41:52|Gli altri sono figli di Giacobbe; Efraim era figlio di Giuseppe.
+Doeg|Benaia|Eleazar|Abisai|2 Samuele 23; 1 Samuele 21:7|Gli altri erano tra i valorosi di Davide; Doeg serviva Saul.
+Agrippa|Felice|Festo|Pilato|Atti 24–26; Matteo 27:2|Gli altri furono governatori romani; Agrippa era re.`,
+`Cedron|Carmelo|Nebo|Tabor|Giovanni 18:1|Gli altri sono monti; il Cedron è un torrente.
+Il trono d'avorio|Il candelabro|La mensa dei pani|L'altare dei profumi|Esodo 25; 30; 1 Re 10:18|Gli altri erano nel tabernacolo; il trono fu costruito da Salomone.
+Gerico|Gaza|Gat|Asdod|Giosuè 13:3|Le altre erano città dei Filistei.
+Giordano|Pison|Ghion|Eufrate|Genesi 2:10-14|Gli altri sono fiumi legati al giardino di Eden.
+Betel|Ebron|Sichem|Chedes|Giosuè 20:7|Le altre erano città di rifugio.
+La porta Bella|La porta delle Pecore|La porta dei Pesci|La porta del Letame|Neemia 3; Atti 3:2|Le altre sono porte ricostruite al tempo di Neemia; la porta Bella è nel racconto di Atti.`];
 
 const LEVEL_IDS = ['semplice', 'intermedio', 'esperto'];
-const parse = (text, prefix) => text.split('\n').map((line, i) => {
-  const [question, right, w1, w2, w3, ref, note] = line.split('|');
-  return { id: `${prefix}-${i}`, question, options: [right, w1, w2, w3], ref, note };
-});
-const bank = {
-  stages: STAGES.map((s, i) => ({ name: s.name, topic: s.topic, icon: s.icon,
-    questions: Object.fromEntries(LEVEL_IDS.map((l, j) => [l, parse(s.q[j], `${i}-${l}`)])) })),
-  final: parse(FINAL, 'finale')
+const TYPES = {
+  diretta: ([question, right, w1, w2, w3, ref, note]) => ({ question, options: [right, w1, w2, w3], ref, note }),
+  chi: ([right, w1, w2, w3, ref, ...clues]) => ({ options: [right, w1, w2, w3], ref, clues }),
+  ordine: ([question, ref, ...options]) => ({ question, ref, options }),
+  intruso: ([odd, a, b, c, ref, note]) => ({ options: [odd, a, b, c], ref, note })
 };
+const items = {}; // items[tipo][area][livello] = [prove]
+Object.entries({ diretta: STAGES.map(s => s.q), chi: CHI, ordine: ORDINE, intruso: INTRUSO }).forEach(([type, areas]) => {
+  items[type] = areas.map((src, area) => Object.fromEntries(LEVEL_IDS.map((level, i) => {
+    const lines = Array.isArray(src) ? src[i].split('\n') : src.split('\n').slice(i * 2, i * 2 + 2);
+    return [level, lines.map((l, n) => ({ id: `${type}-${area}-${level}-${n}`, type, area, level, ...TYPES[type](l.split('|')) }))];
+  })));
+});
+const bank = { areas: STAGES.map(({ name, topic, icon }) => ({ name, topic, icon })), items };
 if (typeof module !== 'undefined') module.exports = bank; else root.BANK = bank;
 })(typeof window !== 'undefined' ? window : globalThis);

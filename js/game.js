@@ -3,88 +3,151 @@
   if (typeof module !== 'undefined') module.exports = factory(require('./questions.js'));
   else root.Game = factory(root.BANK);
 })(typeof window !== 'undefined' ? window : globalThis, function (BANK) {
-  const BASE = 100, OTHERS = 50, FINAL = 300, TIE = 100;
+  const HUB = 'Gerusalemme', LETTERS = ['A', 'B', 'C', 'D'], LEVEL_IDS = ['semplice', 'intermedio', 'esperto'];
   const LEVELS = { semplice: { name: 'Semplice', mult: 1 }, intermedio: { name: 'Intermedio', mult: 2 }, esperto: { name: 'Esperto', mult: 3 } };
-  const MODES = { breve: [0, 2, 3], completa: [0, 1, 2, 3, 4, 5] };
-  const LETTERS = ['A', 'B', 'C', 'D'];
-
+  const TYPES = { chi: 'Chi sono?', ordine: 'Metti in ordine', intruso: 'L\'intruso', diretta: 'Risposta diretta' };
+  const BASE = { ordine: 200, intruso: 300, diretta: 400 }, OTHERS = 100, FINAL = 500, WHY = 100;
+  // Sigilli necessari e numero massimo di giri
+  const MODES = { breve: { goal: 3, rounds: 6 }, media: { goal: 4, rounds: 8 }, completa: { goal: 6, rounds: 12 } };
+  // Ogni area della Bibbia ha due città
+  const CITIES = { Ebron: 0, Gerico: 0, Carmelo: 1, Ioppe: 1, Nazaret: 2, Cafarnao: 2, Damasco: 3, Cesarea: 3, Samaria: 4, 'Beer-Seba': 4, Tiro: 5, Nebo: 5 };
+  const ROADS = [['Beer-Seba', 'Ebron'], ['Ebron', HUB], [HUB, 'Gerico'], [HUB, 'Ioppe'], ['Ioppe', 'Cesarea'], [HUB, 'Samaria'], ['Samaria', 'Nazaret'], ['Cesarea', 'Carmelo'], ['Carmelo', 'Tiro'], ['Nazaret', 'Cafarnao'], ['Gerico', 'Cafarnao'], ['Cafarnao', 'Damasco'], ['Nazaret', 'Carmelo'], ['Tiro', 'Cafarnao'], ['Gerico', 'Nebo'], ['Nebo', 'Damasco'], ['Beer-Seba', 'Ioppe']];
+  const near = {};
+  ROADS.forEach(([a, b]) => { (near[a] = near[a] || []).push(b); (near[b] = near[b] || []).push(a); });
   const byId = {};
-  BANK.stages.forEach(s => Object.values(s.questions).flat().forEach(q => { byId[q.id] = q; }));
-  BANK.final.forEach(q => { byId[q.id] = q; });
+  Object.values(BANK.items).forEach(areas => areas.forEach(levels => Object.values(levels).flat().forEach(q => { byId[q.id] = q; })));
 
+  // Strada più breve da una città a tutte le altre. Passare da Gerusalemme non costa una tappa.
+  function routes(from) {
+    const best = { [from]: { steps: 0, path: [from] } }, queue = [from];
+    while (queue.length) {
+      queue.sort((a, b) => best[a].steps - best[b].steps || best[a].path.length - best[b].path.length);
+      const c = queue.shift();
+      near[c].forEach(n => {
+        const steps = best[c].steps + (n === HUB ? 0 : 1), path = best[c].path.concat(n);
+        if (!best[n] || steps < best[n].steps || (steps === best[n].steps && path.length < best[n].path.length)) { best[n] = { steps, path }; queue.push(n); }
+      });
+    }
+    return best;
+  }
   function shuffle(list, rng) {
     const a = list.slice();
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
 
-  function create({ teams, mode = 'completa', seen = [] }) {
+  function create({ teams, mode = 'media', seen = [], rng = Math.random }) {
     if (teams.length < 2 || teams.length > 6) throw new Error('Servono da 2 a 6 squadre');
-    return { version: 1, phase: 'stage', round: 'turn', stages: MODES[mode].slice(), stage: 0, turn: 0,
-      teams: teams.map(t => ({ name: t.name, emblem: t.emblem, score: 0, bible: true })),
-      seen: seen.slice(), used: [], level: null, q: null, answers: [], gains: [], eligible: teams.map((_, i) => i) };
+    const s = { version: 2, phase: 'map', ...MODES[mode], round: 1, turn: 0, seen: seen.slice(), used: [], cities: {},
+      teams: teams.map(t => ({ name: t.name, emblem: t.emblem, score: 0, seals: [], city: HUB, bible: true, barnaba: true, finished: false })) };
+    Object.keys(CITIES).forEach(c => { s.cities[c] = { type: null, won: 0 }; });
+    Object.keys(CITIES).forEach(c => assign(s, c, rng));
+    return s;
+  }
+  const left = (s, type, area, level) => BANK.items[type][area][level].filter(q => !s.used.includes(q.id));
+  const stocked = (s, type, area) => LEVEL_IDS.every(l => left(s, type, area, l).length);
+  // La prova di una città cambia dopo ogni visita ed è diversa da quella della città gemella
+  function assign(s, city, rng) {
+    const area = CITIES[city], twin = Object.keys(CITIES).find(c => c !== city && CITIES[c] === area), was = s.cities[city].type;
+    const ok = Object.keys(TYPES).filter(t => t !== s.cities[twin].type && stocked(s, t, area)), fresh = ok.filter(t => t !== was);
+    const list = fresh.length ? fresh : ok.length ? ok : ['diretta'];
+    s.cities[city].type = list[Math.floor(rng() * list.length)];
   }
 
-  // Prima le domande mai uscite; se sono finite, quelle uscite da più tempo, mai due volte nella stessa partita.
-  function draw(s, pool, rng) {
-    const fresh = pool.filter(q => !s.seen.includes(q.id));
-    let q;
-    if (fresh.length) q = fresh[Math.floor(rng() * fresh.length)];
-    else {
-      const old = pool.filter(p => !s.used.includes(p.id));
-      q = (old.length ? old : pool).slice().sort((a, b) => s.seen.indexOf(a.id) - s.seen.indexOf(b.id))[0];
-    }
-    s.seen = s.seen.filter(id => id !== q.id).concat(q.id);
-    s.used.push(q.id);
-    s.q = { id: q.id, order: shuffle([0, 1, 2, 3], rng) };
-    s.answers = s.teams.map(() => null);
-    s.gains = [];
-    s.phase = 'question';
+  const team = s => s.teams[s.turn];
+  const ready = s => team(s).seals.length >= s.goal;
+  function destinations(s) {
+    const r = routes(team(s).city);
+    return Object.keys(CITIES).filter(c => c !== team(s).city && r[c].steps <= 2)
+      .map(c => ({ city: c, steps: r[c].steps, area: CITIES[c], type: s.cities[c].type, won: s.cities[c].won, sealLevel: Math.min(2, s.cities[c].won), has: team(s).seals.includes(CITIES[c]) }))
+      .sort((a, b) => a.steps - b.steps || a.has - b.has || a.city.localeCompare(b.city));
   }
-  const pool = s => s.round === 'turn' ? BANK.stages[s.stages[s.stage]].questions[s.level] : BANK.final;
+  function travel(s, city) {
+    const d = destinations(s).find(x => x.city === city);
+    if (s.phase !== 'map' || ready(s) || !d) return false;
+    s.from = team(s).city; s.march = d.steps === 2; team(s).city = city; s.phase = 'level'; return true;
+  }
+  function goFinal(s) { if (s.phase !== 'map' || !ready(s)) return false; s.from = team(s).city; team(s).city = HUB; s.phase = 'final'; return true; }
 
-  function chooseLevel(s, level, rng = Math.random) { s.level = level; draw(s, pool(s), rng); }
-  function startCommon(s, rng = Math.random) { draw(s, pool(s), rng); }
-  function redraw(s, rng = Math.random) { draw(s, pool(s), rng); }
-  function question(s) {
-    const q = byId[s.q.id];
-    return { question: q.question, ref: q.ref, note: q.note, options: s.q.order.map(i => q.options[i]), correct: LETTERS[s.q.order.indexOf(0)] };
+  function draw(s, type, area, level, rng) {
+    // Se una casella è esaurita si passa a un'altra prova della stessa area e dello stesso livello
+    const pool = left(s, type, area, level).length ? BANK.items[type][area][level] : Object.keys(TYPES).flatMap(t => BANK.items[t][area][level]);
+    const free = pool.filter(q => !s.used.includes(q.id)), list = free.length ? free : pool, fresh = list.filter(q => !s.seen.includes(q.id));
+    const q = fresh.length ? fresh[Math.floor(rng() * fresh.length)] : list.slice().sort((a, b) => s.seen.indexOf(a.id) - s.seen.indexOf(b.id))[0];
+    s.seen = s.seen.filter(id => id !== q.id).concat(q.id); s.used.push(q.id);
+    let order; do order = shuffle([0, 1, 2, 3], rng); while (q.type === 'ordine' && order.every((v, i) => v === i));
+    Object.assign(s, { phase: 'trial', step: 'think', item: { id: q.id, order }, clues: 1, pick: null, seq: [], others: s.teams.map(() => null), ok: null, why: false });
   }
-  function answer(s, team, letter) { if (s.eligible.includes(team)) s.answers[team] = s.answers[team] === letter ? null : letter; }
-  function useBible(s) {
-    if (s.round !== 'turn' || !s.teams[s.turn].bible) return false;
-    s.teams[s.turn].bible = false; return true;
+  const canLevel = (s, level) => !s.march || level !== 'semplice';
+  const givesSeal = (s, i, level) => { const c = s.teams[s.turn].city; return !s.teams[i].seals.includes(CITIES[c]) && LEVEL_IDS.indexOf(level) >= Math.min(2, s.cities[c].won); };
+  function chooseLevel(s, level, rng = Math.random) {
+    if (s.phase !== 'level' || !canLevel(s, level)) return false;
+    const c = team(s).city; s.level = level; s.final = false; s.ally = null;
+    draw(s, s.cities[c].type, CITIES[c], level, rng); return true;
   }
-  function value(s, team) {
-    if (s.round === 'final') return FINAL;
-    if (s.round === 'tie') return TIE;
-    return team === s.turn ? BASE * LEVELS[s.level].mult : OTHERS;
+  function startFinal(s, area, rng = Math.random) { s.level = 'intermedio'; s.final = true; s.ally = null; s.finalArea = area; draw(s, 'diretta', area, 'intermedio', rng); }
+  function redraw(s, rng = Math.random) { const q = byId[s.item.id]; draw(s, q.type, q.area, q.level, rng); }
+
+  function trial(s) {
+    const q = byId[s.item.id], order = s.item.order;
+    return { ...q, options: order.map(i => q.options[i]), right: LETTERS[order.indexOf(0)], sequence: [0, 1, 2, 3].map(i => LETTERS[order.indexOf(i)]) };
   }
+  function useBible(s) { if (s.phase !== 'trial' || s.step !== 'think' || !team(s).bible) return false; team(s).bible = false; return true; }
+  function useBarnaba(s, i) {
+    if (s.phase !== 'trial' || s.step !== 'think' || s.final || s.ally !== null || !team(s).barnaba || i === s.turn || !s.teams[i]) return false;
+    team(s).barnaba = false; s.ally = i; return true;
+  }
+  function nextClue(s) { if (s.clues < 5) s.clues++; }
+  function choose(s, letter) { // risposta della squadra di turno per intruso e ordine
+    if (trial(s).type === 'ordine') s.seq = s.seq.includes(letter) ? s.seq.slice(0, s.seq.indexOf(letter)) : s.seq.concat(letter);
+    else s.pick = s.pick === letter ? null : letter;
+  }
+  const complete = s => { const t = trial(s).type; return t === 'ordine' ? s.seq.length === 4 : t === 'intruso' ? !!s.pick : true; };
+  const rivals = s => s.teams.map((t, i) => i).filter(i => i !== s.turn && i !== s.ally);
+  function answer(s, i, letter) { s.others[i] = s.others[i] === letter ? null : letter; }
   function reveal(s) {
-    if (s.phase !== 'question') return;
-    const right = question(s).correct;
-    s.gains = s.teams.map((t, i) => s.eligible.includes(i) && s.answers[i] === right ? value(s, i) : 0);
-    s.teams.forEach((t, i) => { t.score += s.gains[i]; });
-    s.phase = 'reveal';
+    const t = trial(s); s.step = 'verdict';
+    if (t.type === 'ordine') s.ok = t.sequence.every((l, i) => l === s.seq[i]);
+    if (t.type === 'intruso') s.ok = s.pick === t.right;
   }
-  function undoReveal(s) {
-    if (s.phase !== 'reveal') return;
-    s.teams.forEach((t, i) => { t.score -= s.gains[i]; });
-    s.gains = []; s.phase = 'question';
+  function back(s) { s.step = 'think'; s.ok = null; s.why = false; s.others = s.teams.map(() => null); }
+  function value(s) {
+    if (s.final) return FINAL;
+    const type = byId[s.item.id].type;
+    return (type === 'chi' ? 600 - s.clues * 100 : BASE[type]) * LEVELS[s.level].mult;
   }
-  function leaders(s) {
-    const top = Math.max(...s.teams.map(t => t.score));
-    return s.teams.map((t, i) => i).filter(i => s.teams[i].score === top);
+  // Effetto della prova, calcolato ma non ancora applicato: l'animatore può ancora correggere
+  function outcome(s) {
+    const gains = s.teams.map(() => 0), seals = [];
+    if (s.ok) [s.turn, s.ally].filter(i => i !== null).forEach(i => {
+      gains[i] = value(s) + (s.why ? WHY : 0);
+      if (!s.final && givesSeal(s, i, s.level)) seals.push(i);
+    });
+    else if (s.ok === false) { const t = trial(s); rivals(s).forEach(i => { if (t.type === 'ordine' ? s.others[i] === 'ok' : s.others[i] === t.right) gains[i] = OTHERS * LEVELS[s.level].mult; }); }
+    return { gains, seals };
   }
-  function next(s) {
-    if (s.phase !== 'reveal') return;
-    s.q = null;
-    if (s.round !== 'turn') {
-      const top = leaders(s);
-      if (top.length > 1) { s.round = 'tie'; s.eligible = top; s.phase = 'tie'; } else s.phase = 'end';
-    } else if (s.turn < s.teams.length - 1) { s.turn++; s.phase = 'level'; }
-    else if (s.stage < s.stages.length - 1) { s.turn = 0; s.stage++; s.phase = 'stage'; }
-    else { s.round = 'final'; s.phase = 'final'; }
+  function next(s, rng = Math.random) {
+    if (s.phase !== 'trial' || s.step !== 'verdict' || s.ok === null) return false;
+    const { gains, seals } = outcome(s), city = team(s).city;
+    s.teams.forEach((t, i) => { t.score += gains[i]; });
+    if (s.final) { if (s.ok) team(s).finished = true; }
+    else {
+      seals.forEach(i => s.teams[i].seals.push(CITIES[city]));
+      if (seals.length) s.cities[city].won++;
+      assign(s, city, rng);
+      Object.keys(CITIES).forEach(c => { if (!stocked(s, s.cities[c].type, CITIES[c])) assign(s, c, rng); });
+    }
+    s.item = null; s.phase = 'map';
+    if (++s.turn === s.teams.length) {
+      s.turn = 0;
+      if (s.teams.some(t => t.finished) || s.round === s.rounds) s.phase = 'end'; else s.round++;
+    }
+    return true;
   }
-  return { LEVELS, MODES, LETTERS, BASE, OTHERS, FINAL, TIE, byId, create, chooseLevel, startCommon, redraw, question, answer, useBible, value, reveal, undoReveal, leaders, next };
+  // Prima chi ha superato la prova finale, poi i sigilli, poi i punti
+  const cmp = (a, b) => b.finished - a.finished || (a.finished ? 0 : b.seals.length - a.seals.length) || b.score - a.score;
+  const ranking = s => s.teams.map((t, i) => i).sort((a, b) => cmp(s.teams[a], s.teams[b]));
+  const winners = s => { const r = ranking(s); return r.filter(i => cmp(s.teams[i], s.teams[r[0]]) === 0); };
+
+  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, byId, routes, create, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, trial, useBible, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners };
 });
