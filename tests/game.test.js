@@ -52,6 +52,7 @@ test('Barnaba: punti e sigillo a entrambe; aiuti una volta sola', () => {
   G.reveal(s); s.ok = true; G.next(s);
   assert.deepEqual(s.teams.map(t => t.seals.length), [1, 0, 1]); assert.deepEqual(s.teams.map(t => t.score), [400, 0, 400]);
 });
+test('Barnaba non esiste con due squadre', () => { const s = start('diretta', 2); assert.equal(G.canBarnaba(s), false); assert.equal(G.useBarnaba(s, 1), false); assert.ok(G.canBarnaba(start('diretta', 3))); });
 test('non si avanza senza verdetto', () => { const s = start('diretta'); G.reveal(s); assert.equal(G.next(s), false); });
 test('prova finale: vince chi la supera, a giro completato', () => {
   const s = G.create({ teams: teams(2) }); s.teams[0].seals = [0, 1, 2, 3]; s.teams[1].score = 9000;

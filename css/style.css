@@ -137,7 +137,7 @@ fieldset{border:0;padding:0;margin-top:.85rem}legend{font-weight:700;font-size:1
 .rules .ic{font-size:1.7rem;width:3.1rem;height:3.1rem;border-radius:50%;border:.13rem solid var(--ink);display:grid;place-items:center;flex:none;background:var(--pale)}
 .end h2{font-size:3rem;text-align:center;color:var(--red)}
 .rank{list-style:none;padding:0;max-width:46rem;margin:.9rem auto 0}
-.rank li{display:flex;align-items:center;gap:.8rem;font-size:1.4rem;padding:.4rem .7rem;border-bottom:.08rem solid var(--line);animation:enter .5s both;animation-delay:calc(var(--n)*.16s)}
+.rank li{display:flex;align-items:center;gap:.8rem;font-size:1.4rem;padding:.4rem .7rem;border-bottom:.08rem solid var(--line);animation:enter .5s both;animation-delay:calc(var(--n)*.35s + .2s)}
 .rank li.top{background:#f7d98f;font-weight:700;font-size:1.6rem}
 .rank .n{flex:1;min-width:0;overflow-wrap:anywhere}.rank .s{display:flex;gap:.2rem}.rank .seal{width:1.7rem;height:1.7rem;font-size:.95rem}
 .rank .p{font-family:Fell,serif;min-width:4ch;text-align:right}
@@ -152,8 +152,51 @@ dialog::backdrop{background:#2a1709b8}dialog h2{font-size:2rem}dialog small{disp
 @keyframes ring{from{transform:scale(.7);opacity:1}to{transform:scale(1.35);opacity:0}}
 @keyframes bob{50%{translate:0 -7px}}
 @keyframes beat{50%{transform:scale(1.1)}}
-@keyframes stamp{from{transform:scale(3.2) rotate(-24deg);opacity:0}}
+@keyframes stamp{from{transform:scale(4) rotate(-28deg);opacity:0}80%{transform:scale(.92)}}
 .calm *{animation:none!important;transition:none!important}
+
+/* Animazioni: solo trasformazioni e opacità, leggere anche sui computer meno recenti */
+#cam{transform-origin:0 0;transition:transform 1s cubic-bezier(.4,0,.2,1)}
+.ship{animation:sail 9s ease-in-out infinite;transform-origin:0 20px}
+.fish{animation:dive 13s ease-in-out infinite}
+.birds{animation:fly 46s linear infinite}
+.walker{offset-rotate:0deg;animation:walk 17s ease-in-out calc(var(--n)*2.2s) infinite both}
+.foot{fill:#4a2c17;animation:fade 1.5s ease-in forwards}
+.flag[data-new]{animation:plant .8s cubic-bezier(.3,1.6,.6,1) .5s both;transform-box:fill-box;transform-origin:0 100%}
+#side .head{animation:slide .45s ease-out both}
+#side :is(.dest li,.lev button,.areas button){animation:slide .4s ease-out both}
+#side :is(.dest li,.lev button,.areas button):nth-child(2){animation-delay:.06s}#side :is(.dest li,.lev button,.areas button):nth-child(3){animation-delay:.12s}
+#side :is(.dest li,.lev button,.areas button):nth-child(n+4){animation-delay:.18s}
+.page.enter{animation:unroll .6s cubic-bezier(.3,.8,.3,1) backwards}
+.deal li{animation:deal .45s cubic-bezier(.2,1.2,.4,1) both}
+.deal li:nth-child(2){animation-delay:.09s}.deal li:nth-child(3){animation-delay:.18s}.deal li:nth-child(4){animation-delay:.27s}
+.enter .deal li:nth-child(1){animation-delay:.35s}.enter .deal li:nth-child(2){animation-delay:.44s}.enter .deal li:nth-child(3){animation-delay:.53s}.enter .deal li:nth-child(4){animation-delay:.62s}
+.opt,.btn,.vote button,.lev button,.areas button{transition:transform .15s,background .2s,opacity .4s}
+button.opt:hover,.areas button:hover{transform:translateY(-.15rem)}.vote button[aria-pressed=true]{transform:scale(1.1)}
+.shown .opt.yes{animation:glow .9s ease-out}.shown .opt.miss{animation:shake .5s}
+.shown .answer{animation:open .5s ease-out both;transform-origin:0 0}
+.gain{perspective:40rem}.gain.pop span{animation:enter .45s .15s both}
+.gain .seal{animation:none;position:relative}.gain.pop .seal{animation:stamp .5s cubic-bezier(.5,0,.8,.6) .25s both}
+.gain.pop .seal:after{content:"";position:absolute;inset:0;border-radius:50%;border:.2rem solid var(--red);animation:ripple .7s ease-out .72s both}
+.page.thud{animation:thud .3s ease-out .74s}
+.seal.fly{position:fixed;z-index:7;pointer-events:none}.seal.got{animation:got .6s ease-out}
+@keyframes sail{0%,100%{transform:translate(0,0) rotate(-3deg)}25%{transform:translate(9px,-4px) rotate(2deg)}50%{transform:translate(20px,0) rotate(-2deg)}75%{transform:translate(10px,-4px) rotate(3deg)}}
+@keyframes dive{0%,100%{transform:translate(0,0);opacity:1}15%{transform:translate(-10px,-8px) rotate(5deg)}30%{transform:translate(-24px,0) rotate(-6deg);opacity:1}40%,62%{transform:translate(-34px,20px) rotate(-14deg);opacity:0}76%{transform:translate(8px,-7px) rotate(5deg);opacity:1}}
+@keyframes fly{from{transform:translate(-340px,330px)}to{transform:translate(1700px,20px)}}
+@keyframes walk{0%{offset-distance:0%;opacity:0}6%,84%{opacity:1}90%,100%{offset-distance:100%;opacity:0}}
+@keyframes fade{to{opacity:0}}
+@keyframes plant{from{transform:translateY(-34px) scale(.3) rotate(30deg);opacity:0}}
+@keyframes slide{from{opacity:0;transform:translateX(1.4rem)}}
+@keyframes unroll{from{clip-path:inset(-4rem 49% -4rem 49%);opacity:.4}to{clip-path:inset(-4rem -4rem -4rem -4rem);opacity:1}}
+@keyframes deal{from{opacity:0;transform:translateY(1.6rem) rotate(-2deg)}}
+@keyframes glow{0%{transform:scale(1)}35%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-.5rem)}40%,80%{transform:translateX(.5rem)}}
+@keyframes open{from{opacity:0;transform:scaleY(.2)}}
+@keyframes ripple{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}
+@keyframes thud{30%{transform:translateY(.35rem) rotate(.25deg)}65%{transform:translateY(-.12rem) rotate(-.15deg)}}
+@keyframes got{35%{transform:scale(1.7)}}
+.calm .walker,.calm .birds,.calm .foot{display:none}
+@media(max-width:600px){#side .team .s .seal{width:1.15rem;height:1.15rem}#side .team .s{gap:.1rem}}
 
 /* Numeri: Alegreya, perché le cifre antiche del Fell si confondono da lontano */
 .clock,.lev .x,.lev .v,.team .p,.rank .p,.opt .pos,.clues li:before{font-family:Alegreya,serif;font-weight:700}

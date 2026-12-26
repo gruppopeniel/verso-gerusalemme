@@ -73,9 +73,11 @@ function startClock(sec) {
 const POS = { Damasco: [784, 119], Tiro: [482, 168], Cafarnao: [576, 281], Carmelo: [430, 363], Nazaret: [523, 385], Cesarea: [390, 449], Samaria: [482, 508], Ioppe: [353, 577], Gerico: [622, 602], Gerusalemme: [470, 655], Nebo: [712, 716], Ebron: [430, 769], 'Beer-Seba': [333, 851] };
 const roadD = ([a, b], i) => { const p = POS[a], q = POS[b], k = i % 2 ? .12 : -.12; return `M${p}Q${(p[0] + q[0]) / 2 + (q[1] - p[1]) * k} ${(p[1] + q[1]) / 2 - (q[0] - p[0]) * k} ${q}`; };
 const WALL = 'M-19 9V-7h7v-8h7v8h3v-15h8v15h3v-8h7v8h5V9z';
-$('#map').innerHTML = `<svg viewBox="0 0 1000 900" preserveAspectRatio="xMinYMid meet"><image href="img/mappa.webp" x="-300" y="-200" width="2050" height="1300"/>
+$('#map').innerHTML = `<svg viewBox="0 0 1000 900" preserveAspectRatio="xMinYMid meet"><g id="cam"><image href="img/mappa.webp" x="-300" y="-200" width="2050" height="1300"/>
+  <g transform="translate(150 430)"><g class="ship"><g stroke="#4a2c17" stroke-width="2.4" stroke-linejoin="round"><path d="M-46 0H50L34 24H-32z" fill="#a8743f"/><path d="M2 0V-72" fill="none"/><path d="M-32-62Q4-52 36-62 30-34 38-10 2-20-34-10-24-36-32-62z" fill="#f4e4ba"/><path d="M-30 9H44M2-72l16 5-16 5" fill="#a32a1c"/><path d="M-66 30q9-9 18 0t18 0 18 0 18 0 18 0 18 0 18 0" fill="none"/></g></g></g><g transform="translate(196 575)"><g class="fish"><g stroke="#4a2c17" stroke-width="2.4" fill="#6f8d86" stroke-linejoin="round"><path d="M-50 8C-46-24 10-34 36-4 46-6 50-20 62-24 58-8 60 2 66 14 52 14 44 10 38 8z"/><circle cx="-26" cy="-8" r="2.6" fill="#4a2c17"/><path d="M-48 4q14 6 26 0" fill="none"/><path d="M-14-24q-4-14-14-14m14 14q2-16 12-16" fill="none"/><path d="M-66 12q9-9 18 0t18 0 18 0 18 0 18 0 18 0 18 0" fill="none"/></g></g></g>
+  <g class="birds" fill="none" stroke="#4a2c17" stroke-width="2.4" stroke-linecap="round"><path d="M0 0q8-9 14 0q6-9 14 0"/><path d="M34 16q7-8 12 0q5-8 12 0"/><path d="M-18 24q6-7 11 0q5-7 11 0"/></g>
   ${G.ROADS.map((r, i) => `<path class="road" d="${roadD(r, i)}"/>`).join('')}
-  ${Object.entries(POS).map(([n, [x, y]]) => `<g class="city" data-city="${n}" transform="translate(${x} ${y})"><circle r="60" fill="transparent"/><circle class="ring" r="34" cy="-4"/><path class="wall" d="${WALL}" ${n === G.HUB ? 'transform="scale(1.5)"' : ''}/><g class="flags"></g><text y="${n === G.HUB ? 38 : 32}">${n}</text></g>`).join('')}<g id="pawns"></g></svg>`;
+  ${Object.entries(POS).map(([n, [x, y]]) => `<g class="city" data-city="${n}" transform="translate(${x} ${y})"><circle r="60" fill="transparent"/><circle class="ring" r="34" cy="-4"/><path class="wall" d="${WALL}" ${n === G.HUB ? 'transform="scale(1.5)"' : ''}/><g class="flags"></g><text y="${n === G.HUB ? 38 : 32}">${n}</text></g>`).join('')}<g id="trail"></g><g id="pawns"></g></g></svg>`;
 const roads = $$('.road');
 const pawnSVG = e => `<ellipse cx="9" cy="2" rx="21" ry="7" fill="#0005"/><path d="M-15 0C-15-14-6-16-6-32H6C6-16 15-14 15 0A15 6 0 0 1-15 0z" fill="${EMBLEMS[e][2]}" stroke="#2a1709" stroke-width="1.600"/><circle cy="-40" r="14" fill="${EMBLEMS[e][2]}" stroke="#2a1709" stroke-width="1.600"/>${icon(EMBLEMS[e][1], 'x="-9" y="-49" width="18" height="18" fill="#fff" color="#fff"')}`;
 function pawnXY(i) {
@@ -91,8 +93,17 @@ function drawMap() {
   $$('.city').forEach(el => { const c = el.dataset.city, d = D.find(x => x.city === c);
     el.setAttribute('class', `city ${d && allowed(c) ? 'go' : ''} ${d && d.steps === 2 ? 'far' : ''} ${d && !d.has && allowed(c) ? 'need' : ''}`);
     const w = on && game.cities[c] ? game.cities[c].won : 0;
-    el.querySelector('.flags').innerHTML = w ? `<path class="flag" d="M2-22v-24l18 7-18 7" fill="${w > 1 ? '#a32a1c' : '#e3b04b'}"/>` : ''; });
-  $('#pawns').innerHTML = !on ? '' : game.teams.map((t, i) => i).sort((a, b) => pawnXY(a)[1] - pawnXY(b)[1]).map(i => `<g data-i="${i}" transform="translate(${pawnXY(i)})"><g class="pawn ${i === game.turn && game.phase !== 'end' ? 'now' : ''}">${pawnSVG(game.teams[i].emblem)}</g></g>`).join('');
+    el.querySelector('.flags').innerHTML = w ? `<path class="flag" d="M2-22v-24l18 7-18 7" fill="${w > 1 ? '#a32a1c' : '#e3b04b'}" ${ui.planted === c ? 'data-new' : ''}/>` : ''; });
+  $('#pawns').innerHTML = !on ? WALKERS : game.teams.map((t, i) => i).sort((a, b) => pawnXY(a)[1] - pawnXY(b)[1]).map(i => `<g data-i="${i}" transform="translate(${pawnXY(i)})"><g class="pawn ${i === game.turn && game.phase !== 'end' ? 'now' : ''}">${pawnSVG(game.teams[i].emblem)}</g></g>`).join('');
+}
+// Pellegrini che attraversano la mappa nella schermata iniziale
+const tour = list => `M${POS[list[0]]}` + list.slice(1).map((c, i) => { const a = POS[list[i]], b = POS[c]; return `Q${(a[0] + b[0]) / 2 + 14} ${(a[1] + b[1]) / 2 - 10} ${b}`; }).join('');
+const WALKERS = [['Beer-Seba', 'Ebron', G.HUB], ['Damasco', 'Cafarnao', 'Nazaret', 'Samaria', G.HUB], ['Tiro', 'Carmelo', 'Cesarea', 'Ioppe', G.HUB]].map((l, i) => `<g class="walker" style="offset-path:path('${tour(l)}');--n:${i}"><g class="pawn now">${pawnSVG(i)}</g></g>`).join('');
+// L'inquadratura si avvicina alla città raggiunta, senza mai uscire dallo sfondo
+function camera() {
+  const near = game && screen === 'play' && !moving && ['level', 'final', 'trial'].includes(game.phase), k = near ? 1.35 : 1, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const [x, y] = near ? POS[G.team(game).city] : [0, 0];
+  $('#cam').style.transform = near ? `translate(${clamp(500 - x * k, 1650 - 1750 * k, 300 * k)}px,${clamp(450 - y * k, 1050 - 1100 * k, 200 * k - 150)}px) scale(${k})` : '';
 }
 const roadIndex = (a, b) => G.ROADS.findIndex(r => r.includes(a) && r.includes(b));
 function journey(from, done) {
@@ -100,14 +111,15 @@ function journey(from, done) {
   if (calm() || path.length < 2) return done();
   moving = true; render(); sfx.step();
   const legs = path.slice(1).map((c, i) => { const k = roadIndex(path[i], c); return { road: roads[k], len: roads[k].getTotalLength(), back: G.ROADS[k][0] !== path[i] }; });
-  const total = legs.reduce((s, l) => s + l.len, 0), t0 = performance.now(), ms = 700 + total * 1.6;
+  const total = legs.reduce((s, l) => s + l.len, 0), t0 = performance.now(), ms = 900 + total * 1.8; let mark = 0;
   requestAnimationFrame(function step(t) {
     const k = Math.min(1, Math.max(0, t - t0) / ms); let d = total * k * k * (3 - 2 * k), l = legs[0];
     for (l of legs) { if (d <= l.len) break; if (l !== legs.at(-1)) d -= l.len; }
     const p = l.road.getPointAtLength(l.back ? l.len - d : d), e = el();
     if (screen !== 'play') { moving = false; return; }
-    if (e) place(e, [p.x, p.y]);
-    if (k < 1) requestAnimationFrame(step); else { moving = false; done(); }
+    if (e) place(e, [p.x, p.y - Math.abs(Math.sin(total * k * Math.PI / 34)) * 9 * Math.min(1, (1 - k) * 8)]);
+    if (total * k - mark > 17) { mark = total * k; $('#trail').insertAdjacentHTML('beforeend', `<ellipse class="foot" cx="${p.x + (Math.round(mark / 17) % 2 ? 4 : -4)}" cy="${p.y + 3}" rx="3.200" ry="2"/>`); }
+    if (k < 1) requestAnimationFrame(step); else { moving = false; done(); setTimeout(() => { if (!moving) $('#trail').innerHTML = ''; }, 1600); }
   });
 }
 
@@ -162,18 +174,18 @@ function trialHTML() {
   const s = game, q = G.trial(s), step = s.step, t = G.team(s), done = step === 'verdict', o = G.outcome(s), free = q.type === 'diretta' || q.type === 'chi';
   const v = pts(G.value(s)), title = q.type === 'chi' && q.area === 5 ? 'Che cosa sono?' : G.TYPES[q.type];
   const pick = q.type === 'intruso' || q.type === 'ordine', showOpts = pick || step === 'others';
-  let h = `<section class="page ${step} ${ui.still ? '' : 'enter'}">${coach(step)}<div class="top"><span class="k">${s.final ? 'Prova finale' : title}</span>${tk(t.emblem)}<b>${esc(t.name)}</b>${s.ally !== null ? `<span>con</span>${tk(s.teams[s.ally].emblem)}<b>${esc(s.teams[s.ally].name)}</b>` : ''}<span>${s.final ? '' : `${G.LEVELS[s.level].name} ×${G.LEVELS[s.level].mult}, `}${v} punti</span>${ui.bible && step === 'think' ? '<b>Bibbia aperta</b>' : ''}${step === 'think' && ui.time !== undefined && prefs.timer | ui.bible ? `<span class="clock ${ui.time <= 5 ? 'low' : ''}" role="timer">${ui.time || 'Tempo!'}</span>` : ''}</div>`;
+  let h = `<section class="page ${step} ${ui.still ? '' : 'enter'} ${ui.hit ? 'thud' : ''} ${ui.shown ? 'shown' : ''}">${coach(step)}<div class="top"><span class="k">${s.final ? 'Prova finale' : title}</span>${tk(t.emblem)}<b>${esc(t.name)}</b>${s.ally !== null ? `<span>con</span>${tk(s.teams[s.ally].emblem)}<b>${esc(s.teams[s.ally].name)}</b>` : ''}<span>${s.final ? '' : `${G.LEVELS[s.level].name} ×${G.LEVELS[s.level].mult}, `}${v} punti</span>${ui.bible && step === 'think' ? '<b>Bibbia aperta</b>' : ''}${step === 'think' && ui.time !== undefined && prefs.timer | ui.bible ? `<span class="clock ${ui.time <= 5 ? 'low' : ''}" role="timer">${ui.time || 'Tempo!'}</span>` : ''}</div>`;
   if (q.type === 'chi') h += `<ol class="clues">${q.clues.map((c, i) => i < s.clues || done ? `<li class="${i === s.clues - 1 && ui.fresh ? 'new' : ''}">${esc(c)}</li>` : step === 'think' ? '<li class="hid">…</li>' : '').join('')}</ol>`;
   else h += `<h2>${q.type === 'intruso' ? 'Qual è l\'intruso, e perché?' : esc(q.question)}</h2>`;
   if (q.type === 'ordine' && step === 'think') h += '<p class="lead">Toccate gli elementi nell\'ordine giusto. Le altre squadre scrivono la loro sequenza su un foglio.</p>';
-  if (showOpts) h += `<ul class="opts">${q.options.map((x, i) => { const l = G.LETTERS[i], pos = done && q.type === 'ordine' ? q.sequence.indexOf(l) : s.seq.indexOf(l), tag = pick && step === 'think' ? 'button' : 'div';
-    const cls = done && q.type !== 'ordine' ? (l === q.right ? 'yes' : 'no') : s.pick === l || (!done && pos >= 0) ? 'sel' : '';
+  if (showOpts) h += `<ul class="opts ${ui.deal ? 'deal' : ''}">${q.options.map((x, i) => { const l = G.LETTERS[i], pos = done && q.type === 'ordine' ? q.sequence.indexOf(l) : s.seq.indexOf(l), tag = pick && step === 'think' ? 'button' : 'div';
+    const cls = done && q.type !== 'ordine' ? (l === q.right ? 'yes' : 'no' + (l === s.pick ? ' miss' : '')) : s.pick === l || (!done && pos >= 0) ? 'sel' : '';
     return `<li><${tag} class="opt ${cls}" ${tag === 'button' ? `data-act="choose" data-v="${l}" aria-pressed="${cls === 'sel'}"` : ''}><span class="L ${l}">${l}</span>${esc(x)}${q.type === 'ordine' && pos >= 0 ? `<span class="pos">${pos + 1}°</span>` : ''}</${tag}></li>`; }).join('')}</ul>`;
   if (step === 'think') {
     if (free && !ui.pal) h += `<p class="tip"><b>${esc(t.name)}, scrivete la risposta sul foglio, coperta.</b> Le opzioni compaiono dopo, solo per gli altri.</p>`;
     if (s.ally !== null) h += `<p class="tip"><b>${esc(t.name)} e ${esc(s.teams[s.ally].name)} giocano insieme:</b> una sola risposta, decisa in due.</p>`;
     if (ui.pal) h += `<div class="box"><h3>Barnaba: con quale squadra vi alleate?</h3><p class="lead">Ragionate insieme e date una sola risposta. Se è giusta, entrambe prendete i punti pieni e il sigillo, se vi manca. L'alleata non alza il cartello in questa prova. Si usa una volta a partita.</p><div class="pal">${s.teams.map((m, i) => i === s.turn ? '' : `<button data-act="ally" data-v="${i}">${tk(m.emblem)}${esc(m.name)}</button>`).join('')}</div><div class="row"><button class="btn link" data-act="pal">Annulla</button></div></div>`;
-    else h += `<div class="row">${q.type === 'chi' && s.clues < 5 ? '<button class="btn alt" data-act="clue">Altro indizio</button>' : ''}${!demo() && t.bible ? `<button class="btn alt" data-act="bible">${icon('book')}Apri la Bibbia</button>` : ''}${!demo() && t.barnaba && !s.final && s.ally === null ? `<button class="btn alt" data-act="pal">${icon('people')}Barnaba: chiedi aiuto</button>` : ''}
+    else h += `<div class="row">${q.type === 'chi' && s.clues < 5 ? '<button class="btn alt" data-act="clue">Altro indizio</button>' : ''}${!demo() && t.bible ? `<button class="btn alt" data-act="bible">${icon('book')}Apri la Bibbia</button>` : ''}${!demo() && G.canBarnaba(s) ? `<button class="btn alt" data-act="pal">${icon('people')}Barnaba: chiedi aiuto</button>` : ''}
       <button class="btn" data-act="lock" ${G.complete(s) ? '' : 'disabled'} ${pick ? '' : 'data-primary'}>${free ? 'Risposta scritta' : 'Confermiamo'}</button>${demo() ? '' : '<button class="btn link" data-act="redraw">Cambia prova</button>'}</div>`;
   }
   if (step === 'others') {
@@ -186,7 +198,7 @@ function trialHTML() {
     if (free) h += `<div class="row"><b>${esc(t.name)}, mostrate il foglio: la risposta è giusta?</b><div class="seg"><button class="good" data-act="ok" data-v="1" aria-pressed="${s.ok === true}">Giusto</button><button class="bad" data-act="ok" data-v="0" aria-pressed="${s.ok === false}">Sbagliato</button></div></div>`;
     if (q.type === 'intruso' && s.ok && !demo()) h += `<div class="row"><div class="seg"><button class="good" data-act="why" aria-pressed="${s.why}">Hanno spiegato il perché: +${G.WHY}</button></div></div>`;
     if (q.type === 'ordine' && s.ok === false) h += `<div class="box"><h3>Quali altre squadre avevano la sequenza giusta?</h3><div class="votes">${G.rivals(s).map(i => voteRow(i, `<button class="tick" data-act="vote" data-i="${i}" data-v="ok" aria-pressed="${s.others[i] === 'ok'}">Giusta</button>`)).join('')}</div></div>`;
-    if (s.ok !== null) h += `<div class="gain" role="status">${s.ok ? '' : `<span>${free ? '' : 'Risposta sbagliata. '}${s.final ? 'Potrete riprovare al prossimo turno.' : ''}</span>`}${o.gains.map((g, i) => g ? `<span>${o.seals.includes(i) ? seal(q.area) : ''}${tk(s.teams[i].emblem)}<b>${esc(s.teams[i].name)} +${pts(g)}</b>${o.seals.includes(i) ? 'e il sigillo!' : ''}${s.final && s.ok ? 'Prova superata!' : ''}</span>` : '').join('')}</div>`;
+    if (s.ok !== null) h += `<div class="gain ${ui.hit || ui.shown ? 'pop' : ''}" role="status">${s.ok ? '' : `<span>${free ? '' : 'Risposta sbagliata. '}${s.final ? 'Potrete riprovare al prossimo turno.' : ''}</span>`}${o.gains.map((g, i) => g ? `<span>${o.seals.includes(i) ? seal(q.area) : ''}${tk(s.teams[i].emblem)}<b>${esc(s.teams[i].name)} +${pts(g)}</b>${o.seals.includes(i) ? 'e il sigillo!' : ''}${s.final && s.ok ? 'Prova superata!' : ''}</span>` : '').join('')}</div>`;
     h += `<div class="row">${demo() ? '' : '<button class="btn link" data-act="back">Correggi</button>'}<button class="btn" data-act="next" ${s.ok === null ? 'disabled' : 'data-primary'}>Avanti</button></div>`;
   }
   if (!demo() && !done) h += `<div class="mini">${s.teams.map(m => `<div>${tk(m.emblem)}${esc(m.name)}: ${pts(m.score)}</div>`).join('')}</div>`;
@@ -194,7 +206,7 @@ function trialHTML() {
 }
 const voteRow = (i, buttons) => `<div class="vote" role="group" aria-label="${esc(game.teams[i].name)}">${tk(game.teams[i].emblem)}<span class="n">${esc(game.teams[i].name)}</span>${buttons}</div>`;
 
-const RULES = [['mount', 'Viaggiate', 'A ogni turno scegliete una città. Con la marcia lunga arrivate più lontano, ma la prova è più difficile.'], ['scroll', 'Superate la prova', 'Chi è di turno risponde senza opzioni a Chi sono? e Risposta diretta. Poi gli altri alzano i cartelli.'], ['tree', 'Raccogliete i sigilli', 'Uno per area della Bibbia. Il numero necessario dipende dalla durata scelta.'], ['city', 'Tornate a Gerusalemme', 'Chi supera la prova finale vince. Se nessuno arriva in tempo, contano sigilli e punti.'], ['book', 'Apri la Bibbia', 'Una volta a partita: 60 secondi per cercare la risposta nel testo.'], ['people', 'Barnaba', 'Una volta a partita vi alleate con un\'altra squadra: una sola risposta, decisa insieme. Se è giusta, guadagnate entrambe.']];
+const RULES = [['mount', 'Viaggiate', 'A ogni turno scegliete una città. Con la marcia lunga arrivate più lontano, ma la prova è più difficile.'], ['scroll', 'Superate la prova', 'Chi è di turno risponde senza opzioni a Chi sono? e Risposta diretta. Poi gli altri alzano i cartelli.'], ['tree', 'Raccogliete i sigilli', 'Uno per area della Bibbia. Il numero necessario dipende dalla durata scelta.'], ['city', 'Tornate a Gerusalemme', 'Chi supera la prova finale vince. Se nessuno arriva in tempo, contano sigilli e punti.'], ['book', 'Apri la Bibbia', 'Una volta a partita: 60 secondi per cercare la risposta nel testo.'], ['people', 'Barnaba', 'Con almeno tre squadre, una volta a partita vi alleate con un\'altra squadra: una sola risposta, decisa insieme. Se è giusta, guadagnate entrambe.']];
 const sheets = {
   home: () => `<section class="home enter"><h1>Verso Gerusalemme</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="demo">Impara giocando</button><a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a></div></section>`,
   setup: () => `<form class="page setup enter" data-form="setup"><h2>Prepariamo il viaggio</h2>
@@ -207,7 +219,7 @@ const sheets = {
   rules: () => `<section class="page enter"><h2>Ora sapete come si gioca. In breve:</h2><ul class="rules">${RULES.map(([i, t, d]) => `<li><span class="ic">${icon(i)}</span><div><b>${t}</b>${d}</div></li>`).join('')}</ul><div class="row"><button class="btn" data-act="rules-end" data-primary>${ui.then === 'play' ? 'Iniziamo il viaggio' : 'Ho capito'}</button></div></section>`,
   end: () => { const w = G.winners(game), R = G.ranking(game), names = w.map(i => esc(game.teams[i].name));
     return `<section class="page end enter"><h2>${names.length > 1 ? `Vincono insieme ${listing(names)}!` : `Vince ${names[0]}!`}</h2><p class="lead mid">${game.teams.some(t => t.finished) ? 'La prova finale a Gerusalemme è superata.' : 'Il tempo del viaggio è finito: contano i sigilli, poi i punti.'}</p>
-      <ol class="rank">${R.map((i, n) => { const t = game.teams[i]; return `<li class="${w.includes(i) ? 'top' : ''}" style="--n:${n}">${tk(t.emblem)}<span class="n">${esc(t.name)}</span><span class="s">${t.seals.map(a => seal(a)).join('')}</span><span class="p">${pts(t.score)}</span></li>`; }).join('')}</ol>
+      <ol class="rank">${R.map((i, n) => { const t = game.teams[i]; return `<li class="${w.includes(i) ? 'top' : ''}" style="--n:${R.length - 1 - n}">${tk(t.emblem)}<span class="n">${esc(t.name)}</span><span class="s">${t.seals.map(a => seal(a)).join('')}</span><span class="p">${pts(t.score)}</span></li>`; }).join('')}</ol>
       <div class="row mid"><button class="btn alt" data-act="home">Schermata iniziale</button><button class="btn" data-act="setup" data-primary>Nuova partita</button></div></section>`; }
 };
 
@@ -223,7 +235,8 @@ function render() {
     (document.documentElement.requestFullscreen ? `<button class="tool" data-act="full" aria-label="Schermo intero" title="Schermo intero">${icon('full')}</button>` : '') +
     `<button class="tool" data-act="settings" aria-label="Impostazioni" title="Impostazioni">${icon('gear')}</button>`;
   drawMap();
-  ui.still = ph === 'trial'; ui.fresh = false;
+  camera();
+  ui.still = ph === 'trial'; ui.fresh = ui.deal = ui.hit = ui.shown = false; ui.planted = null;
   const p = $('[data-primary]'); if (p) p.focus({ preventScroll: true });
 }
 
@@ -248,8 +261,28 @@ function settings() {
     <div class="row"><button class="btn" data-act="close">Fatto</button></div>`;
 }
 
+// Tornati alla mappa, i sigilli volano al loro posto e i punti salgono
+function reward({ gains, seals }, area, before) {
+  if (calm()) return;
+  const cards = $$('#side .team'), t0 = performance.now(), to = game.teams.map(t => t.score);
+  if (gains.some(Boolean)) requestAnimationFrame(function step(t) {
+    if (!cards[0] || !cards[0].isConnected) return; const k = Math.min(1, Math.max(0, t - t0 - 500) / 800);
+    cards.forEach((c, i) => { if (gains[i]) c.querySelector('.p').textContent = pts(Math.round(before[i] + (to[i] - before[i]) * k)); });
+    if (k < 1) requestAnimationFrame(step);
+  });
+  seals.forEach((i, n) => {
+    const goal = cards[i] && cards[i].querySelectorAll('.s .seal')[area]; if (!goal) return;
+    const b = goal.getBoundingClientRect(), fly = goal.cloneNode(true), dx = innerWidth * .4 - b.left, dy = innerHeight * .45 - b.top;
+    if (b.top > innerHeight) return; // fuori dallo schermo del telefono
+    fly.className = 'seal fly'; Object.assign(fly.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
+    document.body.append(fly); goal.style.opacity = 0;
+    const done = () => { fly.remove(); goal.style.opacity = ''; goal.classList.add('got'); };
+    const a = fly.animate([{ transform: `translate(${dx}px,${dy}px) scale(5) rotate(-20deg)`, opacity: 0 }, { transform: `translate(${dx}px,${dy}px) scale(5)`, opacity: 1, offset: .25 }, { transform: `translate(${dx * .45}px,${dy * .8 - 60}px) scale(3)`, opacity: 1, offset: .65 }, { transform: 'none', opacity: 1 }], { duration: 1100, delay: n * 180, easing: 'ease-in-out', fill: 'both' });
+    a.onfinish = done; a.oncancel = done;
+  });
+}
 const readNames = () => { $$('.names input').forEach((el, i) => { prefs.names[i] = el.value.trim(); }); };
-function openTrial() { ui = { then: ui.then }; startClock(demo() ? 0 : prefs.timer); if (demo()) delete ui.time; save(); sfx.go(); render(); scrollTo(0, 0); }
+function openTrial() { ui = { then: ui.then, deal: true }; startClock(demo() ? 0 : prefs.timer); if (demo()) delete ui.time; save(); sfx.go(); render(); scrollTo(0, 0); }
 function endDemo() { game = saved; saved = null; stopClock(); moving = false; }
 const acts = {
   home() { stopClock(); moving = false; if (screen === 'setup') { readNames(); savePrefs(); } if (demo()) endDemo(); if (game && game.phase === 'end') game = null; screen = 'home'; ui = {}; render(); },
@@ -271,18 +304,19 @@ const acts = {
   bible() { if (G.useBible(game)) { ui.bible = true; startClock(60); save(); sfx.go(); render(); } },
   pal() { ui.pal = !ui.pal; render(); },
   ally(el) { if (G.useBarnaba(game, +el.dataset.v)) { ui.pal = false; save(); sfx.right(); render(); } },
-  lock() { stopClock(); game.step = 'others'; save(); sfx.others(); render(); },
+  lock() { stopClock(); game.step = 'others'; ui.deal = true; save(); sfx.others(); render(); },
   back() { G.back(game); delete ui.time; save(); render(); },
   vote(el) { const i = +el.dataset.i; G.answer(game, i, el.dataset.v); save(); sfx.tap();
     if (game.step === 'verdict') return render();
     el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', game.others[i] === b.dataset.v)); },
-  reveal() { G.reveal(game); save(); if (game.ok !== null) verdict(); else sfx.others(); render(); $('#sheet').scrollTo(0, 0); $('#live').textContent = $('.answer').textContent; },
+  reveal() { G.reveal(game); ui.shown = true; save(); if (game.ok !== null) verdict(); else sfx.others(); render(); $('#sheet').scrollTo(0, 0); $('#live').textContent = $('.answer').textContent; },
   ok(el) { game.ok = el.dataset.v === '1'; save(); verdict(); render(); },
   why() { game.why = !game.why; save(); sfx.tap(); render(); },
   next() {
-    if (!G.next(game)) return; stopClock(); ui = { then: ui.then };
+    const won = G.outcome(game), city = G.team(game).city, before = game.teams.map(t => t.score);
+    if (!G.next(game)) return; stopClock(); ui = { then: ui.then, planted: won.seals.length ? city : null };
     if (demo()) { const then = ui.then; endDemo(); screen = 'rules'; ui = { then }; return render(); }
-    if (game.phase === 'end') { store.set('seen', game.seen); store.del('game'); sfx.win(); render(); confetti(); } else { save(); render(); }
+    if (game.phase === 'end') { store.set('seen', game.seen); store.del('game'); sfx.win(); render(); confetti(); } else { save(); render(); reward(won, G.CITIES[city], before); }
     scrollTo(0, 0);
   },
   mute() { prefs.sound = !prefs.sound; savePrefs(); render(); },
@@ -297,7 +331,7 @@ const acts = {
     const again = $(`${box} [data-k="${el.dataset.k}"][data-v='${el.dataset.v}']`); if (again) again.focus();
   }
 };
-function verdict() { if (!game.ok) return sfx.wrong(); sfx.right(); if (G.outcome(game).seals.length) setTimeout(sfx.stamp, 350); }
+function verdict() { ui.shown = true; if (!game.ok) return sfx.wrong(); sfx.right(); ui.hit = G.outcome(game).seals.length > 0; if (G.outcome(game).seals.length) setTimeout(sfx.stamp, 350); }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'), city = e.target.closest('.city.go');

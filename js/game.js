@@ -93,8 +93,10 @@
     return { ...q, options: order.map(i => q.options[i]), right: LETTERS[order.indexOf(0)], sequence: [0, 1, 2, 3].map(i => LETTERS[order.indexOf(i)]) };
   }
   function useBible(s) { if (s.phase !== 'trial' || s.step !== 'think' || !team(s).bible) return false; team(s).bible = false; return true; }
+  // Con due squadre l'alleata sarebbe sempre l'unica avversaria: l'aiuto non avrebbe effetto
+  const canBarnaba = s => s.teams.length > 2 && s.phase === 'trial' && s.step === 'think' && !s.final && s.ally === null && team(s).barnaba;
   function useBarnaba(s, i) {
-    if (s.phase !== 'trial' || s.step !== 'think' || s.final || s.ally !== null || !team(s).barnaba || i === s.turn || !s.teams[i]) return false;
+    if (!canBarnaba(s) || i === s.turn || !s.teams[i]) return false;
     team(s).barnaba = false; s.ally = i; return true;
   }
   function nextClue(s) { if (s.clues < 5) s.clues++; }
@@ -149,5 +151,5 @@
   const ranking = s => s.teams.map((t, i) => i).sort((a, b) => cmp(s.teams[a], s.teams[b]));
   const winners = s => { const r = ranking(s); return r.filter(i => cmp(s.teams[i], s.teams[r[0]]) === 0); };
 
-  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, byId, routes, create, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, trial, useBible, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners };
+  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, byId, routes, create, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, trial, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners };
 });
