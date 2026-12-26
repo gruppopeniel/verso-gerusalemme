@@ -1,4 +1,4 @@
-# In cammino
+# Verso Gerusalemme
 
 Il gioco biblico a squadre per tutta la chiesa: un viaggio sulla mappa delle terre bibliche, tra prove, sigilli e scelte di percorso.
 

@@ -122,7 +122,7 @@ button.opt:hover{background:#ffe9ae}
 
 /* Inizio, preparazione, arrivo */
 .home{justify-self:end;width:min(38rem,100%);text-align:center;padding:1rem}
-.home h1{font-size:clamp(4rem,8.5vw,8rem);line-height:.9;color:var(--red)}
+.home h1{font-size:clamp(3.4rem,6.4vw,6.6rem);line-height:.95;color:var(--red)}
 .home p{font-size:1.5rem;margin:1rem auto 1.4rem;max-width:26rem}
 .home .row{flex-direction:column}.home .btn:not(.link){min-width:17rem;font-size:1.6rem}
 .setup h2{margin-bottom:.6rem}
@@ -179,6 +179,6 @@ dialog::backdrop{background:#2a1709b8}dialog h2{font-size:2rem}dialog small{disp
   #sheet{padding:3.8rem .6rem .8rem;align-items:start}#sheet.clear{background:#f3e3b9d9;align-items:center}
   .page{padding:1.2rem 1rem}.page h2{font-size:1.75rem}.opts,.rules{grid-template-columns:1fr}.opt{font-size:1.25rem;padding:.35rem .5rem}
   .L{width:2.3rem;height:2.3rem;font-size:1.5rem}.clues li{font-size:1.25rem}.votes,.names{grid-template-columns:minmax(0,1fr)}.head h1{font-size:1.8rem}
-  .home h1{font-size:4.2rem}.vote button{width:2.5rem}.vote .tick{width:auto}.city text{font-size:30px}
+  .home h1{font-size:3.6rem}.vote button{width:2.5rem}.vote .tick{width:auto}.city text{font-size:30px}
   .rank .s{display:none}.end h2{font-size:2.2rem}.rules li{font-size:1.15rem}
 }

@@ -1,4 +1,4 @@
-# In cammino – scelte di progetto
+# Verso Gerusalemme – scelte di progetto
 
 **Perché:** un gioco biblico in presenza per tutta la chiesa (proiettore, animatore, 2-6 squadre), pubblicabile online.
 

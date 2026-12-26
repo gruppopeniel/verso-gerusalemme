@@ -5,9 +5,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 // ---------- Salvataggio nel browser ----------
 const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem('incammino2.' + k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('incammino2.' + k, JSON.stringify(v)); } catch { /* memoria non disponibile: si gioca lo stesso */ } },
-  del(k) { try { localStorage.removeItem('incammino2.' + k); } catch { /* idem */ } }
+  get(k, d) { try { return JSON.parse(localStorage.getItem('versogerusalemme.' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('versogerusalemme.' + k, JSON.stringify(v)); } catch { /* memoria non disponibile: si gioca lo stesso */ } },
+  del(k) { try { localStorage.removeItem('versogerusalemme.' + k); } catch { /* idem */ } }
 };
 const EMBLEMS = [['Lampada', 'lamp', '#b3382c'], ['Ulivo', 'leaf', '#2d6b3f'], ['Ancora', 'anchor', '#255f94'], ['Stella', 'star', '#7a4391'], ['Barca', 'boat', '#a8620c'], ['Pesce', 'fish', '#3d5058']];
 const prefs = Object.assign({ sound: true, motion: true, timer: 45, mode: 'media', count: 4, names: [] }, store.get('prefs', {}));
@@ -194,7 +194,7 @@ const voteRow = (i, buttons) => `<div class="vote" role="group" aria-label="${es
 
 const RULES = [['mount', 'Viaggiate', 'A ogni turno scegliete una città. Con la marcia lunga arrivate più lontano, ma la prova è più difficile.'], ['scroll', 'Superate la prova', 'Chi sono?, Metti in ordine, L\'intruso e Risposta diretta, su tre livelli.'], ['tree', 'Raccogliete i sigilli', 'Uno per area della Bibbia. Il numero necessario dipende dalla durata scelta.'], ['city', 'Tornate a Gerusalemme', 'Chi supera la prova finale vince. Se nessuno arriva in tempo, contano sigilli e punti.'], ['book', 'Apri la Bibbia', 'Una volta a partita: 60 secondi per cercare la risposta nel testo.'], ['people', 'Barnaba', 'Una volta a partita rispondete con un\'altra squadra: guadagnate entrambe.']];
 const sheets = {
-  home: () => `<section class="home enter"><h1>In cammino</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="demo">Impara giocando</button><a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a></div></section>`,
+  home: () => `<section class="home enter"><h1>Verso Gerusalemme</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="demo">Impara giocando</button><a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a></div></section>`,
   setup: () => `<form class="page setup enter" data-form="setup"><h2>Prepariamo il viaggio</h2>
     <fieldset><legend>Quante squadre?</legend>${seg('count', [2, 3, 4, 5, 6].map(n => [n, n]))}</fieldset>
     <fieldset><legend>Nomi delle squadre</legend><div class="names">${EMBLEMS.slice(0, prefs.count).map((e, i) => `<label>${tk(i)}<span class="sr">Squadra ${i + 1}</span><input maxlength="20" placeholder="${e[0]}" value="${esc(prefs.names[i] || '')}" autocomplete="off"></label>`).join('')}</div></fieldset>
