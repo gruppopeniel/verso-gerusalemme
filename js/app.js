@@ -9,8 +9,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('versogerusalemme.' + k, JSON.stringify(v)); } catch { /* memoria non disponibile: si gioca lo stesso */ } },
   del(k) { try { localStorage.removeItem('versogerusalemme.' + k); } catch { /* idem */ } }
 };
-const EMBLEMS = [['Lampada', 'lamp', '#b3382c'], ['Ulivo', 'leaf', '#2d6b3f'], ['Ancora', 'anchor', '#255f94'], ['Stella', 'star', '#7a4391'], ['Barca', 'boat', '#a8620c'], ['Pesce', 'fish', '#3d5058']];
-const prefs = Object.assign({ sound: true, motion: true, timer: 45, mode: 'media', surprises: 1, count: 4, names: [] }, store.get('prefs', {}));
+const EMBLEMS = [['Stella di Davide', 'magen', '#255f94'], ['Menorà', 'menora', '#a8620c'], ['Melograno', 'melograno', '#b3382c'], ['Shofar', 'shofar', '#2d6b3f'], ['Arpa di Davide', 'arpa', '#7a4391'], ['Tavole della legge', 'tavole', '#3d5058']];
+const prefs = Object.assign({ sound: true, music: .5, motion: true, timer: 45, mode: 'media', surprises: 1, count: 4, names: [] }, store.get('prefs', {}));
 const load = () => { const g = store.get('game', null);
   try { if (!g || g.version !== 2 || g.phase === 'end' || !(g.teams.length >= 2)) return null; if (g.item) G.trial(g); if (g.event) G.content(g); return g; } catch { return null; } };
 let game = load(), saved = null, screen = 'home', ui = {}, clock = null, moving = false;
@@ -20,12 +20,15 @@ function save() { if (demo()) return; store.set('game', game); store.set('seen',
 
 // ---------- Icone ----------
 const P = {
-  star: '<path d="M12 2l3 6.600 7 .800-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.800z"/>',
-  lamp: '<path d="M2 13h20c-1 5-4 7-7 7v2H9v-2c-3 0-6-2-7-7zM12 0c5 5 4 9.500 0 11.500C8 9.500 7 5 12 0z"/>',
-  leaf: '<path d="M4 20C2 9 9 3 21 3c0 12-6 18-14 16l8-9-11 10z"/>',
-  anchor: '<path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M12 8v13M7.500 11.500h9M4 14c.500 5 4 7 8 7s7.500-2 8-7"/><circle cx="12" cy="5" r="2.500" fill="none" stroke="currentColor" stroke-width="2.400"/>',
+  magen: '<path fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="miter" d="M12 1.800L20.800 17H3.200zM12 22.200L3.200 7h17.600z"/>',
+  menora: '<path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" d="M12 5v16M2.500 5.500a9.500 9.500 0 0 0 19 0M5.700 5.500a6.300 6.300 0 0 0 12.600 0M8.900 5.500a3.100 3.100 0 0 0 6.200 0M7 21.800h10"/><path d="M2.500.8q1.700 2 0 3.500-1.700-1.500 0-3.500zM5.700.8q1.700 2 0 3.500-1.700-1.500 0-3.500zM8.900.8q1.700 2 0 3.500-1.700-1.500 0-3.500zM12 .3q1.800 2.200 0 4-1.800-1.800 0-4zM15.100.8q1.700 2 0 3.500-1.700-1.500 0-3.500zM18.300.8q1.700 2 0 3.500-1.700-1.500 0-3.500zM21.500.8q1.700 2 0 3.500-1.700-1.500 0-3.500z"/>',
+  melograno: '<path fill-rule="evenodd" d="M7.500.8l2.300 1.700L12 .3l2.200 2.200L16.500.8l-1.300 5.400A8.600 8.600 0 1 1 8.800 6.200zM12 9.200a5.200 5.200 0 0 0-5 5.600c.3 2.800 2.400 4.900 5 4.900s4.700-2.100 5-4.900a5.200 5.200 0 0 0-5-5.600z"/><circle cx="12" cy="11.600" r="1.300"/><circle cx="9.500" cy="14" r="1.300"/><circle cx="14.500" cy="14" r="1.300"/><circle cx="12" cy="14.800" r="1.300"/><circle cx="10.600" cy="17.400" r="1.200"/><circle cx="13.600" cy="17.400" r="1.200"/>',
+  shofar: '<path d="M.8 17.800C7 18.300 10.800 15.500 12.200 10.500 13.200 7 13.800 3.800 15.800 1l7.500 4.200c-2.300 3-2 5.800-3.600 9.300C17 20.300 9 22.800.8 20.300z"/>',
+  arpa: '<path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="M5 2C.5 9 3 19 8.500 21.500h7C21 19 23.500 9 19 2M3.200 6.500h17.600"/><path fill="none" stroke="currentColor" stroke-width="1.300" d="M8 6.500v14M10.700 6.500v14M13.300 6.500v14M16 6.500v14"/>',
+  tavole: '<path fill-rule="evenodd" d="M1.500 22V8a5 5 0 0 1 10 0v14zM12.500 22V8a5 5 0 0 1 10 0v14zM4 8.500v1.500h5V8.500zM4 12v1.500h5V12zM4 15.500V17h5v-1.500zM15 8.500v1.500h5V8.500zM15 12v1.500h5V12zM15 15.500V17h5v-1.500z"/>',
+  note: '<path d="M9 3l12-2v15.500a3.500 3 0 1 1-2.500-2.900V6l-7 1.200v11.300A3.500 3 0 1 1 9 15.600z"/>',
+  help: '<path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M7 8c0-7 10.500-6.500 10.500-.5 0 4-5.500 4-5.500 8"/><circle cx="12" cy="21" r="2"/>',
   boat: '<path d="M2 15h20l-3.500 6h-13zM11.500 2v11H4zM13.500 5l6 8h-6z"/>',
-  fish: '<path d="M1 12c5-8 12-7 16-1.500L23 6v12l-6-4.500C13 19 6 20 1 12z"/>',
   tree: '<path d="M12 1a6 6 0 0 1 5.800 7.500A5 5 0 0 1 16 18h-2.500v5h-3v-5H8A5 5 0 0 1 6.200 8.500 6 6 0 0 1 12 1z"/>',
   scroll: '<path fill-rule="evenodd" d="M5 2h14a3 3 0 0 1 0 6v8a3 3 0 0 1 0 6H5a3 3 0 0 1 0-6V8a3 3 0 0 1 0-6zm3 8v1.800h8V10zm0 3.600v1.800h6v-1.800z"/>',
   flame: '<path d="M13 1c1 5 7 7 7 13a8 8 0 0 1-16 0c0-4 3-5 4-9 2 1 3 3 3 5 2-2 3-5 2-9z"/>',
@@ -61,6 +64,29 @@ function tone(notes, type = 'triangle', len = .16, gap = .11) {
   } catch { /* audio non disponibile */ }
 }
 const sfx = { tap: () => tone([330], 'sine', .07), go: () => tone([294, 392]), step: () => tone([196, 220, 196, 220], 'sine', .08, .2), tick: () => tone([700], 'sine', .05), time: () => tone([392, 330, 262], 'triangle', .3, .2), others: () => tone([440, 554]), right: () => tone([392, 494, 587, 784], 'triangle', .35), wrong: () => tone([262, 233], 'sine', .35, .2), stamp: () => tone([98, 82], 'square', .12, .05), horn: () => tone([196, 294, 392, 392], 'sawtooth', .28, .17), win: () => tone([392, 392, 494, 587, 494, 587, 784], 'triangle', .45, .16) };
+
+// ---------- Musica ----------
+// Il brano si calcola una volta sola, fuori dalla pagina principale, e parte dal primo tocco (lo chiedono i browser)
+let song = null, songGain, songWait = false;
+function music() {
+  if (!prefs.music && !song) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (!document.hidden) ac.resume();
+    if (song) return songGain.gain.setTargetAtTime(prefs.music * .22, ac.currentTime, .25);
+    if (songWait) return; songWait = true;
+    const rate = 24000, play = data => {
+      const buf = ac.createBuffer(1, data.length, rate); buf.copyToChannel(data, 0);
+      song = ac.createBufferSource(); song.buffer = buf; song.loop = true; songGain = ac.createGain(); songGain.gain.value = 0;
+      song.connect(songGain).connect(ac.destination); song.start(); document.documentElement.dataset.music = 'on'; music();
+    };
+    const here = () => setTimeout(() => play(window.Music.render(rate)), 50);
+    try {
+      const url = URL.createObjectURL(new Blob([`const M=(${window.Music.source})();const x=M.render(${rate});postMessage(x,[x.buffer])`], { type: 'text/javascript' })), w = new Worker(url);
+      w.onmessage = e => { w.terminate(); URL.revokeObjectURL(url); play(e.data); }; w.onerror = e => { e.preventDefault(); w.terminate(); here(); };
+    } catch { here(); }
+  } catch { /* audio non disponibile */ }
+}
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 
 function stopClock() { clearInterval(clock); clock = null; }
 function startClock(sec) {
@@ -131,7 +157,7 @@ function journey(from, done) {
 const DEMO_ITEM = { id: 'demo', type: 'intruso', area: 0, level: 'semplice', options: ['Mosè', 'Matteo', 'Marco', 'Luca'], ref: 'I quattro Vangeli', note: 'Gli altri hanno scritto un Vangelo. Questa era solo per provare!' };
 G.byId.demo = DEMO_ITEM;
 function startDemo(then) {
-  saved = game; const g = G.create({ teams: [{ name: 'Voi', emblem: 1 }, { name: 'Altra squadra', emblem: 0 }], mode: 'media' });
+  saved = game; const g = G.create({ teams: [{ name: 'Voi', emblem: 0 }, { name: 'Altra squadra', emblem: 1 }], mode: 'media' });
   g.demo = true; g.cities.Gerico.type = 'intruso'; game = g; ui = { then }; screen = 'play'; render();
 }
 const allowed = c => !demo() || c === 'Gerico';
@@ -149,7 +175,8 @@ const seg = (key, list) => `<div class="seg">${list.map(([v, l]) => `<button typ
 const TIMERS = [[0, 'Senza tempo'], [30, '30 s'], [45, '45 s'], [60, '60 s'], [90, '90 s']];
 const MODE_NAMES = { breve: 'Breve', media: 'Media', completa: 'Completa' };
 const teamsHTML = () => `<div class="teams">${game.teams.map((t, i) => `<div class="team ${i === game.turn ? 'now' : ''}">${tk(t.emblem)}<span class="n">${esc(t.name)}</span><span class="p">${pts(t.score)}</span><span class="s">${BANK.areas.map((_, a) => seal(a, t.seals.includes(a))).join('')}<small>${t.finished ? 'arrivati' : `${t.seals.length}/${game.goal}`}</small></span></div>`).join('')}</div>`;
-const head = (title, small) => { const t = G.team(game); return `<div class="head">${tk(t.emblem)}<div><small>${small || (demo() ? 'Partita di prova' : `Giro ${game.round} di ${game.rounds}`)}</small><h1>${title(esc(t.name))}</h1></div></div>`; };
+const missing = t => { const n = game.goal - t.seals.length; return n > 1 ? `vi mancano ${n} sigilli` : n === 1 ? 'vi manca 1 sigillo' : 'manca solo la prova finale'; };
+const head = (title, small) => { const t = G.team(game); return `<div class="head">${tk(t.emblem)}<div><small>${small || (demo() ? 'Partita di prova' : `Giro ${game.round} di ${game.rounds} · ${missing(t)}`)}</small><h1>${title(esc(t.name))}</h1></div></div>`; };
 const NEED = ['', 'sigillo da Intermedio', 'sigillo solo a Esperto'];
 
 const side = {
@@ -259,9 +286,38 @@ function eventHTML() {
 }
 const voteRow = (i, buttons) => `<div class="vote" role="group" aria-label="${esc(game.teams[i].name)}">${tk(game.teams[i].emblem)}<span class="n">${esc(game.teams[i].name)}</span>${buttons}</div>`;
 
+// ---------- Guida illustrata ----------
+const need = () => game && !demo() && screen === 'play' ? game.goal : G.MODES[prefs.mode].goal;
+const opt = (l, x, c = '') => `<div class="opt ${c}"><span class="L ${l}">${l}</span>${x}</div>`;
+const GUIDE = [
+  () => ['Lo scopo del gioco', `<div class="g-flow"><div><span class="g-pic">${BANK.areas.map((_, a) => a).slice(0, need()).map(a => seal(a)).join('')}</span><b>1. Raccogliete ${need()} sigilli</b></div><i>➜</i><div><span class="g-pic big">${icon('city')}</span><b>2. Tornate a Gerusalemme</b></div><i>➜</i><div><span class="g-pic big">${icon('scroll')}</span><b>3. Superate la prova finale</b></div></div>`,
+    'Siete pellegrini in viaggio nelle terre della Bibbia. <b>Vince la squadra che raccoglie i sigilli, torna a Gerusalemme e risponde bene alla domanda finale.</b>'],
+  () => ['Il vostro turno, in tre mosse', `<div class="g-flow"><div><span class="g-pic big">${icon('mount')}</span><b>1. Scegliete una città</b><small>Vicina, oppure lontana con la marcia lunga: la prova sarà almeno Intermedia.</small></div><i>➜</i><div><span class="g-pic x3"><b>×1</b><b>×2</b><b>×3</b></span><b>2. Scegliete il livello</b><small>Più è difficile, più punti vale.</small></div><i>➜</i><div><span class="g-pic big">${icon('book')}</span><b>3. Rispondete</b><small>Consultatevi e date una sola risposta.</small></div></div>`,
+    'Risposta giusta: <b>punti e sigillo</b>. Risposta sbagliata: non perdete nulla, ma tocca agli altri.'],
+  () => ['I sigilli', `<div class="g-seals">${BANK.areas.map((a, i) => `<div>${seal(i)}<span><b>${a.name}</b><small>${Object.keys(G.CITIES).filter(c => G.CITIES[c] === i).join(' o ')}</small></span></div>`).join('')}</div>`,
+    `I sigilli sono sei, uno per area della Bibbia, e ogni area ha due città. <b>Ve ne servono ${need()} diversi.</b> Dove un'altra squadra ha già vinto, per il sigillo serve un livello più alto: chi arriva prima è avvantaggiato.`],
+  () => ['Le quattro prove', `<div class="g-types"><div><b>Chi sono?</b><small>Cinque indizi: meno ne usate, più punti fate.</small></div><div><b>Risposta diretta</b><small>Una domanda, senza opzioni.</small></div><div><b>Metti in ordine</b><small>Quattro elementi nella giusta sequenza.</small></div><div><b>L'intruso</b><small>Trovate quello che non c'entra, e dite perché.</small></div></div>`,
+    'In Chi sono? e Risposta diretta la squadra di turno <b>scrive la risposta su un foglio prima di vedere le opzioni</b>. Le opzioni A, B, C, D compaiono dopo e servono solo alle altre squadre.'],
+  () => ['Giocano sempre tutti', `<div class="g-flow"><div><span class="g-pic cards">${G.LETTERS.map(l => `<span class="L ${l}">${l}</span>`).join('')}</span><b>I cartelli</b><small>Se la squadra di turno sbaglia, guadagna punti chi ha alzato quello giusto.</small></div><div><span class="g-pic big">${icon('gift')}</span><b>Le sorprese</b><small>Tra un giro e l'altro, una sfida per tutte le squadre.</small></div><div><span class="g-pic big">${icon('people')}</span><b>Gli aiuti</b><small>Una volta a partita: Apri la Bibbia per 60 secondi. Da tre squadre in su, Barnaba: rispondete con un'altra squadra.</small></div></div>`,
+    'Anche quando non è il vostro turno, <b>pensate alla risposta e alzate il cartello</b>.'],
+  () => ['Come si vince', `<ol class="g-win"><li><b>Prova finale superata.</b> Con ${need()} sigilli andate a Gerusalemme: le altre squadre scelgono l'argomento e voi rispondete senza opzioni. Se sbagliate, riprovate al turno dopo.</li><li><b>Più sigilli.</b> Se i giri finiscono e nessuno ha superato la prova finale, vince chi ha più sigilli.</li><li><b>Più punti.</b> I punti decidono solo in caso di parità.</li></ol>`,
+    'Quando una squadra supera la prova finale si completa il giro, così tutte hanno giocato lo stesso numero di turni.']
+];
+function guide() {
+  const n = ui.page || 0, [title, pic, text] = GUIDE[n](), last = n === GUIDE.length - 1, playing = screen === 'play' && !ui.then;
+  $('#guide').innerHTML = `<div class="g-top"><small>Come si gioca, ${n + 1} di ${GUIDE.length}</small><button class="btn link" data-act="guide-end">${ui.then ? 'Salta la spiegazione' : 'Chiudi'}</button></div><h2 id="guide-title">${title}</h2><div class="g-body">${pic}<p>${text}</p></div>
+    <div class="row"><button class="btn alt" data-act="guide-go" data-v="-1" ${n ? '' : 'disabled'}>Indietro</button>${last ? `${playing ? '' : '<button class="btn alt" data-act="guide-try">Proviamo un turno insieme</button>'}<button class="btn" data-act="guide-end">${ui.then ? 'Al sorteggio!' : 'Ho capito'}</button>` : '<button class="btn" data-act="guide-go" data-v="1">Avanti</button>'}<span class="dots">${GUIDE.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</span></div>`;
+  const b = $$('#guide .row .btn').at(-1); if (b) b.focus({ preventScroll: true }); $('#guide').scrollTop = 0;
+}
+
+// ---------- Sorteggio ----------
+const lotsHTML = () => { const T = game.teams.slice().sort((a, b) => a.emblem - b.emblem), w = game.teams[0], shown = game.drawn && !ui.spin;
+  return `<section class="page lots mid ${ui.still ? '' : 'enter'}"><h2>${shown ? `Comincia ${esc(w.name)}!` : 'Chi comincia?'}</h2><p class="lead">${shown ? `Poi, nell'ordine: ${listing(game.teams.slice(1).map(t => esc(t.name)))}.` : 'Si tira a sorte, come facevano gli Israeliti (Proverbi 16:33).'}</p>
+    <div class="lot-row">${T.map(t => `<div class="lot ${shown ? t === w ? 'won' : 'dim' : ''}" data-e="${t.emblem}">${tk(t.emblem)}<b>${esc(t.name)}</b></div>`).join('')}</div>
+    <div class="row mid">${shown ? '<button class="btn" data-act="begin" data-primary>Si parte!</button>' : `<button class="btn" data-act="lots" ${ui.spin ? 'disabled' : 'data-primary'}>Tirate a sorte</button>`}</div></section>`; };
 const RULES = [['mount', 'Viaggiate', 'A ogni turno scegliete una città. Con la marcia lunga arrivate più lontano, ma la prova è più difficile.'], ['scroll', 'Superate la prova', 'Chi è di turno risponde senza opzioni a Chi sono? e Risposta diretta. Poi gli altri alzano i cartelli.'], ['tree', 'Raccogliete i sigilli', 'Uno per area della Bibbia. Il numero necessario dipende dalla durata scelta.'], ['gift', 'Aprite le sorprese', 'Tra un giro e l\'altro: domande per tutti, corsa alla Bibbia, mimo e altre sfide con tutta la sala.'], ['city', 'Tornate a Gerusalemme', 'Chi supera la prova finale vince. Se nessuno arriva in tempo, contano sigilli e punti.'], ['book', 'Usate gli aiuti', 'Una volta a partita: 60 secondi con la Bibbia aperta oppure, con almeno tre squadre, Barnaba: vi alleate con un\'altra squadra e guadagnate entrambe.']];
 const sheets = {
-  home: () => `<section class="home enter"><h1>Verso Gerusalemme</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="demo">Impara giocando</button><a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a></div></section>`,
+  home: () => `<section class="home enter"><h1>Verso Gerusalemme</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="guide">Come si gioca</button><a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a></div></section>`,
   setup: () => `<form class="page setup enter" data-form="setup"><h2>Prepariamo il viaggio</h2>
     <fieldset><legend>Quante squadre?</legend>${seg('count', [2, 3, 4, 5, 6].map(n => [n, n]))}</fieldset>
     <fieldset><legend>Nomi delle squadre</legend><div class="names">${EMBLEMS.slice(0, prefs.count).map((e, i) => `<label>${tk(i)}<span class="sr">Squadra ${i + 1}</span><input maxlength="20" placeholder="${e[0]}" value="${esc(prefs.names[i] || '')}" autocomplete="off"></label>`).join('')}</div></fieldset>
@@ -269,8 +325,8 @@ const sheets = {
     <fieldset><legend>Sorprese lungo la strada</legend>${seg('surprises', [[1, 'A ogni giro'], [2, 'Ogni due giri'], [0, 'Senza']])}</fieldset>
     <fieldset><legend>Tempo per ragionare</legend>${seg('timer', TIMERS)}</fieldset>
     ${game ? '<p style="margin-top:.8rem">Iniziando, la partita in sospeso verrà sostituita.</p>' : ''}
-    <div class="row"><button class="btn alt" type="button" data-act="home">Indietro</button><button class="btn" type="submit" data-v="play" data-primary>Partiamo</button><button class="btn alt" type="submit" data-v="demo">Prima la spiegazione giocata</button></div></form>`,
-  rules: () => `<section class="page enter"><h2>Ora sapete come si gioca. In breve:</h2><ul class="rules">${RULES.map(([i, t, d]) => `<li><span class="ic">${icon(i)}</span><div><b>${t}</b>${d}</div></li>`).join('')}</ul><div class="row"><button class="btn" data-act="rules-end" data-primary>${ui.then === 'play' ? 'Iniziamo il viaggio' : 'Ho capito'}</button></div></section>`,
+    <div class="row"><button class="btn alt" type="button" data-act="home">Indietro</button><button class="btn" type="submit" data-v="play" data-primary>Partiamo</button><button class="btn alt" type="submit" data-v="demo">Prima la spiegazione</button></div></form>`,
+  rules: () => `<section class="page enter"><h2>Ora sapete come si gioca. In breve:</h2><ul class="rules">${RULES.map(([i, t, d]) => `<li><span class="ic">${icon(i)}</span><div><b>${t}</b>${d}</div></li>`).join('')}</ul><div class="row"><button class="btn" data-act="rules-end" data-primary>${ui.then === 'play' ? 'Al sorteggio!' : 'Ho capito'}</button></div></section>`,
   end: () => { const w = G.winners(game), R = G.ranking(game), names = w.map(i => esc(game.teams[i].name));
     return `<section class="page end enter"><h2>${names.length > 1 ? `Vincono insieme ${listing(names)}!` : `Vince ${names[0]}!`}</h2><p class="lead mid">${game.teams.some(t => t.finished) ? 'La prova finale a Gerusalemme è superata.' : 'Il tempo del viaggio è finito: contano i sigilli, poi i punti.'}</p>
       <ol class="rank">${R.map((i, n) => { const t = game.teams[i]; return `<li class="${w.includes(i) ? 'top' : ''}" style="--n:${R.length - 1 - n}">${tk(t.emblem)}<span class="n">${esc(t.name)}</span><span class="s">${t.seals.map(a => seal(a)).join('')}</span><span class="p">${pts(t.score)}</span></li>`; }).join('')}</ol>
@@ -283,14 +339,16 @@ function render() {
   document.body.classList.toggle('home-on', !play);
   $('#side').innerHTML = play && ['map', 'level', 'final'].includes(ph) ? (moving ? side.map() : side[ph]()) : '';
   const sheet = $('#sheet'); sheet.className = screen === 'home' ? 'clear' : '';
-  sheet.innerHTML = !play ? sheets[screen]() : ph === 'trial' ? trialHTML() : ph === 'event' ? eventHTML() : ph === 'end' ? sheets.end() : '';
+  sheet.innerHTML = !play ? sheets[screen]() : ph === 'trial' ? trialHTML() : ph === 'event' ? eventHTML() : ph === 'lots' ? lotsHTML() : ph === 'end' ? sheets.end() : '';
   $('#tools').innerHTML = (screen !== 'home' ? `<button class="tool" data-act="home" aria-label="Schermata iniziale" title="Schermata iniziale">${icon('home')}</button>` : '') +
+    (screen !== 'home' && !demo() ? `<button class="tool" data-act="guide" aria-label="Come si gioca" title="Come si gioca">${icon('help')}</button>` : '') +
+    `<button class="tool ${prefs.music ? '' : 'off'}" data-act="tune" aria-label="${prefs.music ? 'Spegni' : 'Accendi'} la musica" title="Musica">${icon('note')}</button>` +
     `<button class="tool" data-act="mute" aria-label="${prefs.sound ? 'Disattiva' : 'Attiva'} i suoni" title="Suoni">${icon(prefs.sound ? 'sound' : 'mute')}</button>` +
     (document.documentElement.requestFullscreen ? `<button class="tool" data-act="full" aria-label="Schermo intero" title="Schermo intero">${icon('full')}</button>` : '') +
     `<button class="tool" data-act="settings" aria-label="Impostazioni" title="Impostazioni">${icon('gear')}</button>`;
   drawMap();
   camera();
-  ui.still = ph === 'trial' || ph === 'event'; delete ui.tile; ui.fresh = ui.deal = ui.hit = ui.shown = false; ui.planted = null;
+  ui.still = ['trial', 'event', 'lots'].includes(ph); delete ui.tile; ui.fresh = ui.deal = ui.hit = ui.shown = false; ui.planted = null;
   const p = $('[data-primary]'); if (p) p.focus({ preventScroll: true });
 }
 
@@ -308,6 +366,7 @@ function confetti() {
 }
 function settings() {
   $('#settings').innerHTML = `<h2 id="set-title">Impostazioni</h2>
+    <fieldset><legend>Musica di sottofondo</legend>${seg('music', [[0, 'Spenta'], [.5, 'Bassa'], [1, 'Normale']])}</fieldset>
     <fieldset><legend>Suoni</legend>${seg('sound', [[true, 'Attivi'], [false, 'Spenti']])}</fieldset>
     <fieldset><legend>Animazioni</legend>${seg('motion', [[true, 'Attive'], [false, 'Ridotte']])}</fieldset>
     <fieldset><legend>Tempo per ragionare</legend>${seg('timer', TIMERS)}<small>Vale dalla prossima prova.</small></fieldset>
@@ -342,7 +401,21 @@ const acts = {
   home() { stopClock(); moving = false; if (screen === 'setup') { readNames(); savePrefs(); } if (demo()) endDemo(); if (game && game.phase === 'end') game = null; screen = 'home'; ui = {}; render(); },
   setup() { if (game && game.phase === 'end') game = null; screen = 'setup'; ui = {}; render(); },
   resume() { screen = 'play'; ui = {}; if (game.phase === 'trial' && game.step === 'think') startClock(prefs.timer); if (game.phase === 'event' && game.event.step === 'play') eventClock(); render(); },
-  demo() { startDemo('home'); },
+  guide() { ui.page = 0; $('#guide').showModal(); guide(); },
+  'guide-go'(el) { ui.page = Math.min(GUIDE.length - 1, Math.max(0, (ui.page || 0) + +el.dataset.v)); sfx.tap(); guide(); },
+  'guide-end'() { $('#guide').close(); },
+  'guide-try'() { const then = ui.then || 'home'; $('#guide').close(); startDemo(then); },
+  lots() {
+    if (!G.castLots(game)) return; save(); if (calm()) { sfx.win(); return render(); }
+    ui.spin = true; render(); const mine = game, T = $$('.lot'), goal = T.findIndex(e => +e.dataset.e === game.teams[0].emblem), steps = T.length * Math.ceil(16 / T.length) + goal; let i = 0;
+    (function step() {
+      if (game !== mine || !ui.spin || !T[0].isConnected) return;
+      T.forEach((e, k) => e.classList.toggle('hot', k === i % T.length)); sfx.tick();
+      if (i++ < steps) setTimeout(step, 70 + 330 * (i / steps) ** 3); else setTimeout(() => { if (game !== mine || !ui.spin) return; ui.spin = false; sfx.win(); render(); }, 700);
+    })();
+  },
+  begin() { if (G.begin(game)) { ui = {}; save(); sfx.go(); render(); scrollTo(0, 0); } },
+  tune() { prefs.music = prefs.music ? 0 : .5; savePrefs(); music(); render(); },
   'rules-end'() { screen = ui.then === 'play' ? 'play' : 'home'; ui = {}; sfx.go(); render(); },
   travel(el) { if (moving || !allowed(el.dataset.city)) return; if (G.travel(game, el.dataset.city)) { save(); journey(game.from, () => { sfx.tap(); render(); scrollTo(0, 0); }); if (!moving) render(); } },
   gofinal() { if (G.goFinal(game)) { save(); journey(game.from, () => { sfx.others(); render(); }); } },
@@ -396,7 +469,7 @@ const acts = {
   'reset-seen'() { store.del('seen'); if (game && !demo()) { game.seen = game.used.slice(); save(); } settings(); },
   pref(el) {
     const box = el.closest('dialog') ? '#settings' : '#sheet'; if (box === '#sheet') readNames();
-    prefs[el.dataset.k] = JSON.parse(el.dataset.v); savePrefs();
+    prefs[el.dataset.k] = JSON.parse(el.dataset.v); savePrefs(); if (el.dataset.k === 'music') { music(); render(); }
     if (box === '#settings') { settings(); document.documentElement.classList.toggle('calm', calm()); } else { render(); $('.page').classList.remove('enter'); }
     const again = $(`${box} [data-k="${el.dataset.k}"][data-v='${el.dataset.v}']`); if (again) again.focus();
   }
@@ -407,16 +480,19 @@ function verdict() { ui.shown = true; if (!game.ok) return sfx.wrong(); sfx.righ
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'), city = e.target.closest('.city.go');
+  music();
   if (el && !el.disabled) acts[el.dataset.act](el); else if (city) acts.travel(city);
 });
 const hover = e => { const el = e.target.closest('.dest button'); $$('.city.hot').forEach(c => c.classList.remove('hot')); if (el) $(`.city[data-city="${el.dataset.city}"]`).classList.add('hot'); };
+document.addEventListener('keydown', e => { if ($('#guide').open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) acts['guide-go']({ dataset: { v: e.key === 'ArrowRight' ? 1 : -1 } }); });
 document.addEventListener('mouseover', hover); document.addEventListener('focusin', hover);
 document.addEventListener('submit', e => {
   if (!e.target.matches('[data-form=setup]')) return;
   e.preventDefault(); readNames(); savePrefs();
-  game = G.create({ mode: prefs.mode, surprises: prefs.surprises, seen: store.get('seen', []), teams: EMBLEMS.slice(0, prefs.count).map((em, i) => ({ name: prefs.names[i] || em[0], emblem: i })) });
+  game = G.create({ mode: prefs.mode, surprises: prefs.surprises, lots: true, seen: store.get('seen', []), teams: EMBLEMS.slice(0, prefs.count).map((em, i) => ({ name: prefs.names[i] || em[0], emblem: i })) });
   save(); ui = {};
-  if (e.submitter && e.submitter.dataset.v === 'demo') startDemo('play'); else { screen = 'play'; sfx.go(); render(); }
+  screen = 'play'; sfx.go(); render();
+  if (e.submitter && e.submitter.dataset.v === 'demo') { ui.then = 'play'; acts.guide(); }
 });
 render();
 })();

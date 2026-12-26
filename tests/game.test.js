@@ -61,6 +61,21 @@ test('prova finale: vince chi la supera, a giro completato', () => {
   G.travel(s, 'Gerico'); G.chooseLevel(s, 'semplice'); G.reveal(s); s.ok = false; G.next(s);
   assert.equal(s.phase, 'end'); assert.deepEqual(G.winners(s), [0]);
 });
+test('sorteggio: ogni squadra può iniziare e l\'ordine del giro resta lo stesso', () => {
+  const first = new Set();
+  for (let k = 0; k < 4; k++) {
+    const s = G.create({ teams: teams(4), lots: true }), names = s.teams.map(t => t.name);
+    assert.equal(G.begin(s), false); assert.equal(G.travel(s, 'Gerico'), false);
+    assert.ok(G.castLots(s, () => k / 4)); assert.equal(G.castLots(s), false);
+    const at = names.indexOf(s.teams[0].name); first.add(at); assert.deepEqual(s.teams.map(t => t.name), names.slice(at).concat(names.slice(0, at)));
+    assert.ok(G.begin(s)); assert.equal(s.turn, 0); assert.ok(G.travel(s, 'Gerico'));
+  }
+  assert.equal(first.size, 4);
+});
+test('musica: brano intero, senza stacchi né distorsioni', () => {
+  const M = require('../js/music.js'); M.FORM.forEach(([m]) => assert.equal(m.split(/\s+/).reduce((n, x) => n + +x.split(':')[1], 0), 64));
+  const x = M.render(8000); assert.equal(x.length, Math.round(M.LENGTH * 8000)); assert.ok(x.every(v => Math.abs(v) <= .9)); assert.ok(Math.abs(x[0] - x.at(-1)) < .05);
+});
 const withEvent = (type, n = 3) => { const s = G.create({ teams: teams(n) }); G.prepareEvent(s, Math.random, type); assert.equal(G.travel(s, 'Gerico'), false); assert.ok(G.openEvent(s)); s.event.step = 'play'; return s; };
 test('sorprese: frequenza, senza ripetizioni e prima quella con la domanda per tutti', () => {
   for (const [freq, rounds] of [[0, []], [1, [2, 3, 4, 5, 6, 7, 8]], [2, [3, 5, 7]]]) {

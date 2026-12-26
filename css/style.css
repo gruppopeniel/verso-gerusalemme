@@ -155,6 +155,27 @@ dialog::backdrop{background:#2a1709b8}dialog h2{font-size:2rem}dialog small{disp
 @keyframes stamp{from{transform:scale(4) rotate(-28deg);opacity:0}80%{transform:scale(.92)}}
 .calm *{animation:none!important;transition:none!important}
 
+/* Guida e sorteggio */
+.tool.off{opacity:.55}
+#guide{width:min(94vw,68rem);padding:1.3rem 2rem 1.5rem}#guide h2{font-size:clamp(2.2rem,4vw,3.2rem);color:var(--red);line-height:1.05}
+.g-top{display:flex;justify-content:space-between;align-items:center}.g-top small{margin:0}.g-top .btn{padding:.2rem .4rem}
+.g-body{min-height:21rem;display:flex;flex-direction:column;justify-content:center;gap:1.3rem;animation:slide .4s ease-out both}
+.g-body>p{font-size:1.45rem;line-height:1.35;border-left:.35rem solid var(--red);background:#f8ebca;padding:.7rem 1rem}
+.g-flow{display:flex;gap:1rem;align-items:stretch}.g-flow>div{flex:1;text-align:center;display:grid;gap:.4rem;align-content:start}.g-flow>i{align-self:center;font-size:2.2rem;font-style:normal;color:var(--red)}
+.g-types b{font:1.6rem/1.15 Fell,serif}.g-flow b{font:700 1.4rem/1.15 Alegreya,serif}.g-flow small,.g-types small{font-size:1.15rem;line-height:1.25;margin:0;color:var(--ink)}
+.g-pic{height:6rem;display:flex;gap:.4rem;align-items:center;justify-content:center}.g-pic .seal{width:2.7rem;height:2.7rem;font-size:1.5rem}.g-pic.big{font-size:4.6rem;color:var(--red)}
+.g-pic.x3 b{font:700 2rem Alegreya,serif;border:.13rem solid var(--ink);border-radius:.3rem;background:var(--pale);padding:.4rem .7rem}.g-pic.x3 b:nth-child(2){font-size:2.500rem}.g-pic.x3 b:nth-child(3){font-size:3rem;background:var(--red);color:#fff4d6}
+.g-flow>div,.g-seals>div,.g-types>div,.g-win li{animation:deal .45s cubic-bezier(.2,1.2,.4,1) both}
+:is(.g-flow,.g-seals,.g-types,.g-win)>:nth-child(2){animation-delay:.15s}:is(.g-flow,.g-seals,.g-types,.g-win)>:nth-child(3){animation-delay:.3s}:is(.g-flow,.g-seals,.g-types,.g-win)>:nth-child(n+4){animation-delay:.45s}
+.g-seals{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem 1.4rem}.g-seals>div{display:flex;gap:.8rem;align-items:center}.g-seals .seal{width:3.6rem;height:3.6rem;font-size:2.1rem;flex:none}.g-seals b{font:1.5rem/1.1 Fell,serif}.g-seals small{font-size:1.15rem;margin:0}
+.g-types{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.g-types>div{border:.13rem solid var(--ink);border-radius:.3rem;background:var(--pale);padding:.8rem 1rem}
+.g-win{list-style:none;padding:0;counter-reset:w;display:grid;gap:.7rem;font-size:1.35rem;line-height:1.3}.g-win li{counter-increment:w;min-height:2.5rem;padding-top:.3rem;padding-left:3.4rem;position:relative}.g-win li:before{content:counter(w);position:absolute;left:0;top:0;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--red);color:#fff4d6;display:grid;place-items:center;font-weight:700}
+.dots{margin-left:auto;display:flex;gap:.4rem}.dots i{width:.7rem;height:.7rem;border-radius:50%;border:.1rem solid var(--ink)}.dots .on{background:var(--red)}
+.lots h2{font-size:3.2rem;color:var(--red)}.lot-row{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin:1.4rem 0 .6rem}
+.lot{width:9.500rem;padding:1rem .6rem;border:.14rem solid var(--ink);border-radius:.3rem;background:var(--pale);display:grid;gap:.6rem;justify-items:center;align-content:start;font-size:1.25rem;line-height:1.15;overflow-wrap:anywhere;transition:transform .12s,opacity .4s}
+.lot .tk{width:4.6rem;height:4.6rem;font-size:2.8rem}.lot.hot{background:#f7d98f;transform:translateY(-.4rem) scale(1.05)}.lot.dim{opacity:.5}.lot.won{background:#f7d98f;box-shadow:0 0 0 .25rem var(--red);animation:glow .9s ease-out}
+@media(max-width:600px){#guide{padding:1rem}.g-flow{flex-direction:column}.g-flow>i{display:none}.g-pic{height:4rem}.g-pic.big{font-size:3.2rem}.g-seals,.g-types{grid-template-columns:1fr}.lot{width:calc(50% - .5rem)}.dots{width:100%;justify-content:center}}
+
 /* Sorprese lungo la strada */
 @media(max-height:800px) and (min-width:601px){.setup fieldset{margin-top:.6rem}}
 .wax{width:6.5rem;height:6.5rem;border-radius:47% 53% 50% 50%/52% 48% 54% 46%;display:grid;place-items:center;margin:0 auto;font-size:3.4rem;color:#fff4d6;background:radial-gradient(circle at 35% 30%,#d0503f,var(--red) 55%,var(--red-d));box-shadow:0 .25rem .6rem #0006,inset 0 0 0 .4rem #0002}

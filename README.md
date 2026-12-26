@@ -4,9 +4,13 @@ Il gioco biblico a squadre per tutta la chiesa: un viaggio sulla mappa delle ter
 
 ## Giocare
 Apri `index.html` in un browser: non serve installare nulla e funziona anche senza internet.
-Servono un computer, un proiettore, un animatore e, per ogni squadra, i cartelli A/B/C/D (`cartelli.html`), un foglio e una penna. «Impara giocando» spiega le regole con un turno guidato.
+Servono un computer, un proiettore, un animatore e, per ogni squadra, i cartelli A/B/C/D (`cartelli.html`), un foglio e una penna. «Come si gioca» spiega scopo e regole in sei pagine, con un turno di prova; durante la partita si riapre con il pulsante «?».
+
+## Scopo
+Raccogliere i sigilli della Bibbia (3, 4 o 6 secondo la durata), tornare a Gerusalemme e superare la prova finale. I punti contano solo a parità di sigilli o tra squadre arrivate insieme.
 
 ## Regole
+0. **Si tira a sorte** chi comincia; le altre squadre seguono nell'ordine in cui sono state scritte.
 1. **Viaggiate.** Da 2 a 6 squadre partono da Gerusalemme. A turno si va in una città vicina, oppure con una *marcia lunga* di due tappe (livello minimo Intermedio). Passare da Gerusalemme non costa una tappa.
 2. **Superate la prova**, a livello Semplice ×1, Intermedio ×2 o Esperto ×3:
 
@@ -46,5 +50,7 @@ Sono tutte in `js/questions.js` (180 domande dirette, 36 «Chi sono?», 36 seque
 
 ## Testo biblico
 Le prove sono originali e rimandano ai passi, con la Riveduta 2020 come versione di riferimento. Non riportano versetti alla lettera. Prima dell'uso vanno confrontate con quella traduzione, soprattutto per nomi propri e numerazione.
+
+La musica di sottofondo è originale (`js/music.js`): una melodia nel modo ebraico *ahava rabbah*, calcolata dal browser. Si spegne con il pulsante della nota.
 
 Caratteri IM Fell English e Alegreya: licenze nella cartella `fonts`.

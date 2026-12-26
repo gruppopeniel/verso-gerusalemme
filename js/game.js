@@ -38,14 +38,20 @@
     return a;
   }
 
-  function create({ teams, mode = 'media', surprises = 0, seen = [], rng = Math.random }) {
+  function create({ teams, mode = 'media', surprises = 0, lots = false, seen = [], rng = Math.random }) {
     if (teams.length < 2 || teams.length > 6) throw new Error('Servono da 2 a 6 squadre');
-    const s = { version: 2, phase: 'map', ...MODES[mode], round: 1, turn: 0, seen: seen.slice(), used: [], cities: {}, surprises, deck: [], event: null, told: [],
+    const s = { version: 2, phase: lots ? 'lots' : 'map', drawn: false, ...MODES[mode], round: 1, turn: 0, seen: seen.slice(), used: [], cities: {}, surprises, deck: [], event: null, told: [],
       teams: teams.map(t => ({ name: t.name, emblem: t.emblem, score: 0, seals: [], city: HUB, bible: true, barnaba: true, finished: false })) };
     Object.keys(CITIES).forEach(c => { s.cities[c] = { type: null, won: 0 }; });
     Object.keys(CITIES).forEach(c => assign(s, c, rng));
     return s;
   }
+  // Sorteggio: chi esce comincia, le altre squadre seguono nell'ordine in cui sono state scritte
+  function castLots(s, rng = Math.random) {
+    if (s.phase !== 'lots' || s.drawn) return false;
+    const n = Math.floor(rng() * s.teams.length); s.teams = s.teams.slice(n).concat(s.teams.slice(0, n)); s.drawn = true; return true;
+  }
+  function begin(s) { if (s.phase !== 'lots' || !s.drawn) return false; s.phase = 'map'; return true; }
   const left = (s, type, area, level) => BANK.items[type][area][level].filter(q => !s.used.includes(q.id));
   const stocked = (s, type, area) => LEVEL_IDS.every(l => left(s, type, area, l).length);
   // La prova di una città cambia dopo ogni visita ed è diversa da quella della città gemella
@@ -198,5 +204,5 @@
   const ranking = s => s.teams.map((t, i) => i).sort((a, b) => cmp(s.teams[a], s.teams[b]));
   const winners = s => { const r = ranking(s); return r.filter(i => cmp(s.teams[i], s.teams[r[0]]) === 0); };
 
-  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, byId, routes, create, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, trial, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners, EVENTS, PRIZE, prepareEvent, openEvent, content, coroGoal, alive, pass, knockOut, reopenEvent, eventWinners, closeEvent };
+  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, byId, routes, create, castLots, begin, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, trial, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners, EVENTS, PRIZE, prepareEvent, openEvent, content, coroGoal, alive, pass, knockOut, reopenEvent, eventWinners, closeEvent };
 });
