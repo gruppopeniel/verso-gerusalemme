@@ -103,6 +103,7 @@ button.opt:hover{background:#ffe9ae}
 .vote button{border:.13rem solid var(--k,var(--ink));background:var(--pale);border-radius:.25rem;width:2.7rem;height:2.6rem;font:1.4rem/1 Fell,serif}
 .vote button[aria-pressed=true]{background:var(--k,var(--green));color:#fff}.vote .C[aria-pressed=true]{color:var(--ink)}
 .vote .tick{width:auto;padding:0 .9rem;font-size:1.15rem}
+.tip{margin-top:.8rem;padding:.55rem .9rem;border-left:.35rem solid var(--red);background:#f8ebca;font-size:1.2rem}
 .box{margin-top:.9rem;border-top:.1rem solid var(--line);padding-top:.7rem}.box h3{font-size:1.6rem}
 .answer{margin-top:.8rem;border-left:.35rem solid var(--green);background:#f8ebcaCC;padding:.6rem 1rem;font-size:1.3rem}
 .answer .big{font:2.1rem/1.1 Fell,serif;color:var(--green)}
@@ -168,6 +169,7 @@ dialog::backdrop{background:#2a1709b8}dialog h2{font-size:2rem}dialog small{disp
   .what{margin-bottom:.6rem;font-size:1.12rem}.lev{gap:.45rem}.lev button{padding:.35rem .9rem}.lev .x{font-size:2.5rem}
   .areas{gap:.45rem}.areas button{padding:.4rem .6rem}.coach{padding:.6rem .9rem;font-size:1.15rem;margin-bottom:.7rem}
   .teams{padding-top:.6rem;gap:.35rem}
+  .think .clues{gap:.15rem;margin-top:.2rem}.think .clues li{font-size:1.4rem;padding:.12rem .2rem}
   .others .clues,.verdict .clues{gap:.1rem;margin-top:0}.others .clues li,.verdict .clues li{font-size:1.2rem;padding:.08rem .2rem}.others .clues li:before,.verdict .clues li:before{font-size:1.2rem}
   .dest em:empty{display:none}.box{margin-top:.6rem;padding-top:.5rem}.verdict .gain{margin-top:.5rem}.verdict .answer{padding:.4rem 1rem;margin-top:.6rem}.votes{gap:.3rem 1.6rem}.verdict .row,.others .row{margin-top:.6rem}.others .mini{margin-top:.6rem;padding-top:.4rem}.others .opts{margin-top:.5rem;gap:.45rem}.verdict .opt{padding:.35rem .6rem}.others .opt{padding:.35rem .6rem}
 }

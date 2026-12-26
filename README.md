@@ -17,11 +17,12 @@ Servono un computer, un proiettore, un animatore e, per ogni squadra, i cartelli
    | L'intruso | 300, più 100 se si spiega il perché |
    | Risposta diretta | 400 |
 
-3. **Rispondono anche gli altri.** Se la squadra di turno sbaglia, chi ha la risposta giusta guadagna 100 punti × livello.
+   In «Chi sono?» e «Risposta diretta» la squadra di turno scrive la risposta su un foglio, coperta, **prima** di vedere le opzioni. Le quattro opzioni compaiono dopo e servono solo alle altre squadre.
+3. **Rispondono anche gli altri.** Alzano il cartello prima della soluzione. Se la squadra di turno sbaglia, chi ha la risposta giusta guadagna 100 punti × livello.
 4. **Raccogliete i sigilli**, uno per area della Bibbia. In una città già conquistata una volta il sigillo richiede almeno il livello Intermedio; dalla terza conquista serve Esperto.
 5. **Tornate a Gerusalemme.** Con i sigilli necessari (3, 4 o 6) si affronta la prova finale, su un argomento scelto dalle altre squadre. Chi la supera vince, a giro completato. Se i giri finiscono prima, contano i sigilli e poi i punti.
 
-Aiuti, una volta a partita: **Apri la Bibbia** (60 secondi di ricerca) e **Barnaba** (si risponde con un'altra squadra e guadagnano entrambe).
+Aiuti, una volta a partita: **Apri la Bibbia** (60 secondi di ricerca) e **Barnaba** (ci si allea con un'altra squadra e si dà una sola risposta, decisa insieme: se è giusta, punti pieni a entrambe e il sigillo a chi ne ha diritto; l'alleata non alza il cartello in quella prova).
 
 Impostazioni, nomi, partita in corso e prove già uscite restano salvati solo nel browser usato.
 
