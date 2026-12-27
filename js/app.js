@@ -70,7 +70,7 @@ function tone(notes, type = 'triangle', len = .16, gap = .11) {
       o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); });
   } catch { /* audio non disponibile */ }
 }
-const sfx = { tap: () => tone([330], 'sine', .07), go: () => tone([294, 392]), step: () => tone([196, 220, 196, 220], 'sine', .08, .2), tick: () => tone([700], 'sine', .05), time: () => tone([392, 330, 262], 'triangle', .3, .2), others: () => tone([440, 554]), right: () => tone([392, 494, 587, 784], 'triangle', .35), wrong: () => tone([262, 233], 'sine', .35, .2), stamp: () => tone([98, 82], 'square', .12, .05), horn: () => tone([196, 294, 392, 392], 'sawtooth', .28, .17), storm: () => tone([70, 62, 55, 66, 50], 'sawtooth', .5, .16), star: () => tone([784, 988, 1175, 1568, 1175], 'sine', .7, .14), gates: () => tone([147, 196, 220, 294, 294, 392], 'sawtooth', .5, .24), win: () => tone([392, 392, 494, 587, 494, 587, 784], 'triangle', .45, .16) };
+const sfx = { tap: () => tone([330], 'sine', .07), go: () => tone([294, 392]), foot: n => tone([n % 2 ? 196 : 220], 'sine', .08), land: () => tone([294, 440, 587], 'triangle', .3, .07), key: n => { tone([110, 82], 'square', .14, .04); tone([523 * 1.122 ** n], 'triangle', .6); }, rumble: () => tone([48, 55, 44, 52, 46, 41], 'sawtooth', .6, .2), tick: () => tone([700], 'sine', .05), time: () => tone([392, 330, 262], 'triangle', .3, .2), others: () => tone([440, 554]), right: () => tone([392, 494, 587, 784], 'triangle', .35), wrong: () => tone([262, 233], 'sine', .35, .2), stamp: () => tone([98, 82], 'square', .12, .05), horn: () => tone([196, 294, 392, 392], 'sawtooth', .28, .17), storm: () => tone([70, 62, 55, 66, 50], 'sawtooth', .5, .16), star: () => tone([784, 988, 1175, 1568, 1175], 'sine', .7, .14), gates: () => tone([147, 196, 220, 294, 294, 392], 'sawtooth', .5, .24), win: () => tone([392, 392, 494, 587, 494, 587, 784], 'triangle', .45, .16) };
 
 // ---------- Musica ----------
 // Suoni d'ambiente degli imprevisti: si sentono prima di vedere la scena e finiscono quando si riparte.
@@ -184,28 +184,47 @@ function drawMap() {
 // Pellegrini che attraversano la mappa nella schermata iniziale
 const tour = list => `M${POS[list[0]]}` + list.slice(1).map((c, i) => { const a = POS[list[i]], b = POS[c]; return `Q${(a[0] + b[0]) / 2 + 14} ${(a[1] + b[1]) / 2 - 10} ${b}`; }).join('');
 const WALKERS = [['Beer-Sceba', 'Ebron', G.HUB], ['Damasco', 'Capernaum', 'Nazaret', 'Samaria', G.HUB], ['Tiro', 'Carmelo', 'Cesarea', 'Ioppe', G.HUB]].map((l, i) => `<g class="walker" style="offset-path:path('${tour(l)}');--n:${i}"><g class="pawn now">${pawnSVG(i)}</g></g>`).join('');
-// L'inquadratura si avvicina alla città raggiunta, senza mai uscire dallo sfondo
+// L'inquadratura si avvicina alla città raggiunta, senza mai uscire dallo sfondo; durante il viaggio segue la pedina
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const frameOn = (x, y, k) => k === 1 ? '' : `translate(${clamp(500 - x * k, 1650 - 1750 * k, 300 * k)}px,${clamp(450 - y * k, 1050 - 1100 * k, 200 * k - 150)}px) scale(${k})`;
 function camera() {
-  const near = game && screen === 'play' && !moving && ['level', 'final', 'trial'].includes(game.phase), k = near ? 1.35 : 1, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const [x, y] = near ? POS[G.team(game).city] : [0, 0];
-  $('#cam').style.transform = near ? `translate(${clamp(500 - x * k, 1650 - 1750 * k, 300 * k)}px,${clamp(450 - y * k, 1050 - 1100 * k, 200 * k - 150)}px) scale(${k})` : '';
+  if (moving) return;
+  const near = game && screen === 'play' && ['level', 'final', 'trial'].includes(game.phase), [x, y] = near ? POS[G.team(game).city] : [500, 450], cam = $('#cam');
+  document.body.classList.remove('moving'); cam.style.transition = ''; cam.style.transform = frameOn(x, y, near ? 1.35 : 1);
 }
 const roadIndex = (a, b) => G.ROADS.findIndex(r => r.includes(a) && r.includes(b));
+// Il viaggio: la ripresa stringe sulla pedina, la segue lungo la strada e si ferma sulla città d'arrivo
+const ZOOM = 2.1, READY = 650, REST = 800;
 function journey(from, done) {
   const to = G.team(game).city, path = G.ways(game, from)[to].path, el = () => $(`#pawns [data-i="${game.turn}"]`);
   if (calm() || path.length < 2) return done();
-  moving = true; render(); sfx.step();
+  moving = true; render(); document.body.classList.add('moving'); $('#cam').style.transition = 'none';
   const legs = path.slice(1).map((c, i) => { const k = roadIndex(path[i], c); return { road: roads[k], len: roads[k].getTotalLength(), back: G.ROADS[k][0] !== path[i] }; });
-  const total = legs.reduce((s, l) => s + l.len, 0), t0 = performance.now(), ms = 900 + total * 1.8; let mark = 0;
+  const total = legs.reduce((s, l) => s + l.len, 0), hops = Math.max(3, Math.round(total / 38)), ms = 1000 + total * 2.4, me = game;
+  const at = d => { let l = legs[0]; for (l of legs) { if (d <= l.len) break; if (l !== legs.at(-1)) d -= l.len; } return l.road.getPointAtLength(l.back ? l.len - d : d); };
+  const cam = { x: 500, y: 450, k: 1 }, start = pawnXY(game.turn), mix = (a, b, k) => a + (b - a) * k; let t0 = 0, last = 0, hop = 0, landed = false;
   requestAnimationFrame(function step(t) {
-    const k = Math.min(1, Math.max(0, t - t0) / ms); let d = total * k * k * (3 - 2 * k), l = legs[0];
-    for (l of legs) { if (d <= l.len) break; if (l !== legs.at(-1)) d -= l.len; }
-    const p = l.road.getPointAtLength(l.back ? l.len - d : d), e = el();
-    if (screen !== 'play') { moving = false; return; }
-    if (e) place(e, [p.x, p.y - Math.abs(Math.sin(total * k * Math.PI / 34)) * 9 * Math.min(1, (1 - k) * 8)]);
-    if (total * k - mark > 17) { mark = total * k; $('#trail').insertAdjacentHTML('beforeend', `<ellipse class="foot" cx="${p.x + (Math.round(mark / 17) % 2 ? 4 : -4)}" cy="${p.y + 3}" rx="3.200" ry="2"/>`); }
-    if (k < 1) requestAnimationFrame(step); else { moving = false; done(); setTimeout(() => { if (!moving) $('#trail').innerHTML = ''; }, 1600); }
+    if (screen !== 'play' || game !== me) { moving = false; camera(); return; }
+    t0 = t0 || t; const dt = Math.min(60, t - (last || t)) / 1000, now = t - t0 - READY; last = t;
+    const k = clamp(now / ms, 0, 1), way = k * k * (3 - 2 * k), p = at(total * way), next = at(total * Math.min(1, way + .12)), e = el();
+    // la pedina salta, si piega in avanti e si schiaccia quando tocca terra
+    const beat = way * hops, up = k > 0 && k < 1 ? Math.abs(Math.sin(beat * Math.PI)) : 0, squash = k > 0 && k < 1 ? 1 - .2 * (1 - Math.min(1, up * 2.5)) : 1 - .22 * Math.max(0, Math.sin(clamp((now < 0 ? now + 300 : now - ms) / 300, 0, 1) * Math.PI));
+    const lean = up * clamp((next.x - p.x) * .4, -13, 13), join = clamp((now + READY) / 400, 0, 1);
+    if (e) e.setAttribute('transform', `translate(${mix(start[0], p.x, join)} ${mix(start[1], p.y, join) - up * 17}) rotate(${lean}) scale(${(2 - squash) * 1.12} ${squash * 1.12})`);
+    if (Math.floor(beat) > hop && k < 1) { hop = Math.floor(beat); sfx.foot(hop); $('#trail').insertAdjacentHTML('beforeend', `<ellipse class="foot" cx="${p.x + (hop % 2 ? 4 : -4)}" cy="${p.y + 3}" rx="4" ry="2.400"/>` + [-1, 0, 1].map(n => `<circle class="puff" cx="${p.x + n * 7}" cy="${p.y}" r="${6 - Math.abs(n)}" style="--x:${n * 13}px"/>`).join('')); }
+    // la ripresa insegue con un po' di ritardo e guarda avanti
+    const a = 1 - Math.exp(-dt * 4.2), wide = total > 330 && k > .2 && k < .75 ? 1.7 : ZOOM;
+    cam.k = mix(cam.k, wide, 1 - Math.exp(-dt * 3)); cam.x = mix(cam.x, mix(p.x, next.x, .6), a); cam.y = mix(cam.y, mix(p.y, next.y, .6) - 14, a); $('#cam').style.transform = frameOn(cam.x, cam.y, cam.k);
+    if (k === 1 && !landed) { landed = true; arrival(to); }
+    if (now < ms + REST) return requestAnimationFrame(step);
+    moving = false; done(); setTimeout(() => { if (!moving) $('#trail').innerHTML = ''; }, 1600);
   });
+}
+// La città accoglie chi arriva: rimbalzo, onda di luce e scintille
+function arrival(to) {
+  const city = $(`.city[data-city="${to}"]`), pop = (q, f) => city.querySelector(q).animate(f.map(s => ({ transform: `scale(${s})` })), { duration: 750, easing: 'ease-out' }), [x, y] = POS[to];
+  pop('.art', [1, 1.3, .92, 1.1, 1]); pop('text', [1, 1.2, 1]); sfx.land(); sparkle(city.querySelector('.base'), 40);
+  $('#trail').insertAdjacentHTML('beforeend', [0, 1].map(n => `<ellipse class="wave" style="--n:${n}" cx="${x}" cy="${y + 9}" rx="42" ry="17"/>`).join(''));
 }
 
 // ---------- Partita guidata ----------
@@ -287,7 +306,7 @@ function trialHTML() {
     if (q.type === 'intruso' && s.ok && !demo()) h += `<div class="row"><div class="seg"><button class="good" data-act="why" aria-pressed="${s.why}">Hanno spiegato il perché: +${G.WHY}</button></div></div>`;
     if (q.type === 'ordine' && s.ok === false) h += `<div class="box"><h3>Quali altre squadre avevano la sequenza giusta?</h3><div class="votes">${G.rivals(s).map(i => voteRow(i, `<button class="tick" data-act="vote" data-i="${i}" data-v="ok" aria-pressed="${s.others[i] === 'ok'}">Giusta</button>`)).join('')}</div></div>`;
     if (s.ok !== null) h += `<div class="gain ${ui.hit || ui.shown ? 'pop' : ''}" role="status">${s.ok ? '' : `<span>${free ? '' : 'Risposta sbagliata. '}${s.final ? 'Potrete riprovare al prossimo turno.' : ''}</span>`}${o.gains.map((g, i) => g ? `<span>${o.seals.includes(i) ? seal(q.area) : ''}${tk(s.teams[i].emblem)}<b>${esc(s.teams[i].name)} +${pts(g)}</b>${o.seals.includes(i) ? 'e il sigillo!' : ''}${s.final && s.ok ? 'Prova superata!' : ''}</span>` : '').join('')}</div>`;
-    h += `<div class="row">${demo() ? '' : '<button class="btn link" data-act="back">Correggi</button>'}<button class="btn" data-act="next" ${s.ok === null ? 'disabled' : 'data-primary'}>Avanti</button></div>`;
+    h += `<div class="row">${demo() ? '' : '<button class="btn link" data-act="back">Correggi</button>'}<button class="btn" data-act="next" ${s.ok === null ? 'disabled' : 'data-primary'}>${s.final && s.ok ? 'Aprite le porte!' : 'Avanti'}</button></div>`;
   }
   if (!demo() && !done) h += `<div class="mini">${s.teams.map(m => `<div>${tk(m.emblem)}${esc(m.name)}: ${pts(m.score)}</div>`).join('')}</div>`;
   return h + '</section>';
@@ -410,8 +429,35 @@ const sheets = {
 
 // Arrivo in quattro quadri: le porte, le missioni svelate, chi vince, i ricordi del viaggio
 const finSteps = () => ['gate', ...(game.awards.some(a => a !== null) ? ['missions'] : []), 'winner', 'memories'];
+// L'arrivo: si va alle porte, i sigilli le aprono, si entra nella luce e la città fa festa.
+// «triumph» è la squadra che ha appena superato la prova finale; alla fine della partita entrano tutte.
+const alone = () => !!ui.triumph, doneOnce = () => !alone() && game.teams.some(t => t.finished);
+function arrivalHTML() {
+  const T = alone() ? [G.team(game)] : game.teams, pawns = T.map(t => pawnSVG(t.emblem)), locks = alone() ? T[0].seals.map(a => icon(BANK.areas[a].icon, 'x="-23" y="-23" width="46" height="46" fill="#ffe9b8" color="#ffe9b8"')) : [];
+  return `<section class="tableau arrival ${doneOnce() ? 'direct' : ''} ${ui.show ? 'now' : ''}" style="--open:${opening()}s"><div class="stage">${SC.inside(pawns)}${doneOnce() ? '' : SC.gate(pawns, locks)}<i class="flash"></i></div><div class="slot">${ui.show ? arrivalCaption() : '<button class="btn alt skip" data-act="skip">Salta</button>'}</div></section>`;
+}
+const opening = () => alone() ? 2.4 + G.team(game).seals.length * .5 : 2.2;
+function arrivalCaption() {
+  const more = alone() && game.turn < game.teams.length - 1, name = alone() ? esc(G.team(game).name) : '';
+  const [h, p, act, label] = alone() ? [`${name}: siete a Gerusalemme!`, more ? 'La prova finale è superata. Ora si completa il giro: poi si scopre chi ha vinto.' : 'La prova finale è superata e il giro è completo.', 'next', more ? 'Completiamo il giro' : 'Avanti']
+    : [doneOnce() ? 'Tutta la città è in festa!' : 'Il viaggio è finito: benvenuti a Gerusalemme!', 'Tutti i pellegrini sono arrivati.', 'fin', finSteps()[1] === 'missions' ? 'Sveliamo le missioni' : 'Chi ha vinto?'];
+  return `<div class="caption"><h2>${h}</h2><p class="how">${p} <span class="ref">Salmo 122:1-2</span></p><button class="btn" data-act="${act}" data-primary>${label}</button></div>`;
+}
+const fitStage = () => document.documentElement.style.setProperty('--fit', Math.max(innerWidth / 1600, innerHeight / 900)); fitStage(); addEventListener('resize', fitStage);
+function playArrival() {
+  const mine = ui, o = doneOnce() ? -3.7 : opening(), live = () => ui === mine && !mine.show && screen === 'play', at = (sec, f) => setTimeout(() => { if (live()) f(); }, Math.max(0, sec * 1000));
+  const festa = () => { sfx.win(); confetti(); [[.2, .3], [.8, .25], [.5, .18], [.33, .2], [.68, .34]].forEach(([x, y], i) => setTimeout(() => { if (ui === mine && !calm()) SC.fx.burst(innerWidth * x, innerHeight * y, 70); }, i * 420)); };
+  mine.finish = () => { if (!live()) return; mine.show = true; const el = $('.arrival'); if (!mine.feast) el.classList.add('now'); else el.classList.add('over'); el.querySelector('.slot').innerHTML = arrivalCaption(); el.querySelector('[data-primary]').focus({ preventScroll: true }); if (!mine.feast) { SC.fx.stop(); festa(); } };
+  if (calm()) return mine.finish();
+  if (o > 0) {
+    if (alone()) G.team(game).seals.forEach((a, i) => at(1.9 + i * .5, () => { sfx.key(i); sparkle($$('.lock')[i], 34); }));
+    at(o - .25, sfx.rumble); at(o + .3, () => { sfx.gates(); SC.fx.dust(innerWidth / 2, innerHeight * .8); });
+  }
+  at(o + 3.9, () => { mine.feast = true; festa(); });
+  at(o + 6.6, mine.finish);
+}
 const FINALE = {
-  gate: () => { const done = game.teams.some(t => t.finished); return `<section class="tableau arrival">${SC.gate(game.teams.map(t => pawnSVG(t.emblem)), true)}<div class="caption"><h2>${done ? 'Si aprono le porte!' : 'Il viaggio è finito: si aprono le porte!'}</h2><p class="how">I pellegrini sono arrivati a Gerusalemme. <span class="ref">Salmo 122:1-2</span></p><button class="btn" data-act="fin" data-primary>${finSteps()[1] === 'missions' ? 'Sveliamo le missioni' : 'Chi ha vinto?'}</button></div></section>`; },
+  gate: () => arrivalHTML(),
   missions: () => `<section class="page missions end ${ui.still ? '' : 'enter'}"><h2>Le missioni segrete</h2><p class="lead mid">Chi l'ha compiuta riceve ${G.MISSION} punti.</p><ul class="reveal">${game.teams.map((t, i) => { const m = G.MISSIONS[t.mission], ok = game.awards[i]; return `<li class="${ok ? 'ok' : ''}" style="--n:${i}">${tk(t.emblem)}<div><b>${esc(t.name)}: ${m.name}</b><span>${m.task}</span></div><em>${ok ? `Compiuta! +${G.MISSION}` : 'Non compiuta'}</em></li>`; }).join('')}</ul><div class="row mid"><button class="btn" data-act="fin" data-primary>Chi ha vinto?</button></div></section>`,
   winner: () => { const w = G.winners(game), R = G.ranking(game), names = w.map(i => esc(game.teams[i].name));
     return `<section class="page end enter"><div class="hero"><svg viewBox="-200 -200 400 400" aria-hidden="true">${SC.rays(0, 0)}</svg>${w.map(i => tk(game.teams[i].emblem)).join('')}</div><h2>${names.length > 1 ? `Vincono insieme ${listing(names)}!` : `Vince ${names[0]}!`}</h2><p class="lead mid">${game.teams.some(t => t.finished) ? 'La prova finale a Gerusalemme è superata.' : 'Il tempo del viaggio è finito: contano i sigilli, poi i punti.'}</p>
@@ -431,8 +477,8 @@ function render() {
   document.documentElement.classList.toggle('calm', calm());
   document.body.classList.toggle('home-on', !play); document.body.classList.toggle('first', screen === 'home');
   $('#side').innerHTML = play && ['map', 'level', 'final'].includes(ph) ? (moving ? side.map() : side[ph]()) : '';
-  const sheet = $('#sheet'); sheet.className = screen === 'home' ? 'clear' : (ph === 'end' && !ui.fin) || (ph === 'map' && fresh() && ui.omen) ? 'full' : ph === 'end' ? 'dusk' : '';
-  sheet.innerHTML = !play ? sheets[screen]() : ph === 'trial' ? trialHTML() : ph === 'event' ? eventHTML() : ph === 'lots' ? lotsHTML() : ph === 'missions' ? missionsHTML() : ph === 'map' && fresh() && ui.omen ? omenHTML() : ph === 'end' ? sheets.end() : '';
+  const sheet = $('#sheet'); sheet.className = screen === 'home' ? 'clear' : ui.triumph || (ph === 'end' && !ui.fin) || (ph === 'map' && fresh() && ui.omen) ? 'full' : ph === 'end' ? 'dusk' : '';
+  if (!(ui.finish && $('.arrival'))) sheet.innerHTML = !play ? sheets[screen]() : ui.triumph ? arrivalHTML() : ph === 'trial' ? trialHTML() : ph === 'event' ? eventHTML() : ph === 'lots' ? lotsHTML() : ph === 'missions' ? missionsHTML() : ph === 'map' && fresh() && ui.omen ? omenHTML() : ph === 'end' ? sheets.end() : '';
   $('#tools').innerHTML = (screen !== 'home' ? `<button class="tool" data-act="home" aria-label="Schermata iniziale" title="Schermata iniziale">${icon('home')}</button>` : '') +
     (screen !== 'home' && !demo() && ph !== 'end' ? `<button class="tool" data-act="guide" aria-label="Come si gioca" title="Come si gioca">${icon('help')}</button>` : '') +
     `<button class="tool ${prefs.music ? '' : 'off'}" data-act="tune" aria-label="${prefs.music ? 'Spegni' : 'Accendi'} la musica" title="Musica">${icon('note')}</button>` +
@@ -534,11 +580,14 @@ const acts = {
   reveal() { G.reveal(game); ui.shown = true; save(); if (game.ok !== null) verdict(); else sfx.others(); render(); $('#sheet').scrollTo(0, 0); $('#live').textContent = $('.answer').textContent; },
   ok(el) { game.ok = el.dataset.v === '1'; save(); verdict(); render(); },
   why() { game.why = !game.why; save(); sfx.tap(); render(); },
+  skip() { if (ui.finish) ui.finish(); },
   next() {
+    if (game.final && game.ok && !demo() && !ui.triumph) { stopClock(); ui = { triumph: true }; render(); playArrival(); return scrollTo(0, 0); }
+    SC.fx.stop();
     const won = G.outcome(game), city = G.team(game).city, before = game.teams.map(t => t.score);
     if (!G.next(game)) return; stopClock(); ui = { then: ui.then, planted: won.seals.length ? city : null };
     if (demo()) { const then = ui.then; endDemo(); screen = 'rules'; ui = { then }; return render(); }
-    if (game.phase === 'end') { store.set('seen', game.seen); store.del('game'); sfx.gates(); render(); if (!calm()) setTimeout(() => { if (game && game.phase === 'end' && !ui.fin) SC.fx.fireflies(); }, 1500); } else { save(); render(); reward(won, G.CITIES[city], before); }
+    if (game.phase === 'end') { store.set('seen', game.seen); store.del('game'); render(); playArrival(); } else { save(); render(); reward(won, G.CITIES[city], before); }
     scrollTo(0, 0);
   },
   'ev-open'() { if (!G.openEvent(game)) return; save(); ui = {}; sfx.horn(); render(); scrollTo(0, 0); },
@@ -571,7 +620,7 @@ const acts = {
 };
 function eventClock() { const t = eventTime(game.event.type); if (t) startClock(t); else { stopClock(); delete ui.time; } }
 function endEvent() { stopClock(); delete ui.time; game.event.step = 'done'; ui.shown = true; save(); const w = G.eventWinners(game).length; w ? sfx.right() : sfx.wrong(); render(); $('#sheet').scrollTo(0, 0); if (w === game.teams.length) confetti(); }
-function verdict() { ui.shown = true; if (!game.ok) return sfx.wrong(); sfx.right(); ui.hit = G.outcome(game).seals.length > 0; if (G.outcome(game).seals.length) setTimeout(() => { sfx.stamp(); sparkle($('.gain .seal'), 60); }, 480); else setTimeout(() => sparkle($('.gain .tk'), 26), 200); if (game.final) confetti(); }
+function verdict() { ui.shown = true; ui.mood = game.ok ? 'good' : 'bad'; if (!game.ok) return sfx.wrong(); sfx.right(); ui.hit = G.outcome(game).seals.length > 0; if (G.outcome(game).seals.length) setTimeout(() => { sfx.stamp(); sparkle($('.gain .seal'), 60); }, 480); else setTimeout(() => sparkle($('.gain .tk'), 26), 200); }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'), city = e.target.closest('.city.go');

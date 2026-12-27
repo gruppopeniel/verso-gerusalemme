@@ -53,7 +53,7 @@ Arrivano a caso all'inizio di un giro, durano un giro e valgono per tutte le squ
 Dopo il sorteggio ogni squadra riceve una missione, con la carta stampata o sullo schermo mentre gli altri chiudono gli occhi. Il gioco controlla da solo se è compiuta: si svela all'arrivo e vale 500 punti. Si può togliere nella preparazione e rivedere dalle impostazioni.
 
 ## Arrivo
-Le porte di Gerusalemme si aprono, si svelano le missioni, si proclama chi vince e si ricorda il viaggio: la prova più difficile superata, chi ha aiutato con Barnaba, chi ha viaggiato di più e i passi da rileggere a casa.
+Chi supera la prova finale va alle porte di Gerusalemme: i suoi sigilli scattano come chiavi, le porte si aprono e la città fa festa («Salta» abbrevia la scena). Alla fine arrivano tutte le squadre, si svelano le missioni, si proclama chi vince e si ricorda il viaggio: la prova più difficile superata, chi ha aiutato con Barnaba, chi ha viaggiato di più e i passi da rileggere a casa.
 
 ## Aiuti
 Una volta a partita: **Apri la Bibbia** (60 secondi di ricerca) e **Barnaba** (solo con almeno tre squadre: ci si allea con un'altra squadra e si dà una sola risposta, decisa insieme: se è giusta, punti pieni a entrambe e il sigillo a chi ne ha diritto; l'alleata non alza il cartello in quella prova).
