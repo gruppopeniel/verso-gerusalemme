@@ -5,8 +5,12 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (BANK) {
   const HUB = 'Gerusalemme', LETTERS = ['A', 'B', 'C', 'D'], LEVEL_IDS = ['semplice', 'intermedio', 'esperto'];
   const LEVELS = { semplice: { name: 'Semplice', mult: 1 }, intermedio: { name: 'Intermedio', mult: 2 }, esperto: { name: 'Esperto', mult: 3 } };
-  const TYPES = { chi: 'Chi sono?', ordine: 'Metti in ordine', intruso: 'L\'intruso', diretta: 'Risposta diretta' };
-  const BASE = { ordine: 200, intruso: 300, diretta: 400 }, OTHERS = 100, FINAL = 500, WHY = 100;
+  const TYPES = { chi: 'Chi sono?', ordine: 'Metti in ordine', intruso: 'L\'intruso', verso: 'Indovina il verso', diretta: 'Risposta diretta' };
+  const BASE = { ordine: 200, intruso: 300, verso: 400, diretta: 400 }, OTHERS = 100, FINAL = 500, WHY = 100;
+  // «Indovina il verso»: secondi per cercare nella Bibbia, per livello
+  const SEARCH = { semplice: 90, intermedio: 120, esperto: 150 };
+  // Cambi di prova per squadra in tutta la partita: ognuno dimezza i punti della prova in corso
+  const SWAPS = 5;
   // Sigilli necessari e numero massimo di giri
   const MODES = { breve: { goal: 3, rounds: 6 }, media: { goal: 4, rounds: 8 }, completa: { goal: 6, rounds: 12 } };
   // Ogni area della Bibbia ha due città
@@ -62,7 +66,7 @@
   function create({ teams, mode = 'media', surprises = 0, missions = false, lots = false, seen = [], rng = Math.random }) {
     if (teams.length < 2 || teams.length > 6) throw new Error('Servono da 2 a 6 squadre');
     const s = { version: 4, phase: lots ? 'lots' : 'map', drawn: false, ...MODES[mode], round: 1, turn: 0, seen: seen.slice(), used: [], cities: {}, surprises, quiet: 0, deck: [], event: null, told: [], omen: null, omens: [], log: [], awards: null,
-      teams: teams.map(t => ({ name: t.name, emblem: t.emblem, score: 0, seals: [], city: HUB, bible: true, barnaba: true, finished: false })) };
+      teams: teams.map(t => ({ name: t.name, emblem: t.emblem, score: 0, seals: [], city: HUB, bible: true, barnaba: true, swaps: SWAPS, finished: false })) };
     if (missions) shuffle(MISSIONS.map((_, i) => i), rng).slice(0, teams.length).forEach((m, i) => { s.teams[i].mission = m; });
     Object.keys(CITIES).forEach(c => { s.cities[c] = { type: null, won: 0 }; });
     Object.keys(CITIES).forEach(c => assign(s, c, rng));
@@ -119,18 +123,24 @@
   const givesSeal = (s, i, level) => { const c = s.teams[s.turn].city; return !s.teams[i].seals.includes(CITIES[c]) && LEVEL_IDS.indexOf(level) >= sealLevel(s, c); };
   function chooseLevel(s, level, rng = Math.random) {
     if (s.phase !== 'level' || !canLevel(s, level)) return false;
-    const c = team(s).city; s.level = level; s.final = false; s.ally = null; s.opened = false;
+    const c = team(s).city; s.level = level; s.final = false; s.ally = null; s.opened = false; s.halved = 0;
     draw(s, s.cities[c].type, CITIES[c], level, rng); return true;
   }
-  function startFinal(s, area, rng = Math.random) { s.level = 'intermedio'; s.final = true; s.ally = null; s.opened = false; s.finalArea = area; draw(s, 'diretta', area, 'intermedio', rng); }
-  function redraw(s, rng = Math.random) { const q = byId[s.item.id]; draw(s, q.type, q.area, q.level, rng); }
+  function startFinal(s, area, rng = Math.random) { s.level = 'intermedio'; s.final = true; s.ally = null; s.opened = false; s.halved = 0; s.finalArea = area; draw(s, 'diretta', area, 'intermedio', rng); }
+  const swapsLeft = s => team(s).swaps ?? SWAPS; // le partite salvate prima di questa regola non hanno il conto
+  function redraw(s, rng = Math.random) {
+    if (s.phase !== 'trial' || s.step !== 'think' || !swapsLeft(s)) return false;
+    const q = byId[s.item.id]; team(s).swaps = swapsLeft(s) - 1; s.halved = (s.halved || 0) + 1;
+    draw(s, q.type, q.area, q.level, rng); return true;
+  }
 
   const trial = s => resolve(s.item);
   function resolve(item) {
     const q = byId[item.id], order = item.order;
     return { ...q, options: order.map(i => q.options[i]), right: LETTERS[order.indexOf(0)], sequence: [0, 1, 2, 3].map(i => LETTERS[order.indexOf(i)]) };
   }
-  function useBible(s) { if (s.phase !== 'trial' || s.step !== 'think' || !team(s).bible) return false; team(s).bible = false; s.opened = true; return true; }
+  const canBible = s => s.phase === 'trial' && s.step === 'think' && !!team(s).bible && byId[s.item.id].type !== 'verso'; // lì la Bibbia è già aperta
+  function useBible(s) { if (!canBible(s)) return false; team(s).bible = false; s.opened = true; return true; }
   // Con due squadre l'alleata sarebbe sempre l'unica avversaria: l'aiuto non avrebbe effetto
   const canBarnaba = s => s.teams.length > 2 && s.phase === 'trial' && s.step === 'think' && !s.final && s.ally === null && team(s).barnaba;
   function useBarnaba(s, i) {
@@ -151,18 +161,21 @@
     if (t.type === 'intruso') s.ok = s.pick === t.right;
   }
   function back(s) { s.step = 'think'; s.ok = null; s.why = false; s.others = s.teams.map(() => null); }
-  function value(s) {
+  // Punti della prova: quelli pieni e quelli rimasti dopo i cambi, ognuno dei quali dimezza
+  function worth(s) {
     if (s.final) return FINAL;
     const type = byId[s.item.id].type;
     return (type === 'chi' ? 600 - s.clues * 100 : BASE[type]) * LEVELS[s.level].mult;
   }
+  const halve = (s, n, times = s.halved || 0) => Math.round(n / 2 ** times);
+  const value = s => halve(s, worth(s)), why = s => halve(s, WHY);
   // La stella premia chi supera la prova nella città che illumina
   const starred = s => !s.final && omen(s, 'stella') && s.omen.city === team(s).city;
   // Effetto della prova, calcolato ma non ancora applicato: l'animatore può ancora correggere
   function outcome(s) {
     const gains = s.teams.map(() => 0), seals = [];
     if (s.ok) [s.turn, s.ally].filter(i => i !== null).forEach(i => {
-      gains[i] = value(s) + (s.why ? WHY : 0) + (starred(s) ? STAR : 0);
+      gains[i] = value(s) + (s.why ? why(s) : 0) + (starred(s) ? STAR : 0);
       if (!s.final && givesSeal(s, i, s.level)) seals.push(i);
     });
     else if (s.ok === false) { const t = trial(s); rivals(s).forEach(i => { if (t.type === 'ordine' ? s.others[i] === 'ok' : s.others[i] === t.right) gains[i] = OTHERS * LEVELS[s.level].mult; }); }
@@ -171,7 +184,7 @@
   function next(s, rng = Math.random) {
     if (s.phase !== 'trial' || s.step !== 'verdict' || s.ok === null) return false;
     const { gains, seals } = outcome(s), city = team(s).city;
-    s.log.push({ team: s.turn, ally: s.ally, id: s.item.id, type: byId[s.item.id].type, city, level: s.level, ok: s.ok, clues: s.clues, bible: !!s.opened, march: !s.final && !!s.march, final: s.final, gain: gains[s.turn], seal: seals.includes(s.turn) });
+    s.log.push({ team: s.turn, ally: s.ally, id: s.item.id, type: byId[s.item.id].type, city, level: s.level, ok: s.ok, clues: s.clues, bible: !!s.opened, swaps: s.halved || 0, march: !s.final && !!s.march, final: s.final, gain: gains[s.turn], seal: seals.includes(s.turn) });
     s.teams.forEach((t, i) => { t.score += gains[i]; });
     if (s.final) { if (s.ok) team(s).finished = true; }
     else {
@@ -283,5 +296,5 @@
   const ranking = s => s.teams.map((t, i) => i).sort((a, b) => cmp(s.teams[a], s.teams[b]));
   const winners = s => { const r = ranking(s); return r.filter(i => cmp(s.teams[i], s.teams[r[0]]) === 0); };
 
-  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, byId, routes, create, castLots, begin, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, trial, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners, EVENTS, PRIZE, prepareEvent, openEvent, content, coroGoal, alive, pass, knockOut, reopenEvent, eventWinners, closeEvent, OMENS, SEA, AMBUSH, STAR, MANNA, MISSION, MISSIONS, omen, shut, ways, starred, prepareOmen, acceptOmen, needy, embark, memories };
+  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, SWAPS, SEARCH, byId, routes, create, castLots, begin, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, swapsLeft, worth, halve, why, trial, canBible, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners, EVENTS, PRIZE, prepareEvent, openEvent, content, coroGoal, alive, pass, knockOut, reopenEvent, eventWinners, closeEvent, OMENS, SEA, AMBUSH, STAR, MANNA, MISSION, MISSIONS, omen, shut, ways, starred, prepareOmen, acceptOmen, needy, embark, memories };
 });

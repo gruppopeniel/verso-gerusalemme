@@ -766,16 +766,130 @@ Il grano|Il nardo|La mirra|L'incenso|Cantico dei Cantici 4:14; Rut 2:23|Gli altr
 L'Abana|Il Cherit|Il Chison|Lo Iabboc|2 Re 5:12; 1 Re 17:3; 18:40; Genesi 32:22|Gli altri sono corsi d'acqua della terra d'Israele; l'Abana è un fiume di Damasco.
 Gaza|Sodoma|Gomorra|Seboim|Genesi 14:2; Giosuè 13:3|Le altre erano città alleate al tempo di Abramo; Gaza era una città filistea.`];
 
+// INDOVINA IL VERSO: il versetto raccontato con parole nostre (mai alla lettera)|riferimento|sbagliato|sbagliato|sbagliato|dove cercare
+// Per ogni area: semplici (si dice il capitolo), intermedie (si dice il libro), esperte (si dice solo la zona della Bibbia).
+// Vale anche il versetto subito prima o subito dopo: i riferimenti sbagliati devono distare almeno due versetti.
+const VERSO = [[
+`Dio dice che per l'uomo non va bene restare senza compagnia e promette un aiuto adatto a lui|Genesi 2:18|Genesi 2:7|Genesi 2:15|Genesi 2:24|Genesi, capitolo 2
+L'animale più astuto apre bocca e mette in dubbio ciò che Dio ha detto|Genesi 3:1|Genesi 3:6|Genesi 3:13|Genesi 3:19|Genesi, capitolo 3
+Dio promette a un uomo che, grazie a lui, la benedizione arriverà a tutte le famiglie del mondo|Genesi 12:3|Genesi 12:1|Genesi 12:7|Genesi 12:10|Genesi, capitolo 12
+Mosè assicura al popolo spaventato che a combattere sarà il Signore|Esodo 14:14|Esodo 14:10|Esodo 14:21|Esodo 14:27|Esodo, capitolo 14
+Il comandamento legato alla promessa di una vita lunga|Esodo 20:12|Esodo 20:3|Esodo 20:8|Esodo 20:15|Esodo, capitolo 20
+Un capo d'Israele dichiara che lui e la sua famiglia hanno deciso chi servire|Giosuè 24:15|Giosuè 24:2|Giosuè 24:19|Giosuè 24:27|Giosuè, capitolo 24`,
+`Un padre risponde al figlio che sarà Dio a procurare l'agnello|Genesi 22:8|Genesi 22:2|Genesi 15:6|Genesi 18:14|Il libro della Genesi
+Un fratello perdona: il male progettato contro di lui, Dio lo ha trasformato in bene|Genesi 50:20|Genesi 37:28|Genesi 41:16|Genesi 48:11|Il libro della Genesi
+Dio rivela a Mosè il proprio nome, legato al verbo «essere»|Esodo 3:14|Esodo 4:11|Esodo 19:5|Esodo 34:28|Il libro dell'Esodo
+La benedizione dei sacerdoti comincia chiedendo al Signore di proteggere il popolo|Numeri 6:24|Numeri 12:3|Numeri 14:18|Numeri 23:19|Il libro dei Numeri
+Il comando di amare Dio con tutto se stessi: cuore, anima e forze|Deuteronomio 6:5|Deuteronomio 8:3|Deuteronomio 30:19|Deuteronomio 31:6|Il libro del Deuteronomio
+Dio vuole un esercito più piccolo, perché il popolo non si vanti di essersi salvato da solo|Giudici 7:2|Giudici 4:9|Giudici 6:15|Giudici 16:28|Il libro dei Giudici`,
+`Un profeta rimprovera un re: per Dio ascoltare la sua voce vale più dei sacrifici|1 Samuele 15:22|Giosuè 1:8|2 Samuele 7:12|1 Re 8:27|I libri storici dell'Antico Testamento
+Dio guarda al cuore, mentre gli esseri umani si fermano all'aspetto|1 Samuele 16:7|1 Samuele 10:23|1 Re 3:9|2 Cronache 16:9|I libri storici dell'Antico Testamento
+Non è un giorno per essere tristi: la forza del popolo sta nella gioia che viene da Dio|Neemia 8:10|Esdra 3:11|Neemia 4:14|2 Cronache 20:21|I libri storici dell'Antico Testamento
+Se il popolo si umilia, prega e cambia strada, Dio perdona e guarisce il paese|2 Cronache 7:14|1 Re 8:27|2 Re 17:13|Esdra 9:6|I libri storici dell'Antico Testamento
+Dio non è come noi: non mente e non cambia idea|Numeri 23:19|Esodo 33:11|Levitico 19:18|Deuteronomio 7:9|I primi cinque libri della Bibbia
+Nel deserto si impara che non si vive soltanto di cibo|Deuteronomio 8:3|Genesi 3:19|Esodo 16:4|Numeri 11:4|I primi cinque libri della Bibbia`], [
+`Anche attraversando una valle buia, il poeta non ha paura|Salmo 23:4|Salmo 23:1|Salmo 23:2|Salmo 23:6|Il Salmo 23
+Fidarsi del Signore con tutto il cuore, invece di contare sulla propria intelligenza|Proverbi 3:5|Proverbi 3:1|Proverbi 3:9|Proverbi 3:27|Proverbi, capitolo 3
+Ogni cosa sotto il cielo ha il suo momento|Ecclesiaste 3:1|Ecclesiaste 3:12|Ecclesiaste 3:14|Ecclesiaste 3:20|Ecclesiaste, capitolo 3
+Ci siamo persi tutti come un gregge, e la colpa di tutti è ricaduta su uno solo|Isaia 53:6|Isaia 53:3|Isaia 53:9|Isaia 53:12|Isaia, capitolo 53
+Anche se Dio non li salvasse, tre uomini non si inchineranno alla statua|Daniele 3:18|Daniele 3:6|Daniele 3:14|Daniele 3:25|Daniele, capitolo 3
+Dio chiede se non sia giusto avere pietà di una città piena di gente e di animali|Giona 4:11|Giona 4:2|Giona 4:5|Giona 4:8|Giona, capitolo 4`,
+`Il poeta guarda verso i monti e si chiede da dove arriverà l'aiuto|Salmo 121:1|Salmo 27:1|Salmo 42:1|Salmo 90:12|Il libro dei Salmi
+La parola di Dio fa luce ai passi di chi cammina|Salmo 119:105|Salmo 119:11|Salmo 19:1|Salmo 1:3|Il libro dei Salmi
+Rispondere con dolcezza spegne la rabbia|Proverbi 15:1|Proverbi 10:12|Proverbi 18:10|Proverbi 22:6|Il libro dei Proverbi
+Chi spera nel Signore ritrova le forze e si alza in volo come un'aquila|Isaia 40:31|Isaia 6:8|Isaia 9:5|Isaia 55:8|Il libro di Isaia
+Dio conosce i progetti che ha per il suo popolo: pace e un futuro|Geremia 29:11|Geremia 1:5|Geremia 17:9|Geremia 31:33|Il libro di Geremia
+In mezzo al dolore, un uomo è certo che il suo Redentore vive|Giobbe 19:25|Giobbe 1:21|Giobbe 38:4|Giobbe 42:5|Il libro di Giobbe`,
+`Le compassioni di Dio si rinnovano ogni mattina|Lamentazioni 3:23|Osea 6:3|Gioele 2:13|Naum 1:7|I profeti, da Isaia a Malachia
+Che cosa Dio chiede davvero: giustizia, misericordia e umiltà nel camminare con lui|Michea 6:8|Amos 5:24|Osea 6:6|Abacuc 2:4|I dodici profeti minori
+Un messaggio per Zorobabele: non servono potenza o forza, ma lo Spirito di Dio|Zaccaria 4:6|Aggeo 2:9|Gioele 2:13|Sofonia 3:17|I dodici profeti minori
+Anche se campi e stalle restano vuoti, il profeta vuole rallegrarsi nel Signore|Abacuc 3:18|Osea 6:3|Gioele 1:4|Malachia 3:10|I dodici profeti minori
+Le persone si migliorano a vicenda, come il ferro che affila altro ferro|Proverbi 27:17|Proverbi 17:17|Ecclesiaste 7:9|Giobbe 5:17|I libri poetici, da Giobbe al Cantico dei cantici
+Due resistono meglio di uno, e una corda a tre capi non si spezza facilmente|Ecclesiaste 4:12|Proverbi 18:24|Proverbi 27:17|Cantico dei Cantici 8:7|I libri poetici, da Giobbe al Cantico dei cantici`], [
+`Chi si impegna per la pace sarà chiamato figlio di Dio|Matteo 5:9|Matteo 5:5|Matteo 5:13|Matteo 5:37|Matteo, capitolo 5
+Un neonato viene fasciato e messo dove mangiano gli animali, perché altrove non c'è posto|Luca 2:7|Luca 2:4|Luca 2:14|Luca 2:19|Luca, capitolo 2
+Gesù piange|Giovanni 11:35|Giovanni 11:5|Giovanni 11:25|Giovanni 11:43|Giovanni, capitolo 11
+Gesù spiega a Tommaso qual è l'unica via per arrivare al Padre|Giovanni 14:6|Giovanni 14:2|Giovanni 14:15|Giovanni 14:27|Giovanni, capitolo 14
+Il cuore di una persona sta dove si trova il suo tesoro|Matteo 6:21|Matteo 6:9|Matteo 6:24|Matteo 6:33|Matteo, capitolo 6
+Un padre vede il figlio da lontano, gli corre incontro e lo abbraccia|Luca 15:20|Luca 15:7|Luca 15:13|Luca 15:29|Luca, capitolo 15`,
+`Gesù invita chi è stanco e affaticato ad andare da lui per trovare riposo|Matteo 11:28|Matteo 7:7|Matteo 16:18|Matteo 28:20|Il Vangelo di Matteo
+Gesù spiega che è venuto per servire, non per farsi servire, e per dare la vita|Marco 10:45|Marco 1:17|Marco 8:36|Marco 12:31|Il Vangelo di Marco
+Sulla croce Gesù chiede al Padre di perdonare chi non si rende conto di ciò che fa|Luca 23:34|Luca 6:31|Luca 12:15|Luca 22:42|Il Vangelo di Luca
+Da un segno tutti riconosceranno i discepoli di Gesù: l'amore che hanno tra loro|Giovanni 13:35|Giovanni 3:16|Giovanni 8:32|Giovanni 15:5|Il Vangelo di Giovanni
+Gesù dice di essere venuto a cercare e a salvare chi era perduto|Luca 19:10|Luca 4:18|Luca 9:58|Luca 10:20|Il Vangelo di Luca
+Un padre grida che crede e, nello stesso tempo, chiede aiuto perché la sua fede è debole|Marco 9:24|Marco 2:5|Marco 5:36|Marco 7:28|Il Vangelo di Marco`,
+`La gioia più grande non è avere potere sugli spiriti, ma avere il proprio nome scritto in cielo|Luca 10:20|Matteo 10:8|Marco 6:12|Giovanni 15:11|Uno dei quattro Vangeli
+Se si raccontasse tutto ciò che Gesù ha fatto, il mondo non basterebbe a contenere i libri|Giovanni 21:25|Matteo 13:52|Marco 1:1|Luca 1:3|Uno dei quattro Vangeli
+Bastano due o tre persone riunite nel nome di Gesù perché lui sia lì con loro|Matteo 18:20|Marco 3:35|Luca 24:36|Giovanni 17:21|Uno dei quattro Vangeli
+Chi comincia ad arare e poi si volta indietro non è adatto al regno di Dio|Luca 9:62|Matteo 8:22|Marco 10:25|Giovanni 12:24|Uno dei quattro Vangeli
+Un chicco che non muore resta solo; se muore, porta molto frutto|Giovanni 12:24|Matteo 13:31|Marco 4:28|Luca 8:11|Uno dei quattro Vangeli
+Il giorno di riposo è stato fatto per le persone, e non il contrario|Marco 2:27|Matteo 12:8|Luca 13:15|Giovanni 5:17|Uno dei quattro Vangeli`], [
+`L'amore sa aspettare, fa del bene, non è invidioso e non si vanta|1 Corinzi 13:4|1 Corinzi 13:1|1 Corinzi 13:8|1 Corinzi 13:12|1 Corinzi, capitolo 13
+Per chi ama Dio, ogni cosa contribuisce al bene|Romani 8:28|Romani 8:1|Romani 8:18|Romani 8:38|Romani, capitolo 8
+La salvezza arriva per grazia, mediante la fede: è un dono di Dio|Efesini 2:8|Efesini 2:1|Efesini 2:14|Efesini 2:19|Efesini, capitolo 2
+Le quattro abitudini dei primi credenti: insegnamento, comunione, pane spezzato e preghiere|Atti 2:42|Atti 2:4|Atti 2:17|Atti 2:38|Atti, capitolo 2
+Invece di angosciarsi, portare a Dio ogni richiesta, ringraziando|Filippesi 4:6|Filippesi 4:3|Filippesi 4:13|Filippesi 4:19|Filippesi, capitolo 4
+La definizione della fede: certezza di ciò che si spera e non si vede ancora|Ebrei 11:1|Ebrei 11:6|Ebrei 11:8|Ebrei 11:31|Ebrei, capitolo 11`,
+`Non prendere la forma di questo mondo, ma lasciarsi trasformare rinnovando la mente|Romani 12:2|Romani 3:23|Romani 5:8|Romani 10:17|La lettera ai Romani
+Paolo dice che non è più lui a vivere, ma Cristo in lui|Galati 2:20|Galati 3:28|Galati 5:1|Galati 6:2|La lettera ai Galati
+Meglio essere svelti ad ascoltare, ma lenti a parlare e ad arrabbiarsi|Giacomo 1:19|Giacomo 1:5|Giacomo 2:17|Giacomo 4:7|La lettera di Giacomo
+Dio non permette tentazioni superiori alle forze e apre sempre una via d'uscita|1 Corinzi 10:13|1 Corinzi 3:16|1 Corinzi 6:19|1 Corinzi 15:55|La prima lettera ai Corinzi
+Qualcuno sta fuori, bussa e promette di cenare con chi gli apre|Apocalisse 3:20|Apocalisse 1:8|Apocalisse 2:10|Apocalisse 21:4|Il libro dell'Apocalisse
+A un carceriere spaventato viene detto che cosa fare per essere salvato, lui e la sua famiglia|Atti 16:31|Atti 1:8|Atti 4:12|Atti 20:35|Il libro degli Atti`,
+`Tutta la Scrittura viene da Dio ed è utile per insegnare e correggere|2 Timoteo 3:16|1 Timoteo 3:16|Ebrei 4:12|2 Pietro 1:21|Una lettera del Nuovo Testamento
+Scaricare su Dio ogni preoccupazione, perché lui si prende cura di noi|1 Pietro 5:7|Giacomo 5:13|Ebrei 13:5|1 Giovanni 4:18|Una lettera del Nuovo Testamento
+Quando l'amore è perfetto, manda via la paura|1 Giovanni 4:18|Romani 8:15|2 Timoteo 1:7|Ebrei 2:15|Una lettera del Nuovo Testamento
+La parola di Dio è viva e più tagliente di una spada a due tagli|Ebrei 4:12|Efesini 6:17|1 Pietro 1:23|Giacomo 1:22|Una lettera del Nuovo Testamento
+Il Signore risponde a Paolo che la grazia gli basta: la potenza si mostra nella debolezza|2 Corinzi 12:9|Romani 8:26|1 Corinzi 1:27|Filippesi 4:13|Una lettera del Nuovo Testamento
+Qualunque lavoro si faccia, farlo di cuore, come per il Signore e non per le persone|Colossesi 3:23|Efesini 4:28|1 Tessalonicesi 4:11|2 Tessalonicesi 3:10|Una lettera del Nuovo Testamento`], [
+`Una nuora promette alla suocera di seguirla ovunque e di avere il suo stesso Dio|Rut 1:16|Rut 1:4|Rut 1:12|Rut 1:20|Rut, capitolo 1
+Di notte un ragazzo si sente chiamare e risponde che è pronto ad ascoltare|1 Samuele 3:10|1 Samuele 3:1|1 Samuele 3:13|1 Samuele 3:18|1 Samuele, capitolo 3
+Un giovane dice al gigante che non viene con spada e lancia, ma nel nome del Signore|1 Samuele 17:45|1 Samuele 17:4|1 Samuele 17:28|1 Samuele 17:50|1 Samuele, capitolo 17
+Un parente fa notare alla regina che forse è salita al trono proprio per quel momento|Ester 4:14|Ester 4:1|Ester 4:8|Ester 4:16|Ester, capitolo 4
+Una giovane accetta ciò che l'angelo le ha annunciato e si dichiara serva del Signore|Luca 1:38|Luca 1:13|Luca 1:28|Luca 1:63|Luca, capitolo 1
+Nonostante il divieto, un uomo continua a pregare tre volte al giorno|Daniele 6:10|Daniele 6:3|Daniele 6:16|Daniele 6:22|Daniele, capitolo 6`,
+`Un uomo cammina con Dio e poi non si trova più, perché Dio lo ha preso con sé|Genesi 5:24|Genesi 4:26|Genesi 5:27|Genesi 6:9|Il libro della Genesi
+Dopo una notte di lotta, un uomo non vuole lasciare andare l'altro senza una benedizione|Genesi 32:26|Genesi 28:16|Genesi 33:4|Genesi 35:10|Il libro della Genesi
+Una madre racconta: era proprio questo il bambino che aveva chiesto in preghiera|1 Samuele 1:27|1 Samuele 1:13|1 Samuele 2:19|1 Samuele 3:1|Il primo libro di Samuele
+Un profeta svela al re che il colpevole della storia è proprio lui|2 Samuele 12:7|2 Samuele 7:12|2 Samuele 18:33|2 Samuele 24:10|Il secondo libro di Samuele
+Dio definisce un persecutore uno strumento scelto per portare il suo nome|Atti 9:15|Atti 4:36|Atti 8:31|Atti 11:24|Il libro degli Atti
+Un discepolo chiede di ricevere una parte doppia dello spirito del suo maestro|2 Re 2:9|2 Re 4:2|2 Re 5:10|2 Re 6:17|Il secondo libro dei Re`,
+`Un uomo chiamato da Dio obietta: la sua famiglia è la più povera e lui è il più piccolo|Giudici 6:15|Giudici 11:1|Giosuè 1:9|Rut 2:10|I libri di Giosuè, Giudici e Rut
+A ottantacinque anni un uomo si sente forte come quando era esploratore|Giosuè 14:11|Giosuè 24:29|Giudici 1:13|Rut 4:15|I libri di Giosuè, Giudici e Rut
+Alla fine della vita, un apostolo dice di avere combattuto bene, finito la corsa e conservato la fede|2 Timoteo 4:7|1 Corinzi 9:24|Filippesi 3:14|1 Timoteo 6:12|Una lettera di Paolo
+Dopo il terremoto e il fuoco, un profeta sente soltanto un suono leggero|1 Re 19:12|1 Re 17:4|1 Re 18:38|2 Re 2:11|I due libri dei Re
+Paolo ricorda la fede sincera di una nonna e di una madre|2 Timoteo 1:5|2 Timoteo 3:15|1 Timoteo 4:12|Tito 1:5|Le lettere di Paolo a Timoteo e a Tito
+Un uomo riconosce che prima di Dio aveva solo sentito parlare, mentre ora lo ha visto|Giobbe 42:5|Giobbe 19:25|Salmo 34:8|Proverbi 30:5|I libri poetici, da Giobbe al Cantico dei cantici`], [
+`Dio chiede di togliersi i sandali, perché quel luogo è santo|Esodo 3:5|Esodo 3:2|Esodo 3:8|Esodo 3:12|Esodo, capitolo 3
+Le trombe suonano, il popolo grida e le mura crollano|Giosuè 6:20|Giosuè 6:4|Giosuè 6:10|Giosuè 6:26|Giosuè, capitolo 6
+Camminando per la città, un apostolo ha visto un altare dedicato a un dio che nessuno conosce|Atti 17:23|Atti 17:11|Atti 17:18|Atti 17:34|Atti, capitolo 17
+Il popolo dà un nome al cibo bianco del deserto, che sa di focaccia al miele|Esodo 16:31|Esodo 16:3|Esodo 16:18|Esodo 16:33|Esodo, capitolo 16
+Gesù promette un'acqua che toglie la sete per sempre e diventa una sorgente|Giovanni 4:14|Giovanni 4:6|Giovanni 4:9|Giovanni 4:24|Giovanni, capitolo 4
+Le porte della città sono perle, una per ciascuna, e la piazza è d'oro|Apocalisse 21:21|Apocalisse 21:2|Apocalisse 21:12|Apocalisse 21:16|Apocalisse, capitolo 21`,
+`Dopo un sogno, un uomo ha paura e chiama quel posto casa di Dio e porta del cielo|Genesi 28:17|Genesi 11:9|Genesi 19:26|Genesi 35:19|Il libro della Genesi
+Dio mette nelle nuvole il segno del suo patto con la terra|Genesi 9:13|Genesi 1:16|Genesi 8:4|Genesi 15:5|Il libro della Genesi
+Chi era stato morso guardava un oggetto di bronzo e restava in vita|Numeri 21:9|Numeri 13:23|Numeri 17:8|Numeri 20:11|Il libro dei Numeri
+Trecento uomini ricevono trombe, brocche vuote e fiaccole|Giudici 7:16|Giudici 3:31|Giudici 15:15|Giudici 16:3|Il libro dei Giudici
+Gesù chiede a un pescatore di andare al largo e di calare le reti|Luca 5:4|Luca 8:24|Luca 19:4|Luca 21:2|Il Vangelo di Luca
+Per paura degli scogli i marinai gettano quattro ancore da poppa e aspettano il giorno|Atti 27:29|Atti 20:9|Atti 27:14|Atti 28:3|Il libro degli Atti`,
+`Un pezzo di legno gettato nell'acqua fa tornare a galla il ferro di una scure|2 Re 6:6|1 Re 17:14|2 Re 4:6|2 Re 20:7|I due libri dei Re
+Una pietra viene messa in piedi per ricordare che fin lì il Signore ha dato soccorso|1 Samuele 7:12|1 Samuele 17:40|2 Samuele 6:6|2 Samuele 18:18|I due libri di Samuele
+Dio chiede al profeta se quelle ossa possano tornare a vivere|Ezechiele 37:3|Isaia 6:6|Geremia 13:7|Daniele 5:5|I profeti maggiori, da Isaia a Daniele
+L'elenco di ciò che era nell'arca: il vaso d'oro con la manna, il bastone fiorito e le tavole|Ebrei 9:4|Ebrei 11:30|1 Corinzi 10:4|1 Pietro 3:20|Una lettera del Nuovo Testamento
+Dio promette a Mosè di incontrarlo sopra il coperchio dell'arca, fra i due cherubini|Esodo 25:22|Esodo 40:34|Numeri 10:35|Deuteronomio 10:5|I primi cinque libri della Bibbia
+Un albero dà frutto ogni mese e le sue foglie servono a guarire le nazioni|Apocalisse 22:2|Apocalisse 2:7|Apocalisse 4:6|Apocalisse 7:9|L'ultimo libro della Bibbia`]];
+
 const LEVEL_IDS = ['semplice', 'intermedio', 'esperto'];
 const TYPES = {
   diretta: ([question, right, w1, w2, w3, ref, note]) => ({ question, options: [right, w1, w2, w3], ref, note }),
   chi: ([right, w1, w2, w3, ref, ...clues]) => ({ options: [right, w1, w2, w3], ref, clues }),
   ordine: ([question, ref, ...options]) => ({ question, ref, options }),
+  verso: ([question, right, w1, w2, w3, where]) => ({ question, options: [right, w1, w2, w3], ref: right, where }),
   intruso: ([odd, a, b, c, ref, note]) => ({ options: [odd, a, b, c], ref, note })
 };
 const items = {}; // items[tipo][area][livello] = [prove]
 const byLevel = (src, i) => Array.isArray(src) ? src[i].split('\n') : src.split('\n').slice(i * 2, i * 2 + 2);
-Object.entries({ diretta: [STAGES.map(s => s.q), DIRETTE_2, DIRETTE_3], chi: [CHI, CHI_2, CHI_3], ordine: [ORDINE, ORDINE_2, ORDINE_3], intruso: [INTRUSO, INTRUSO_2, INTRUSO_3] }).forEach(([type, [first, ...more]]) => {
+Object.entries({ diretta: [STAGES.map(s => s.q), DIRETTE_2, DIRETTE_3], chi: [CHI, CHI_2, CHI_3], ordine: [ORDINE, ORDINE_2, ORDINE_3], intruso: [INTRUSO, INTRUSO_2, INTRUSO_3], verso: [VERSO] }).forEach(([type, [first, ...more]]) => {
   items[type] = first.map((src, area) => Object.fromEntries(LEVEL_IDS.map((level, i) => {
     const lines = byLevel(src, i).concat(...more.map(m => byLevel(m[area], i)));
     return [level, lines.map((l, n) => ({ id: `${type}-${area}-${level}-${n}`, type, area, level, ...TYPES[type](l.split('|')) }))];

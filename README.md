@@ -20,8 +20,13 @@ Raccogliere i sigilli della Bibbia (3, 4 o 6 secondo la durata), tornare a Gerus
    | Metti in ordine | 200 |
    | L'intruso | 300, più 100 se si spiega il perché |
    | Risposta diretta | 400 |
+   | Indovina il verso | 400 |
 
-   In «Chi sono?» e «Risposta diretta» la squadra di turno scrive la risposta su un foglio, coperta, **prima** di vedere le opzioni. Le quattro opzioni compaiono dopo e servono solo alle altre squadre.
+   **Indovina il verso:** il gioco racconta un versetto con parole sue e le squadre lo cercano nella Bibbia di carta. A Semplice si conosce il capitolo (90 secondi), a Intermedio il libro (120), a Esperto solo la zona della Bibbia (150). Vale anche il versetto subito prima o subito dopo.
+
+   **Cambia prova:** ogni squadra può farlo 5 volte in tutta la partita e ogni cambio dimezza i punti di quella prova (400, 200, 100…). Il sigillo resta in palio.
+
+   In «Chi sono?», «Risposta diretta» e «Indovina il verso» la squadra di turno scrive la risposta su un foglio, coperta, **prima** di vedere le opzioni. Le quattro opzioni compaiono dopo e servono solo alle altre squadre.
 3. **Rispondono anche gli altri.** Alzano il cartello prima della soluzione. Se la squadra di turno sbaglia, chi ha la risposta giusta guadagna 100 punti × livello.
 4. **Raccogliete i sigilli**, uno per area della Bibbia. In una città già conquistata una volta il sigillo richiede almeno il livello Intermedio; dalla terza conquista serve Esperto.
 5. **Tornate a Gerusalemme.** Con i sigilli necessari (3, 4 o 6) si affronta la prova finale, su un argomento scelto dalle altre squadre. Chi la supera vince, a giro completato. Se i giri finiscono prima, contano i sigilli e poi i punti.
@@ -64,7 +69,7 @@ Impostazioni, nomi, partita in corso e prove già uscite restano salvati solo ne
 Su GitHub: **Settings → Pages → Deploy from a branch → `main` / `(root)` → Save**.
 
 ## Modificare le prove
-Sono tutte in `js/questions.js` (396 domande dirette, 108 «Chi sono?», 108 sequenze, 108 intrusi), una per riga; i commenti spiegano il formato. Dopo una modifica: `node --test tests/*.test.js`.
+Sono tutte in `js/questions.js` (396 domande dirette, 108 «Chi sono?», 108 sequenze, 108 intrusi, 108 versetti da trovare), una per riga; i commenti spiegano il formato. Dopo una modifica: `node --test tests/*.test.js`.
 
 ## Testo biblico
 Le prove sono originali e rimandano ai passi senza riportare versetti alla lettera. Le grafie dei nomi seguono la Nuova Riveduta 2006 (Absalom, Capernaum, Mical, Iairo, Beer-Sceba…) e sono state confrontate con i capitoli citati.

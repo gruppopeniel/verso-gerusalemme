@@ -7,13 +7,17 @@ const wrong = l => G.LETTERS.find(x => x !== l);
 
 test('contenuti: quantità, forma e nessun doppione', () => {
   const all = Object.values(G.byId), n = t => all.filter(q => q.type === t).length;
-  assert.deepEqual(['diretta', 'chi', 'ordine', 'intruso'].map(n), [396, 108, 108, 108]);
+  assert.deepEqual(['diretta', 'chi', 'ordine', 'intruso', 'verso'].map(n), [396, 108, 108, 108, 108]);
   assert.equal(new Set(all.filter(q => q.type === 'diretta').map(q => q.question)).size, 396);
   all.forEach(q => {
     assert.equal(new Set(q.options).size, 4, q.id); assert.ok(q.ref && q.options.every(Boolean), q.id);
     if (q.type === 'chi') { assert.equal(q.clues.length, 5, q.id); assert.ok(q.clues.every(Boolean)); }
     if (q.type === 'diretta') assert.ok(q.question.endsWith('?') && q.note, q.id);
     if (q.type === 'intruso') assert.ok(q.note, q.id);
+    if (q.type === 'verso') { // vale anche il versetto accanto: le opzioni sbagliate non possono essere vicine
+      const [right, ...wrong] = q.options.map(o => o.match(/^(.+ \d+):(\d+)$/)); assert.ok(right && q.where, q.id);
+      wrong.forEach(w => assert.ok(w && (w[1] !== right[1] || Math.abs(w[2] - right[2]) > 1), q.id));
+    }
   });
   assert.ok(!all.some(q => /moglie di Adamo/.test(q.question || '')));
 });
@@ -155,4 +159,22 @@ test('simulazione: ogni partita finisce, senza ripetizioni, anche dopo il salvat
     console.log(`${mode} ${n} squadre: ${Math.round(turns / N)} turni, prova finale superata ${Math.round(fin / N * 100)}%, missioni riuscite ${Math.round(mis / N * 100)}%`);
   }
   console.log('missioni', Object.entries(per).map(([m, [a, b]]) => `${G.MISSIONS[m].name} ${Math.round(a / b * 100)}%`).join(', '));
+});
+
+test('cambio prova: dimezza i punti, cinque per squadra in tutta la partita', () => {
+  const s = start('intruso', 3, 'semplice'), first = s.item.id;
+  assert.equal(G.value(s), 300);
+  assert.ok(G.redraw(s)); assert.notEqual(s.item.id, first); assert.equal(G.value(s), 150); assert.equal(G.why(s), 50); assert.equal(G.swapsLeft(s), 4);
+  assert.ok(G.redraw(s)); assert.equal(G.value(s), 75);
+  s.pick = G.trial(s).right; s.step = 'others'; assert.equal(G.redraw(s), false); G.reveal(s); assert.equal(G.outcome(s).gains[0], 75); assert.deepEqual(G.outcome(s).seals, [0]); G.next(s);
+  assert.equal(s.teams[0].score, 75); assert.equal(G.swapsLeft(s), 5, 'ogni squadra ha i suoi cambi');
+  s.turn = 0; G.travel(s, G.destinations(s)[0].city); G.chooseLevel(s, 'esperto'); assert.equal(s.halved, 0, 'la prova nuova vale di nuovo tutto'); assert.equal(G.swapsLeft(s), 3);
+  for (let i = 0; i < 3; i++) assert.ok(G.redraw(s)); assert.equal(G.redraw(s), false);
+  const old = start('ordine'); delete old.teams[0].swaps; assert.equal(G.swapsLeft(old), 5, 'partita salvata prima della regola');
+});
+test('indovina il verso: niente aiuto della Bibbia, gli altri alzano i cartelli', () => {
+  const s = start('verso', 3, 'intermedio'), q = G.trial(s);
+  assert.equal(G.value(s), 800); assert.equal(G.useBible(s), false); assert.ok(s.teams[0].bible); assert.ok(G.complete(s));
+  s.step = 'others'; G.answer(s, 1, q.right); G.answer(s, 2, wrong(q.right)); G.reveal(s); assert.equal(s.ok, null); s.ok = false;
+  assert.deepEqual(G.outcome(s).gains, [0, 200, 0]);
 });

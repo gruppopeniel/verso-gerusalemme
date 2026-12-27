@@ -413,3 +413,19 @@ body:not(.first):has(#sheet .page,#sheet .tableau) #map *{animation-play-state:p
   .home h1{font-size:3.6rem}.vote button{width:2.5rem}.vote .tick{width:auto}.city text{font-size:30px}
   .rank .s{display:none}.end h2{font-size:2.2rem}.rules li{font-size:1.15rem}
 }
+
+/* Indovina il verso: il racconto del versetto, dove cercarlo e il tempo che si consuma */
+.riddle{display:flex;gap:1.1rem;align-items:center;padding:.9rem 1.2rem;background:#f8ebca;border:.13rem solid var(--ink);border-radius:.4rem}
+.riddle>svg{flex:none;width:4.6rem;height:4.6rem;color:var(--red)}.riddle small{font-size:1.15rem;color:var(--soft)}.riddle h2{margin:.1rem 0 .4rem}.riddle .where{font-size:1.35rem;margin:0}.riddle .where b{color:var(--red)}
+.sand{height:.6rem;margin-top:.7rem;border:.1rem solid var(--ink);border-radius:1rem;overflow:hidden;background:var(--pale)}.sand i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform .9s linear}
+.tip.over{background:#f6d3b8}
+/* Cambia prova: punti dimezzati e cambi rimasti */
+.worth{display:inline-flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}.worth b{font-size:1.5rem}.worth s{position:relative;color:var(--soft);opacity:.75;text-decoration-color:var(--red);text-decoration-thickness:.14rem}.worth em{font-style:normal;font-size:1rem;color:#fff4d6;background:var(--red);border-radius:.25rem;padding:.05rem .5rem}
+.worth s i{position:absolute;inset:0;font-style:normal;font-weight:700;color:var(--red);transform-origin:50% 100%;pointer-events:none;opacity:0;animation:half 1s ease-in both}.worth s i:first-child{clip-path:inset(0 50% 0 0);--x:-1.1rem;--r:-38deg}.worth s i:last-child{clip-path:inset(0 0 0 50%);--x:1.1rem;--r:38deg}
+@keyframes half{0%{opacity:1;transform:scale(1.9)}35%{opacity:1;transform:scale(1.9)}100%{opacity:0;transform:translate(var(--x),2.6rem) rotate(var(--r)) scale(1.6)}}
+.worth.split>b{animation:remain .55s .55s cubic-bezier(.2,1.5,.4,1) both}.worth.split em{animation:remain .4s .95s both}@keyframes remain{from{opacity:0;transform:scale(2.2)}}.worth>b,.worth em{display:inline-block}
+.swap{display:inline-flex;align-items:center;gap:.8rem;text-align:left;line-height:1.1}.swap small{display:block;font-size:.95rem;font-family:Alegreya,serif}.swap.none{color:var(--soft);font-size:1.15rem;padding:.5rem .6rem}
+.pips{display:inline-flex;gap:.25rem}.pips i{width:.8rem;height:.8rem;border-radius:50%;border:.12rem solid var(--ink)}.pips i.on{background:var(--gold)}.pips i.gone{animation:gone .7s ease-out}@keyframes gone{from{background:var(--red);transform:scale(2)}}
+.calm :is(.worth s i){display:none}.g-types .wide{grid-column:1/-1}
+@media(max-width:600px){.riddle{padding:.7rem .8rem}.riddle>svg{display:none}}
+.page:not(.think) .riddle{padding:.4rem 1rem}.page:not(.think) .riddle>svg{width:2.6rem;height:2.6rem}.page:not(.think) .riddle h2{font-size:1.6rem;margin-bottom:.1rem}
