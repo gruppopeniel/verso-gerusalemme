@@ -81,7 +81,8 @@
   function assign(s, city, rng) {
     const area = CITIES[city], twin = Object.keys(CITIES).find(c => c !== city && CITIES[c] === area), was = s.cities[city].type;
     const ok = Object.keys(TYPES).filter(t => t !== s.cities[twin].type && stocked(s, t, area)), fresh = ok.filter(t => t !== was);
-    const list = fresh.length ? fresh : ok.length ? ok : ['diretta'];
+    const open = fresh.length ? fresh : ok.length ? ok : ['diretta'], games = open.filter(t => t !== 'diretta');
+    const list = games.length && rng() < .6 ? games : open; // le risposte dirette escono di rado: le altre prove fanno ragionare di più
     s.cities[city].type = list[Math.floor(rng() * list.length)];
   }
 

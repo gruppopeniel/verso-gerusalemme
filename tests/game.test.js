@@ -7,8 +7,8 @@ const wrong = l => G.LETTERS.find(x => x !== l);
 
 test('contenuti: quantità, forma e nessun doppione', () => {
   const all = Object.values(G.byId), n = t => all.filter(q => q.type === t).length;
-  assert.deepEqual(['diretta', 'chi', 'ordine', 'intruso'].map(n), [360, 72, 72, 72]);
-  assert.equal(new Set(all.filter(q => q.type === 'diretta').map(q => q.question)).size, 360);
+  assert.deepEqual(['diretta', 'chi', 'ordine', 'intruso'].map(n), [396, 108, 108, 108]);
+  assert.equal(new Set(all.filter(q => q.type === 'diretta').map(q => q.question)).size, 396);
   all.forEach(q => {
     assert.equal(new Set(q.options).size, 4, q.id); assert.ok(q.ref && q.options.every(Boolean), q.id);
     if (q.type === 'chi') { assert.equal(q.clues.length, 5, q.id); assert.ok(q.clues.every(Boolean)); }

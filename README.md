@@ -64,11 +64,13 @@ Impostazioni, nomi, partita in corso e prove già uscite restano salvati solo ne
 Su GitHub: **Settings → Pages → Deploy from a branch → `main` / `(root)` → Save**.
 
 ## Modificare le prove
-Sono tutte in `js/questions.js` (360 domande dirette, 72 «Chi sono?», 72 sequenze, 72 intrusi), una per riga; i commenti spiegano il formato. Dopo una modifica: `node --test tests/*.test.js`.
+Sono tutte in `js/questions.js` (396 domande dirette, 108 «Chi sono?», 108 sequenze, 108 intrusi), una per riga; i commenti spiegano il formato. Dopo una modifica: `node --test tests/*.test.js`.
 
 ## Testo biblico
 Le prove sono originali e rimandano ai passi senza riportare versetti alla lettera. Le grafie dei nomi seguono la Nuova Riveduta 2006 (Absalom, Capernaum, Mical, Iairo, Beer-Sceba…) e sono state confrontate con i capitoli citati.
 
-La musica di sottofondo è originale (`js/music.js`): una danza nello spirito dei canti ebraici di festa come «L'shanah haba'ah birushalayim», di cui segue il ritmo delle parole ma non la melodia. All'arrivo la musica cambia. È tutto calcolato dal browser, suoni compresi. Si spegne con il pulsante della nota.
+La musica di sottofondo è originale (`js/music.js`): una danza nello spirito dei canti ebraici di festa come «L'shanah haba'ah birushalayim», di cui segue il ritmo delle parole ma non la melodia. All'arrivo la musica cambia. È tutto calcolato dal browser, suoni compresi. Nella preparazione e nelle impostazioni si sceglie che cosa sentire: musica e suoni, solo suoni, solo musica o silenzio. Il pulsante della nota toglie o rimette la musica, l'altoparlante spegne o riaccende tutto.
+
+Quando si pubblica una modifica a stile o script conviene aumentare il numero `?v=` in `index.html` e `missioni.html`, così i browser caricano subito la versione nuova.
 
 Caratteri IM Fell English e Alegreya: licenze nella cartella `fonts`.

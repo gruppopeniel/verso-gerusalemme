@@ -10,7 +10,8 @@ const store = {
   del(k) { try { localStorage.removeItem('versogerusalemme.' + k); } catch { /* idem */ } }
 };
 const EMBLEMS = [['Stella di Davide', 'magen', '#255f94'], ['Menorà', 'menora', '#a8620c'], ['Melograno', 'melograno', '#b3382c'], ['Shofar', 'shofar', '#2d6b3f'], ['Arpa di Davide', 'arpa', '#7a4391'], ['Tavole della legge', 'tavole', '#3d5058']];
-const prefs = Object.assign({ sound: true, music: .5, motion: true, timer: 45, mode: 'media', surprises: 1, missions: true, count: 4, names: [] }, store.get('prefs', {}));
+const prefs = Object.assign({ sound: true, music: .5, vol: .5, motion: true, timer: 45, mode: 'media', surprises: 1, missions: true, count: 4, names: [] }, store.get('prefs', {}));
+if (prefs.music) prefs.vol = prefs.music;
 const load = () => { const g = store.get('game', null);
   try { if (!g || g.version !== 4 || g.phase === 'end' || !(g.teams.length >= 2)) return null; if (g.item) G.trial(g); if (g.event) G.content(g); return g; } catch { return null; } };
 let game = load(), saved = null, screen = 'home', ui = {}, clock = null, moving = false;
@@ -194,27 +195,27 @@ function camera() {
 }
 const roadIndex = (a, b) => G.ROADS.findIndex(r => r.includes(a) && r.includes(b));
 // Il viaggio: la ripresa stringe sulla pedina, la segue lungo la strada e si ferma sulla città d'arrivo
-const ZOOM = 2.1, READY = 650, REST = 800;
+const ZOOM = 3.3, READY = 1100, REST = 900;
 function journey(from, done) {
   const to = G.team(game).city, path = G.ways(game, from)[to].path, el = () => $(`#pawns [data-i="${game.turn}"]`);
   if (calm() || path.length < 2) return done();
   moving = true; render(); document.body.classList.add('moving'); $('#cam').style.transition = 'none';
   const legs = path.slice(1).map((c, i) => { const k = roadIndex(path[i], c); return { road: roads[k], len: roads[k].getTotalLength(), back: G.ROADS[k][0] !== path[i] }; });
-  const total = legs.reduce((s, l) => s + l.len, 0), hops = Math.max(3, Math.round(total / 38)), ms = 1000 + total * 2.4, me = game;
+  const total = legs.reduce((s, l) => s + l.len, 0), hops = Math.max(3, Math.round(total / 38)), ms = 1300 + total * 3.2, me = game;
   const at = d => { let l = legs[0]; for (l of legs) { if (d <= l.len) break; if (l !== legs.at(-1)) d -= l.len; } return l.road.getPointAtLength(l.back ? l.len - d : d); };
   const cam = { x: 500, y: 450, k: 1 }, start = pawnXY(game.turn), mix = (a, b, k) => a + (b - a) * k; let t0 = 0, last = 0, hop = 0, landed = false;
   requestAnimationFrame(function step(t) {
     if (screen !== 'play' || game !== me) { moving = false; camera(); return; }
     t0 = t0 || t; const dt = Math.min(60, t - (last || t)) / 1000, now = t - t0 - READY; last = t;
-    const k = clamp(now / ms, 0, 1), way = k * k * (3 - 2 * k), p = at(total * way), next = at(total * Math.min(1, way + .12)), e = el();
+    const k = clamp(now / ms, 0, 1), way = k * k * (3 - 2 * k), p = at(total * way), next = at(total * Math.min(1, way + 30 / total)), e = el();
     // la pedina salta, si piega in avanti e si schiaccia quando tocca terra
     const beat = way * hops, up = k > 0 && k < 1 ? Math.abs(Math.sin(beat * Math.PI)) : 0, squash = k > 0 && k < 1 ? 1 - .2 * (1 - Math.min(1, up * 2.5)) : 1 - .22 * Math.max(0, Math.sin(clamp((now < 0 ? now + 300 : now - ms) / 300, 0, 1) * Math.PI));
     const lean = up * clamp((next.x - p.x) * .4, -13, 13), join = clamp((now + READY) / 400, 0, 1);
     if (e) e.setAttribute('transform', `translate(${mix(start[0], p.x, join)} ${mix(start[1], p.y, join) - up * 17}) rotate(${lean}) scale(${(2 - squash) * 1.12} ${squash * 1.12})`);
     if (Math.floor(beat) > hop && k < 1) { hop = Math.floor(beat); sfx.foot(hop); $('#trail').insertAdjacentHTML('beforeend', `<ellipse class="foot" cx="${p.x + (hop % 2 ? 4 : -4)}" cy="${p.y + 3}" rx="4" ry="2.400"/>` + [-1, 0, 1].map(n => `<circle class="puff" cx="${p.x + n * 7}" cy="${p.y}" r="${6 - Math.abs(n)}" style="--x:${n * 13}px"/>`).join('')); }
-    // la ripresa insegue con un po' di ritardo e guarda avanti
-    const a = 1 - Math.exp(-dt * 4.2), wide = total > 330 && k > .2 && k < .75 ? 1.7 : ZOOM;
-    cam.k = mix(cam.k, wide, 1 - Math.exp(-dt * 3)); cam.x = mix(cam.x, mix(p.x, next.x, .6), a); cam.y = mix(cam.y, mix(p.y, next.y, .6) - 14, a); $('#cam').style.transform = frameOn(cam.x, cam.y, cam.k);
+    // prima si stringe sulla pedina ferma, poi la tiene al centro per tutto il cammino
+    const a = 1 - Math.exp(-dt * 7);
+    cam.k = mix(cam.k, ZOOM, 1 - Math.exp(-dt * 3.6)); cam.x = mix(cam.x, mix(p.x, next.x, .35), a); cam.y = mix(cam.y, mix(p.y, next.y, .35) - 14, a); $('#cam').style.transform = frameOn(cam.x, cam.y, cam.k);
     if (k === 1 && !landed) { landed = true; arrival(to); }
     if (now < ms + REST) return requestAnimationFrame(step);
     moving = false; done(); setTimeout(() => { if (!moving) $('#trail').innerHTML = ''; }, 1600);
@@ -245,6 +246,12 @@ const COACH = {
 const coach = k => demo() ? `<div class="coach">${COACH[k]}</div>` : '';
 
 // ---------- Viste ----------
+// Che cosa si sente: musica di sottofondo (prefs.music è il volume, 0 = spenta) e suoni di gioco (prefs.sound)
+const AUDIO = [['Musica e suoni', 1, 1], ['Solo suoni', 0, 1], ['Solo musica', 1, 0], ['Silenzio', 0, 0]];
+const heard = () => !!prefs.music || prefs.sound;
+const audioIs = ([, m, s]) => !!prefs.music === !!m && prefs.sound === !!s;
+function setAudio(m, s) { if (heard()) prefs.last = [prefs.music ? 1 : 0, prefs.sound ? 1 : 0]; prefs.music = m ? prefs.vol : 0; prefs.sound = !!s; savePrefs(); }
+const audioHTML = () => `<fieldset><legend>Che cosa volete sentire?</legend><div class="seg">${AUDIO.map((a, i) => `<button type="button" data-act="audio" data-v="${i}" aria-pressed="${audioIs(a)}">${a[0]}</button>`).join('')}</div><small>I suoni sono tuoni, pioggia, passi, trombe e risposte.</small></fieldset>`;
 const seg = (key, list) => `<div class="seg">${list.map(([v, l]) => `<button type="button" data-act="pref" data-k="${key}" data-v='${JSON.stringify(v)}' aria-pressed="${prefs[key] === v}">${l}</button>`).join('')}</div>`;
 const TIMERS = [[0, 'Senza tempo'], [30, '30 s'], [45, '45 s'], [60, '60 s'], [90, '90 s']];
 const MODE_NAMES = { breve: 'Breve', media: 'Media', completa: 'Completa' };
@@ -420,7 +427,8 @@ const sheets = {
     <fieldset><legend>Durata</legend>${seg('mode', Object.entries(G.MODES).map(([k, m]) => [k, `${MODE_NAMES[k]}: ${m.goal} sigilli, massimo ${m.rounds} giri`]))}</fieldset>
     <div class="pair"><fieldset><legend>Sorprese e imprevisti</legend>${seg('surprises', [[1, 'A caso'], [2, 'A caso, più rari'], [0, 'Senza']])}</fieldset>
     <fieldset><legend>Missione segreta per ogni squadra</legend>${seg('missions', [[true, 'Sì'], [false, 'No']])}</fieldset></div>
-    <fieldset><legend>Tempo per ragionare</legend>${seg('timer', TIMERS)}</fieldset>
+    <div class="pair"><fieldset><legend>Tempo per ragionare</legend>${seg('timer', TIMERS)}</fieldset>
+    ${audioHTML()}</div>
     ${game ? '<p style="margin-top:.8rem">Iniziando, la partita in sospeso verrà sostituita.</p>' : ''}
     <div class="row"><button class="btn alt" type="button" data-act="home">Indietro</button><button class="btn" type="submit" data-v="play" data-primary>Partiamo</button><button class="btn alt" type="submit" data-v="demo">Prima la spiegazione</button></div></form>`,
   rules: () => `<section class="page enter"><h2>Ora sapete come si gioca. In breve:</h2><ul class="rules">${RULES.map(([i, t, d]) => `<li><span class="ic">${icon(i)}</span><div><b>${t}</b>${d}</div></li>`).join('')}</ul><div class="row"><button class="btn" data-act="rules-end" data-primary>${ui.then === 'play' ? 'Al sorteggio!' : 'Ho capito'}</button></div></section>`,
@@ -481,8 +489,8 @@ function render() {
   if (!(ui.finish && $('.arrival'))) sheet.innerHTML = !play ? sheets[screen]() : ui.triumph ? arrivalHTML() : ph === 'trial' ? trialHTML() : ph === 'event' ? eventHTML() : ph === 'lots' ? lotsHTML() : ph === 'missions' ? missionsHTML() : ph === 'map' && fresh() && ui.omen ? omenHTML() : ph === 'end' ? sheets.end() : '';
   $('#tools').innerHTML = (screen !== 'home' ? `<button class="tool" data-act="home" aria-label="Schermata iniziale" title="Schermata iniziale">${icon('home')}</button>` : '') +
     (screen !== 'home' && !demo() && ph !== 'end' ? `<button class="tool" data-act="guide" aria-label="Come si gioca" title="Come si gioca">${icon('help')}</button>` : '') +
-    `<button class="tool ${prefs.music ? '' : 'off'}" data-act="tune" aria-label="${prefs.music ? 'Spegni' : 'Accendi'} la musica" title="Musica">${icon('note')}</button>` +
-    `<button class="tool" data-act="mute" aria-label="${prefs.sound ? 'Disattiva' : 'Attiva'} i suoni" title="Suoni">${icon(prefs.sound ? 'sound' : 'mute')}</button>` +
+    `<button class="tool ${prefs.music ? '' : 'off'}" data-act="tune" aria-label="${prefs.music ? 'Togli' : 'Metti'} la musica di sottofondo" title="${prefs.music ? 'Togli' : 'Metti'} la musica di sottofondo">${icon('note')}</button>` +
+    `<button class="tool" data-act="mute" aria-label="${heard() ? 'Spegni' : 'Riaccendi'} tutto l'audio" title="${heard() ? 'Spegni' : 'Riaccendi'} tutto l'audio">${icon(heard() ? 'sound' : 'mute')}</button>` +
     (document.documentElement.requestFullscreen ? `<button class="tool" data-act="full" aria-label="Schermo intero" title="Schermo intero">${icon('full')}</button>` : '') +
     `<button class="tool" data-act="settings" aria-label="Impostazioni" title="Impostazioni">${icon('gear')}</button>`;
   drawMap();
@@ -495,8 +503,8 @@ const confetti = () => { if (!calm()) SC.fx.confetti(EMBLEMS.map(e => e[2]).conc
 const sparkle = (el, n) => { if (calm() || !el) return; const b = el.getBoundingClientRect(); SC.fx.burst(b.left + b.width / 2, b.top + b.height / 2, n); };
 function settings() {
   $('#settings').innerHTML = `<h2 id="set-title">Impostazioni</h2>
-    <fieldset><legend>Musica di sottofondo</legend>${seg('music', [[0, 'Spenta'], [.5, 'Bassa'], [1, 'Normale']])}</fieldset>
-    <fieldset><legend>Suoni</legend>${seg('sound', [[true, 'Attivi'], [false, 'Spenti']])}</fieldset>
+    ${audioHTML()}
+    ${prefs.music ? `<fieldset><legend>Volume della musica</legend>${seg('music', [[.5, 'Bassa'], [1, 'Normale']])}</fieldset>` : ''}
     <fieldset><legend>Animazioni</legend>${seg('motion', [[true, 'Attive'], [false, 'Ridotte']])}</fieldset>
     <fieldset><legend>Tempo per ragionare</legend>${seg('timer', TIMERS)}<small>Vale dalla prossima prova.</small></fieldset>
     <fieldset><legend>Prove già uscite: ${store.get('seen', []).length} su ${Object.keys(G.byId).length - 1}</legend><button class="btn alt" data-act="reset-seen">Rimetti in gioco tutte le prove</button><small>Le prove nuove escono sempre per prime. Tutto resta salvato solo in questo browser.</small></fieldset>
@@ -556,7 +564,7 @@ const acts = {
     if (st === 'winner') { sfx.win(); confetti(); setTimeout(() => sparkle($('.hero .tk'), 80), 500); }
     if (st === 'memories') sfx.star(); },
   'fin-back'() { ui.fin--; render(); },
-  tune() { prefs.music = prefs.music ? 0 : .5; savePrefs(); music(); render(); },
+  tune() { setAudio(!prefs.music, prefs.sound); render(); },
   'rules-end'() { screen = ui.then === 'play' ? 'play' : 'home'; ui = {}; sfx.go(); render(); },
   travel(el) { if (moving || !allowed(el.dataset.city)) return; if (G.travel(game, el.dataset.city)) { save(); journey(game.from, () => { sfx.tap(); render(); scrollTo(0, 0); }); if (!moving) render(); } },
   gofinal() { if (G.goFinal(game)) { save(); journey(game.from, () => { sfx.others(); render(); }); } },
@@ -606,18 +614,21 @@ const acts = {
   'ev-tile'(el) { const i = +el.dataset.v, f = game.event.found, at = f.indexOf(i); if (at < 0) { f.push(i); ui.tile = i; f.length === G.coroGoal(game) ? sfx.right() : sfx.tap(); } else f.splice(at, 1); save(); render(); const b = $(`.tiles [data-v="${i}"]`); if (b) b.focus({ preventScroll: true }); },
   'ev-back'() { G.reopenEvent(game); delete ui.time; save(); render(); },
   'ev-close'() { const w = G.eventWinners(game), gains = game.teams.map((t, i) => w.includes(i) ? G.PRIZE : 0), before = game.teams.map(t => t.score); if (!G.closeEvent(game)) return; ui = {}; save(); sfx.go(); render(); reward({ gains, seals: [] }, 0, before); scrollTo(0, 0); },
-  mute() { prefs.sound = !prefs.sound; savePrefs(); render(); },
+  mute() { setAudio(...(heard() ? [0, 0] : prefs.last || [1, 1])); render(); },
+  audio(el) { inBox(el, () => { setAudio(...AUDIO[el.dataset.v].slice(1)); render(); sfx.go(); }); },
   full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); },
   settings() { settings(); $('#settings').showModal(); },
   close() { delete ui.recall; $('#settings').close(); },
   'reset-seen'() { store.del('seen'); if (game && !demo()) { game.seen = game.used.slice(); save(); } settings(); },
-  pref(el) {
-    const box = el.closest('dialog') ? '#settings' : '#sheet'; if (box === '#sheet') readNames();
-    prefs[el.dataset.k] = JSON.parse(el.dataset.v); savePrefs(); if (['music', 'sound'].includes(el.dataset.k)) render();
-    if (box === '#settings') { settings(); document.documentElement.classList.toggle('calm', calm()); } else { render(); $('.page').classList.remove('enter'); }
-    const again = $(`${box} [data-k="${el.dataset.k}"][data-v='${el.dataset.v}']`); if (again) again.focus();
-  }
+  pref(el) { inBox(el, () => { prefs[el.dataset.k] = JSON.parse(el.dataset.v); if (el.dataset.k === 'music') { prefs.vol = prefs.music; render(); } savePrefs(); }); }
 };
+// Una scelta può stare nelle impostazioni o nella preparazione: si ridisegna quella giusta e il cursore resta dov'era
+function inBox(el, change) {
+  const box = el.closest('dialog') ? '#settings' : '#sheet'; if (box === '#sheet') readNames();
+  change();
+  if (box === '#settings') { settings(); document.documentElement.classList.toggle('calm', calm()); } else { render(); $('.page').classList.remove('enter'); }
+  const again = $(`${box} [data-act="${el.dataset.act}"]${el.dataset.k ? `[data-k="${el.dataset.k}"]` : ''}[data-v='${el.dataset.v}']`); if (again) again.focus();
+}
 function eventClock() { const t = eventTime(game.event.type); if (t) startClock(t); else { stopClock(); delete ui.time; } }
 function endEvent() { stopClock(); delete ui.time; game.event.step = 'done'; ui.shown = true; save(); const w = G.eventWinners(game).length; w ? sfx.right() : sfx.wrong(); render(); $('#sheet').scrollTo(0, 0); if (w === game.teams.length) confetti(); }
 function verdict() { ui.shown = true; ui.mood = game.ok ? 'good' : 'bad'; if (!game.ok) return sfx.wrong(); sfx.right(); ui.hit = G.outcome(game).seals.length > 0; if (G.outcome(game).seals.length) setTimeout(() => { sfx.stamp(); sparkle($('.gain .seal'), 60); }, 480); else setTimeout(() => sparkle($('.gain .tk'), 26), 200); }
