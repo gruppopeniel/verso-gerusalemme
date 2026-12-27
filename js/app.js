@@ -446,7 +446,7 @@ const lotsHTML = () => { const T = game.teams.slice().sort((a, b) => a.emblem - 
     <div class="row mid">${shown ? '<button class="btn" data-act="begin" data-primary>Si parte!</button>' : `<button class="btn" data-act="lots" ${ui.spin ? 'disabled' : 'data-primary'}>Tirate a sorte</button>`}</div></section>`; };
 const RULES = [['mount', 'Viaggiate', 'A ogni turno scegliete una città. Con la marcia lunga arrivate più lontano, ma la prova è più difficile.'], ['scroll', 'Superate la prova', 'Chi è di turno risponde senza opzioni a Chi sono?, Risposta diretta e Indovina il verso. Poi gli altri alzano i cartelli. Cambiare prova dimezza i punti: ogni squadra può farlo 5 volte in tutta la partita.'], ['tree', 'Raccogliete i sigilli', 'Uno per area della Bibbia. Il numero necessario dipende dalla durata scelta.'], ['gift', 'Aprite le sorprese', 'Arrivano a caso tra un turno e l\'altro: domande per tutti, corsa alla Bibbia, mimo e altre sfide con tutta la sala.'], ['storm', 'Attenti agli imprevisti', 'Durano un giro e cambiano la mappa per tutti: strade chiuse, città illuminate, vie aperte.'], ['eye', 'Compite la missione', `È segreta e si scopre solo all\'arrivo: vale ${G.MISSION} punti.`], ['city', 'Tornate a Gerusalemme', 'Chi supera la prova finale vince. Se nessuno arriva in tempo, contano sigilli e punti.'], ['book', 'Usate gli aiuti', 'Una volta a partita: 60 secondi con la Bibbia aperta oppure, con almeno tre squadre, Barnaba: vi alleate con un\'altra squadra e guadagnate entrambe.']];
 const sheets = {
-  home: () => `<section class="home enter"><h1>Verso Gerusalemme</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="guide">Come si gioca</button><a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a><a class="btn link" href="missioni.html" target="_blank" rel="noopener">Stampa le missioni segrete</a></div></section>`,
+  home: () => `<section class="home enter"><h1>Verso Gerusalemme</h1><p>Un viaggio a squadre sulle strade della Bibbia, da giocare insieme.</p><div class="row">${game ? '<button class="btn" data-act="resume" data-primary>Riprendi la partita</button><button class="btn alt" data-act="setup">Nuova partita</button>' : '<button class="btn" data-act="setup" data-primary>Nuova partita</button>'}<button class="btn alt" data-act="guide">Come si gioca</button>${canInstall() ? '<button class="btn alt" data-act="install">Installa l\'app</button>' : ''}<a class="btn link" href="cartelli.html" target="_blank" rel="noopener">Stampa i cartelli A B C D</a><a class="btn link" href="missioni.html" target="_blank" rel="noopener">Stampa le missioni segrete</a></div></section>`,
   setup: () => `<form class="page setup enter" data-form="setup"><h2>Prepariamo il viaggio</h2>
     <fieldset><legend>Quante squadre?</legend>${seg('count', [2, 3, 4, 5, 6].map(n => [n, n]))}</fieldset>
     <fieldset><legend>Nomi delle squadre</legend><div class="names">${EMBLEMS.slice(0, prefs.count).map((e, i) => `<label>${tk(i)}<span class="sr">Squadra ${i + 1}</span><input maxlength="20" placeholder="${e[0]}" value="${esc(prefs.names[i] || '')}" autocomplete="off"></label>`).join('')}</div></fieldset>
@@ -506,8 +506,11 @@ const FINALE = {
     return `<section class="page end memories enter"><h2>I ricordi del viaggio</h2><div class="memos">${cards}</div>${m.reread.length ? `<div class="reread"><h3>Da rileggere a casa</h3><p>${m.reread.map(r => `<span>${esc(r)}</span>`).join('')}</p><small>Sono i passi delle prove non superate.</small></div>` : ''}<div class="row mid"><button class="btn link" data-act="fin-back">Torna alla classifica</button><button class="btn alt" data-act="home">Schermata iniziale</button><button class="btn" data-act="setup" data-primary>Nuova partita</button></div></section>`; }
 };
 
+let shownAt = '';
 function render() {
   const play = screen === 'play', ph = play ? game.phase : null;
+  // Cambiata schermata si riparte dall'alto, anche nei riquadri che scorrono da soli
+  const now = [screen, ph, play && game.turn, ph === 'trial' && game.step, ph === 'event' && game.event.step].join(); if (now !== shownAt) { shownAt = now; $('#side').scrollTop = $('#sheet').scrollTop = 0; }
   document.documentElement.classList.toggle('calm', calm());
   document.body.classList.toggle('home-on', !play); document.body.classList.toggle('first', screen === 'home');
   $('#side').innerHTML = play && ['map', 'level', 'final'].includes(ph) ? (moving ? side.map() : side[ph]()) : '';
@@ -561,6 +564,19 @@ function reward({ gains, seals }, area, before) {
 const readNames = () => { $$('.names input').forEach((el, i) => { prefs.names[i] = el.value.trim(); }); };
 function openTrial() { ui = { then: ui.then, deal: true }; startClock(demo() ? 0 : trialTime()); if (demo()) delete ui.time; save(); sfx.go(); render(); scrollTo(0, 0); }
 function endDemo() { game = saved; saved = null; stopClock(); moving = false; }
+// ---------- App installabile ----------
+// Chrome, Edge e Android offrono l'installazione da soli; su iPhone e iPad si passa dal menu Condividi, quindi si spiega come fare
+let installer = null;
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const canInstall = () => !installed() && (!!installer || apple);
+const homeAgain = () => { if (screen === 'home') render(); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; homeAgain(); });
+addEventListener('appinstalled', () => { installer = null; homeAgain(); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+// Sul telefono in verticale la mappa sta sopra le scelte: si torna su per vedere il viaggio
+const toMap = () => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
 const acts = {
   home() { stopClock(); moving = false; SC.fx.stop(); if (screen === 'setup') { readNames(); savePrefs(); } if (demo()) endDemo(); if (game && game.phase === 'end') game = null; screen = 'home'; ui = {}; render(); },
   setup() { if (game && game.phase === 'end') game = null; screen = 'setup'; ui = {}; render(); },
@@ -592,8 +608,8 @@ const acts = {
   'fin-back'() { ui.fin--; render(); },
   tune() { setAudio(!prefs.music, prefs.sound); render(); },
   'rules-end'() { screen = ui.then === 'play' ? 'play' : 'home'; ui = {}; sfx.go(); render(); },
-  travel(el) { if (moving || !allowed(el.dataset.city)) return; if (G.travel(game, el.dataset.city)) { save(); journey(game.from, () => { sfx.tap(); render(); scrollTo(0, 0); }); if (!moving) render(); } },
-  gofinal() { if (G.goFinal(game)) { save(); journey(game.from, () => { sfx.others(); render(); }); } },
+  travel(el) { if (moving || !allowed(el.dataset.city)) return; if (G.travel(game, el.dataset.city)) { save(); toMap(); journey(game.from, () => { sfx.tap(); render(); scrollTo(0, 0); }); if (!moving) render(); } },
+  gofinal() { if (G.goFinal(game)) { save(); toMap(); journey(game.from, () => { sfx.others(); render(); }); } },
   area(el) { G.startFinal(game, +el.dataset.v); openTrial(); },
   level(el) {
     if (!G.chooseLevel(game, el.dataset.v)) return;
@@ -644,6 +660,11 @@ const acts = {
   audio(el) { inBox(el, () => { setAudio(...AUDIO[el.dataset.v].slice(1)); render(); sfx.go(); }); },
   full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); },
   settings() { settings(); $('#settings').showModal(); },
+  install() {
+    if (installer) { const ask = installer; installer = null; ask.prompt(); ask.userChoice.finally(homeAgain); return; }
+    $('#settings').innerHTML = `<h2 id="set-title">Installa l'app</h2><ol class="steps"><li>Aprite questa pagina con <b>Safari</b>.</li><li>Toccate <b>Condividi</b>, il quadrato con la freccia verso l'alto.</li><li>Scegliete <b>Aggiungi alla schermata Home</b> e poi <b>Aggiungi</b>.</li></ol><p>Il gioco avrà la sua icona e, dopo la prima apertura, funzionerà anche senza internet.</p><div class="row"><button class="btn" data-act="close">Ho capito</button></div>`;
+    $('#settings').showModal();
+  },
   close() { delete ui.recall; $('#settings').close(); },
   'reset-seen'() { store.del('seen'); if (game && !demo()) { game.seen = game.used.slice(); save(); } settings(); },
   pref(el) { inBox(el, () => { prefs[el.dataset.k] = JSON.parse(el.dataset.v); if (el.dataset.k === 'music') { prefs.vol = prefs.music; render(); } savePrefs(); }); }

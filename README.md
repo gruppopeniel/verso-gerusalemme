@@ -79,3 +79,12 @@ La musica di sottofondo è originale (`js/music.js`): una danza nello spirito de
 Quando si pubblica una modifica a stile o script conviene aumentare il numero `?v=` in `index.html` e `missioni.html`, così i browser caricano subito la versione nuova.
 
 Caratteri IM Fell English e Alegreya: licenze nella cartella `fonts`.
+
+## Installare l'app
+
+Il gioco si può installare su telefono, tablet e computer e, dopo la prima apertura, funziona anche senza internet.
+
+- **Android, Chrome, Edge:** pulsante «Installa l'app» nella schermata iniziale (oppure dal menu del browser).
+- **iPhone e iPad:** in Safari, Condividi → Aggiungi alla schermata Home.
+
+Quando si pubblica una modifica, la versione nuova si scarica in sottofondo e compare alla successiva apertura. Chi cambia un file del gioco deve aggiornare `VERSION` in `sw.js`: `node --test tests/*.test.js` controlla e indica il valore giusto.

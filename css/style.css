@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pawn{transition:opacity .3s}.pawn.now{animation:bob 1.5s ease-in-out infinite}
 
 #tools{position:fixed;left:.8rem;top:.8rem;display:flex;gap:.45rem;z-index:5}
-.tool{width:2.7rem;height:2.7rem;border:.12rem solid var(--ink);border-radius:50%;background:var(--pale);display:grid;place-items:center;font-size:1.2rem}
+.tool{--s:min(2.7rem,(100vw - 4rem)/6);width:var(--s);height:var(--s);border:.12rem solid var(--ink);border-radius:50%;background:var(--pale);display:grid;place-items:center;font-size:1.2rem}
 .tool:hover{background:var(--gold)}
 
 /* Colonna */
@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .areas button:hover{background:var(--gold)}
 
 /* Foglio della prova */
-#sheet{position:fixed;inset:0;display:grid;place-items:center;padding:3.9rem 1.2rem 1.2rem;overflow:auto;background:#2a1709a6;z-index:3}
+#sheet{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:3.9rem 1.2rem 1.2rem;overflow:auto;background:#2a1709a6;z-index:3}
 #sheet:empty{display:none}
 #sheet.clear{background:linear-gradient(90deg,#f3e3b900 40%,#f3e3b9f2 66%)}
 .page{width:min(100%,72rem);background:var(--paper) url(../img/mappa.webp) right top/240rem;background-blend-mode:soft-light;border:.16rem solid var(--ink);outline:.08rem solid var(--ink);outline-offset:-.5rem;border-radius:.3rem;padding:1.5rem 2rem 1.4rem;box-shadow:0 1rem 3rem #0008}
@@ -237,7 +237,6 @@ dialog::backdrop{background:#2a1709b8}dialog h2{font-size:2rem}dialog small{disp
 @keyframes thud{30%{transform:translateY(.35rem) rotate(.25deg)}65%{transform:translateY(-.12rem) rotate(-.15deg)}}
 @keyframes got{35%{transform:scale(1.7)}}
 
-@media(max-width:600px){#side .team .s .seal{width:1.15rem;height:1.15rem}#side .team .s{gap:.1rem}}
 
 /* Mappa viva: città illustrate, luce del giorno, nuvole */
 .calm :is(.walker,.birds,.foot,.clouds){display:none}
@@ -342,7 +341,7 @@ body:has(.tableau) :is(#map,#side){visibility:hidden}
 
 /* Sotto un foglio aperto la mappa si ferma: meno lavoro per il computer */
 body:not(.first):has(#sheet .page,#sheet .tableau) #map *{animation-play-state:paused}
-@media(max-height:800px) and (min-width:821px){#sheet:not(.full){padding-block:.75rem}.page{padding-block:.9rem 1rem}}
+@media(max-height:800px) and (orientation:landscape){#sheet:not(.full){padding-block:.75rem}.page{padding-block:.9rem 1rem}}
 
 /* Missioni e finale */
 #sheet{overflow-x:hidden}
@@ -382,7 +381,7 @@ body:not(.first):has(#sheet .page,#sheet .tableau) #map *{animation-play-state:p
 @keyframes dawn{from{opacity:0}}
 @keyframes enterin{80%{opacity:1}to{transform:translate(var(--x),-150px) scale(.5);opacity:0}}
 @keyframes dealt{from{opacity:0;transform:translateY(-6rem) rotate(9deg)}}
-@media(max-width:820px){.cards:has(.card:nth-child(5)) .card{width:calc(50% - .4rem)}.page:before,.page:after{left:-.35rem;right:-.35rem}.memos{grid-template-columns:1fr}.card{width:calc(50% - .5rem)}.reveal li{flex-wrap:wrap}.reveal div{flex:1 0 70%}.reveal em{width:100%;text-align:right}.caption .how{font-size:1.15rem}.secret b{font-size:2rem}.secret p{font-size:1.35rem}}
+@media(max-width:820px) and (orientation:portrait){.cards:has(.card:nth-child(5)) .card{width:calc(50% - .4rem)}.page:before,.page:after{left:-.35rem;right:-.35rem}.memos{grid-template-columns:1fr}.card{width:calc(50% - .5rem)}.reveal li{flex-wrap:wrap}.reveal div{flex:1 0 70%}.reveal em{width:100%;text-align:right}.caption .how{font-size:1.15rem}.secret b{font-size:2rem}.secret p{font-size:1.35rem}}
 
 /* Numeri: Alegreya, perché le cifre antiche del Fell si confondono da lontano */
 .clock,.lev .x,.lev .v,.team .p,.rank .p,.opt .pos,.clues li:before{font-family:Alegreya,serif;font-weight:700}
@@ -392,7 +391,7 @@ body:not(.first):has(#sheet .page,#sheet .tableau) #map *{animation-play-state:p
 .dest.two button{grid-template-columns:1.9rem 1fr}.dest.two em{grid-column:2;text-align:left;font-size:.92rem}.dest.two b{display:block;line-height:1}.dest.two span:not(.seal){font-size:.95rem;line-height:1.1;display:block}
 .team{padding:.25rem .45rem;gap:.1rem .45rem}.team .tk{width:1.6rem;height:1.6rem;font-size:.95rem}.team .s .seal{width:1.35rem;height:1.35rem;font-size:.8rem}.team .s small{white-space:nowrap}
 .answer .big{display:flex;align-items:center;gap:.7rem;margin-bottom:.2rem}
-@media(min-width:821px){
+@media(orientation:landscape){
   :root{font-size:clamp(13px,min(1.32vw,2.3vh),46px)}
   #side{padding-block:1rem .8rem}.head{margin-bottom:.5rem}.head h1{font-size:2rem}.head .tk{width:3rem;height:3rem}
   .what{margin-bottom:.6rem;font-size:1.12rem}.lev{gap:.45rem}.lev button{padding:.35rem .9rem}.lev .x{font-size:2.5rem}
@@ -402,18 +401,52 @@ body:not(.first):has(#sheet .page,#sheet .tableau) #map *{animation-play-state:p
   .others .clues,.verdict .clues{gap:.1rem;margin-top:0}.others .clues li,.verdict .clues li{font-size:1.2rem;padding:.08rem .2rem}.others .clues li:before,.verdict .clues li:before{font-size:1.2rem}
   .dest em:empty{display:none}.box{margin-top:.6rem;padding-top:.5rem}.verdict .gain{margin-top:.5rem}.verdict .answer{padding:.4rem 1rem;margin-top:.6rem}.votes{gap:.3rem 1.6rem}.verdict .row,.others .row{margin-top:.6rem}.others .mini{margin-top:.6rem;padding-top:.4rem}.others .opts{margin-top:.5rem;gap:.45rem}.verdict .opt{padding:.35rem .6rem}.others .opt{padding:.35rem .6rem}
 }
-@media(max-width:820px){
-  body{height:auto;min-height:100dvh;overflow:auto}
-  #map{position:relative;height:102vw;overflow:hidden}#map>svg{width:100%}
-  body:not(.home-on) #map>svg{top:12vw;height:90vw} /* la mappa scende sotto i pulsanti, che altrimenti coprono Damasco */
+/* Schermo in verticale: mappa sopra, scelte sotto, e la pagina scorre */
+@media(orientation:portrait){
+  :root{font-size:clamp(16px,min(2.35vw,2.35vh),46px);--map:min(102vw,58vh)}
+  @supports(height:1svh){:root{--map:min(102vw,58svh)}}
+  body{height:auto;min-height:100vh;min-height:100dvh;overflow:auto}
+  #map{position:relative;height:var(--map);overflow:hidden}
+  #map>svg{width:100%;top:12%;height:87%} /* la mappa comincia sotto i pulsanti, che altrimenti coprono Damasco */
   #side{position:static;width:100%;padding:1rem;background:#f3e3b9;overflow:visible}
   body.home-on #map{position:fixed;inset:0;height:auto}
-  #sheet{padding:3.8rem .6rem .8rem;align-items:start}#sheet.clear{background:#f3e3b9d9;align-items:center}
+  body.home-on #map>svg{top:0;height:100%;width:112vh;left:calc(50% - 53vh)}
+  #sheet{padding:3.8rem .6rem 1rem;align-items:start}#sheet.clear{background:#f3e3b9d9;align-items:center}
+  .home h1{font-size:min(3.6rem,15vw)}.city text{font-size:26px}
+}
+@media(orientation:portrait) and (max-width:700px){
   .page{padding:1.2rem 1rem}.page h2{font-size:1.75rem}.opts,.rules{grid-template-columns:1fr}.opt{font-size:1.25rem;padding:.35rem .5rem}
   .L{width:2.3rem;height:2.3rem;font-size:1.5rem}.clues li{font-size:1.25rem}.votes,.names{grid-template-columns:minmax(0,1fr)}.head h1{font-size:1.8rem}
-  .home h1{font-size:3.6rem}.vote button{width:2.5rem}.vote .tick{width:auto}.city text{font-size:30px}
+  .vote button{width:2.5rem}.vote .tick{width:auto}.city text{font-size:30px}
   .rank .s{display:none}.end h2{font-size:2.2rem}.rules li{font-size:1.15rem}
 }
+/* Schermo basso in orizzontale: i pulsanti stanno in colonna a sinistra, sul mare, e non coprono i titoli */
+@media(orientation:landscape) and (max-height:800px){
+  body:not(:has(.tableau)) #tools{flex-direction:column}
+  #sheet:not(.full,.clear){padding-left:4.2rem}
+}
+/* Con le dita servono testi e pulsanti un po' più grandi */
+@media(orientation:landscape) and (pointer:coarse){:root{font-size:clamp(15px,min(1.32vw,2.3vh),46px)}}
+/* Telefono in orizzontale: mappa a sinistra, scelte a destra che scorrono per conto loro */
+@media(orientation:landscape) and (max-height:500px){
+  #map>svg{width:54%;height:98%}#side{width:46%;padding:.6rem .8rem .7rem 1.7rem}
+  #tools{left:.5rem;top:.5rem;gap:min(.4rem,1.2vh)}.tool{width:min(2.7rem,14.5vh);height:min(2.7rem,14.5vh)}
+  #sheet:not(.full,.clear){padding-block:.7rem}.page{padding:.8rem 1.2rem .9rem}.page h2{font-size:1.7rem}
+  .head{margin-bottom:.35rem}.head h1{font-size:1.5rem}.head .tk{width:2.4rem;height:2.4rem;font-size:1.4rem}.head small{font-size:1rem}
+  .home{padding:.4rem;width:min(26rem,54%)}.home h1{font-size:min(2.9rem,14vh)}.home p{font-size:1.1rem;margin:.4rem auto .6rem}.home .row{gap:.4rem;margin-top:.4rem}.home .btn:not(.link){font-size:1.25rem;padding:.35rem 1rem .4rem;min-width:15rem}.home .btn.link{font-size:1rem;padding-block:.3rem}
+  .caption{padding:.5rem 1.2rem .8rem}.caption h2{font-size:1.8rem}.caption .how{font-size:1.1rem}.event.intro h2{font-size:2.2rem}.wax{width:4.6rem;height:4.6rem;font-size:2.4rem}
+  .city text{font-size:28px}
+}
+/* Nomi lunghi: vanno a capo invece di essere tagliati */
+.team .n,.vote .n{white-space:normal;line-height:1.05;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+@media(max-width:600px),(max-height:500px){.team .n{font-size:.92rem}#side .team .s{gap:.1rem}#side .team .s .seal{flex:0 1 1.15rem;min-width:0;width:auto;height:auto;aspect-ratio:1}}
+.g-top .btn.link{min-height:2.4rem}
+.dest.two{grid-template-columns:repeat(2,minmax(0,1fr))}.areas{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:360px),(orientation:landscape) and (max-width:700px){.dest.two,.areas{grid-template-columns:minmax(0,1fr)}}
+.lev{grid-template-columns:minmax(0,1fr)}
+@media(orientation:landscape) and (max-width:700px){.lev button{grid-template-columns:2.6rem minmax(0,1fr) auto;padding:.35rem .6rem}.lev .x{font-size:1.8rem}.lev b{font-size:1.35rem}.lev .v{font-size:1.35rem}}
+.steps{font-size:1.2rem;padding-left:1.4rem;margin:.8rem 0;display:grid;gap:.5rem}
+@media(pointer:coarse){.btn,.seg button,.pal button,.dest button{min-height:2.5rem}.seg button{min-width:2.8rem}.vote button{min-width:2.4rem}}
 
 /* Indovina il verso: il racconto del versetto, dove cercarlo e il tempo che si consuma */
 .riddle{display:flex;gap:1.1rem;align-items:center;padding:.9rem 1.2rem;background:#f8ebca;border:.13rem solid var(--ink);border-radius:.4rem}
