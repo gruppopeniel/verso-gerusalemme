@@ -202,7 +202,7 @@ dialog::backdrop{background:#2a1709b8}dialog h2{font-size:2rem}dialog small{disp
 .fish{animation:dive 13s ease-in-out infinite}
 .birds{animation:fly 46s linear infinite}
 .walker{offset-rotate:0deg;animation:walk 17s ease-in-out calc(var(--n)*2.2s) infinite both}
-.foot{fill:#4a2c17;animation:fade 1.5s ease-in forwards}
+.foot{fill:#4a2c17;opacity:.8;animation:tread .25s ease-out}@keyframes tread{from{opacity:0}}#trail.gone{opacity:0;transition:opacity 1.6s ease-in .7s}
 .flag[data-new]{animation:plant .8s cubic-bezier(.3,1.6,.6,1) .5s both;transform-box:fill-box;transform-origin:0 100%}
 #side .head{animation:slide .45s ease-out both}
 #side :is(.dest li,.lev button,.areas button){animation:slide .4s ease-out both}

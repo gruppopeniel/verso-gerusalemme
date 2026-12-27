@@ -194,31 +194,40 @@ function camera() {
   document.body.classList.remove('moving'); cam.style.transition = ''; cam.style.transform = frameOn(x, y, near ? 1.35 : 1);
 }
 const roadIndex = (a, b) => G.ROADS.findIndex(r => r.includes(a) && r.includes(b));
-// Il viaggio: la ripresa stringe sulla pedina, la segue lungo la strada e si ferma sulla città d'arrivo
-const ZOOM = 3.3, READY = 1100, REST = 900;
+// Un'orma: suola e tallone, girata nel verso del cammino, un passo a destra e uno a sinistra della strada
+const PACE = 13;
+function footprint(p, q, n) {
+  const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, side = n % 2 ? 6.5 : -6.5;
+  return `<g transform="translate(${p.x - dy / d * side} ${p.y + dx / d * side}) rotate(${Math.atan2(dy, dx) * 180 / Math.PI + 90})"><path class="foot" d="M0-6.5c2.4 0 3.200 2.200 2.800 4.300C2.500-.7 1.900.2 1.700 1h-3.400c-.2-.8-.8-1.700-1.100-3.200C-3.200-4.300-2.400-6.500 0-6.500zM-1.700 2.100h3.400c.6 4.200-4 4.200-3.400 0z"/></g>`;
+}
+// Il viaggio: la pedina parte da dov'era, la ripresa le si avvicina con calma, la segue e si ferma sulla città d'arrivo
+const ZOOM = 2.5, READY = 1100, REST = 900;
 function journey(from, done) {
   const to = G.team(game).city, path = G.ways(game, from)[to].path, el = () => $(`#pawns [data-i="${game.turn}"]`);
   if (calm() || path.length < 2) return done();
-  moving = true; render(); document.body.classList.add('moving'); $('#cam').style.transition = 'none';
+  const end = pawnXY(game.turn); G.team(game).city = from; const start = pawnXY(game.turn); moving = true; $('#trail').innerHTML = ''; $('#trail').classList.remove('gone');
+  drawMap(); G.team(game).city = to; const pawns = $('#pawns').innerHTML; render(); $('#pawns').innerHTML = pawns; document.body.classList.add('moving'); $('#cam').style.transition = 'none';
   const legs = path.slice(1).map((c, i) => { const k = roadIndex(path[i], c); return { road: roads[k], len: roads[k].getTotalLength(), back: G.ROADS[k][0] !== path[i] }; });
   const total = legs.reduce((s, l) => s + l.len, 0), hops = Math.max(3, Math.round(total / 38)), ms = 1300 + total * 3.2, me = game;
   const at = d => { let l = legs[0]; for (l of legs) { if (d <= l.len) break; if (l !== legs.at(-1)) d -= l.len; } return l.road.getPointAtLength(l.back ? l.len - d : d); };
-  const cam = { x: 500, y: 450, k: 1 }, start = pawnXY(game.turn), mix = (a, b, k) => a + (b - a) * k; let t0 = 0, last = 0, hop = 0, landed = false;
+  const cam = { x: start[0], y: start[1] }, smooth = k => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k; let t0 = 0, last = 0, hop = 0, steps = 0, landed = false;
   requestAnimationFrame(function step(t) {
     if (screen !== 'play' || game !== me) { moving = false; camera(); return; }
     t0 = t0 || t; const dt = Math.min(60, t - (last || t)) / 1000, now = t - t0 - READY; last = t;
     const k = clamp(now / ms, 0, 1), way = k * k * (3 - 2 * k), p = at(total * way), next = at(total * Math.min(1, way + 30 / total)), e = el();
     // la pedina salta, si piega in avanti e si schiaccia quando tocca terra
     const beat = way * hops, up = k > 0 && k < 1 ? Math.abs(Math.sin(beat * Math.PI)) : 0, squash = k > 0 && k < 1 ? 1 - .2 * (1 - Math.min(1, up * 2.5)) : 1 - .22 * Math.max(0, Math.sin(clamp((now < 0 ? now + 300 : now - ms) / 300, 0, 1) * Math.PI));
-    const lean = up * clamp((next.x - p.x) * .4, -13, 13), join = clamp((now + READY) / 400, 0, 1);
-    if (e) e.setAttribute('transform', `translate(${mix(start[0], p.x, join)} ${mix(start[1], p.y, join) - up * 17}) rotate(${lean}) scale(${(2 - squash) * 1.12} ${squash * 1.12})`);
-    if (Math.floor(beat) > hop && k < 1) { hop = Math.floor(beat); sfx.foot(hop); $('#trail').insertAdjacentHTML('beforeend', `<ellipse class="foot" cx="${p.x + (hop % 2 ? 4 : -4)}" cy="${p.y + 3}" rx="4" ry="2.400"/>` + [-1, 0, 1].map(n => `<circle class="puff" cx="${p.x + n * 7}" cy="${p.y}" r="${6 - Math.abs(n)}" style="--x:${n * 13}px"/>`).join('')); }
-    // prima si stringe sulla pedina ferma, poi la tiene al centro per tutto il cammino
-    const a = 1 - Math.exp(-dt * 7);
-    cam.k = mix(cam.k, ZOOM, 1 - Math.exp(-dt * 3.6)); cam.x = mix(cam.x, mix(p.x, next.x, .35), a); cam.y = mix(cam.y, mix(p.y, next.y, .35) - 14, a); $('#cam').style.transform = frameOn(cam.x, cam.y, cam.k);
+    const lean = up * clamp((next.x - p.x) * .4, -13, 13), walked = total * way, off = smooth(clamp(1 - walked / 40, 0, 1)), on = smooth(clamp(1 - (total - walked) / 40, 0, 1)), first = at(0), goal = at(total);
+    const x = p.x + (start[0] - first.x) * off + (end[0] - goal.x) * on, y = p.y + (start[1] - first.y) * off + (end[1] - goal.y) * on;
+    if (e) e.setAttribute('transform', `translate(${x} ${y - up * 17}) rotate(${lean}) scale(${(2 - squash) * 1.12} ${squash * 1.12})`);
+    if (Math.floor(beat) > hop && k < 1) { hop = Math.floor(beat); sfx.foot(hop); $('#trail').insertAdjacentHTML('beforeend', [-1, 0, 1].map(n => `<circle class="puff" cx="${x + n * 7}" cy="${y}" r="${6 - Math.abs(n)}" style="--x:${n * 13}px"/>`).join('')); }
+    while ((steps + 1) * PACE < walked) { steps++; const d = steps * PACE; $('#trail').insertAdjacentHTML('beforeend', footprint(at(d), at(Math.min(total, d + 2)), steps)); }
+    // la ripresa si avvicina con calma alla pedina ancora ferma, poi la accompagna per tutto il cammino
+    const a = 1 - Math.exp(-dt * 5), near = smooth(clamp((t - t0) / 1700, 0, 1));
+    cam.x = mix(cam.x, mix(x, next.x, .35), a); cam.y = mix(cam.y, mix(y, next.y, .35) - 14, a); $('#cam').style.transform = frameOn(mix(500, cam.x, near), mix(450, cam.y, near), mix(1, ZOOM, near));
     if (k === 1 && !landed) { landed = true; arrival(to); }
     if (now < ms + REST) return requestAnimationFrame(step);
-    moving = false; done(); setTimeout(() => { if (!moving) $('#trail').innerHTML = ''; }, 1600);
+    moving = false; done(); $('#trail').classList.add('gone'); setTimeout(() => { if (!moving) $('#trail').innerHTML = ''; }, 2400);
   });
 }
 // La città accoglie chi arriva: rimbalzo, onda di luce e scintille
