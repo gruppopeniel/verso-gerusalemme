@@ -183,7 +183,8 @@ function drawMap() {
   $$('.city').forEach(el => { const c = el.dataset.city, d = D.find(x => x.city === c);
     el.setAttribute('class', `city ${c === G.HUB ? 'hub' : ''} ${on && G.shut(game, c) ? 'shut' : ''} ${d && allowed(c) ? 'go' : ''} ${d && d.steps === 2 ? 'far' : ''} ${d && !d.has && allowed(c) ? 'need' : ''}`);
     const w = on && game.cities[c] ? game.cities[c].won : 0;
-    el.querySelector('.flags').innerHTML = w ? `<path class="flag" d="M24 6v-44l20 8-20 8" fill="${w > 1 ? '#a32a1c' : '#e3b04b'}" ${ui.planted === c ? 'data-new' : ''}/>` : ''; });
+    const crowd = on && game.teams.filter(t => t.city === c).length > 1; // la bandierina sta a sinistra, libera dalla pedina; con più squadre si alza sopra le teste
+    el.querySelector('.flags').innerHTML = w ? `<path class="flag" d="${crowd ? 'M-24 6v-82l20 8-20 8' : 'M-24 6v-44l-20 8 20 8'}" fill="${w > 1 ? '#a32a1c' : '#e3b04b'}" ${ui.planted === c ? 'data-new' : ''}/>` : ''; });
   $('#pawns').innerHTML = !on ? WALKERS : game.teams.map((t, i) => i).sort((a, b) => pawnXY(a)[1] - pawnXY(b)[1]).map(i => `<g data-i="${i}" transform="translate(${pawnXY(i)})"><g class="pawn ${i === game.turn && game.phase !== 'end' ? 'now' : ''}">${pawnSVG(game.teams[i].emblem)}</g></g>`).join('');
 }
 // Pellegrini che attraversano la mappa nella schermata iniziale

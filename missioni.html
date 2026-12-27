@@ -14,6 +14,6 @@ article span{font:1.05rem Fell,serif;color:#a32a1c}h2{font:400 1.75rem/1.1 Fell,
 </style></head><body>
 <div class="top"><p>Una carta per squadra: il gioco dice quale numero consegnare. Ritagliatele e piegatele, così nessun altro le legge.</p><button onclick="print()">Stampa</button></div>
 <main></main>
-<script src="js/questions.js?v=7"></script><script src="js/game.js?v=7"></script>
+<script src="js/questions.js?v=8"></script><script src="js/game.js?v=8"></script>
 <script>document.querySelector('main').innerHTML = Game.MISSIONS.map((m, i) => `<article><span>Carta ${i + 1} · missione segreta</span><h2>${m.name}</h2><p>${m.task}</p><small>${m.ref} · vale ${Game.MISSION} punti, si svela all'arrivo</small></article>`).join('');</script>
 </body></html>
