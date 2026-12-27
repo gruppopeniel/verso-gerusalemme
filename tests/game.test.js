@@ -21,6 +21,29 @@ test('contenuti: quantità, forma e nessun doppione', () => {
   });
   assert.ok(!all.some(q => /moglie di Adamo/.test(q.question || '')));
 });
+
+test('inglese: stesse prove, stessi riferimenti e nessun testo rimasto in italiano', () => {
+  const EN = require('../js/questions.en.js'), flat = b => Object.values(b.items).flatMap(a => a.flatMap(l => Object.values(l).flat())), it = flat(BANK), en = flat(EN);
+  const nums = t => (t.match(/\d+/g) || []).join(), italian = /[àèéìòù«»]|\b(il|gli|della|dei|di|che|per|con|una|nel|sono|quale|chi)\b/i;
+  assert.deepEqual(en.map(q => q.id), it.map(q => q.id));
+  en.forEach((q, i) => {
+    assert.equal(new Set(q.options).size, 4, q.id); assert.ok(q.options.every(Boolean), q.id);
+    ['question', 'note', 'where', 'ref'].forEach(k => assert.equal(!!q[k], !!it[i][k], q.id + k)); assert.equal((q.clues || []).filter(Boolean).length, (it[i].clues || []).length, q.id);
+    if (!/^(Michea 5|Galati 5:22$)/.test(it[i].ref)) assert.equal(nums(q.ref), nums(it[i].ref), q.id); // Michea 5:1 è 5:2 nelle Bibbie inglesi
+    assert.doesNotMatch([q.question, q.note, q.where, q.ref, ...q.options, ...(q.clues || [])].join(' '), italian, q.id);
+    if (q.type === 'verso') { const [r, ...w] = q.options.map(o => o.match(/^(.+ \d+):(\d+)$/)); w.forEach(x => assert.ok(x[1] !== r[1] || Math.abs(x[2] - r[2]) > 1, q.id)); }
+  });
+  Object.keys(BANK.events).forEach(k => assert.equal(EN.events[k].length, BANK.events[k].length, k));
+  EN.events.coro.forEach((c, i) => assert.equal(c.items.length, BANK.events.coro[i].items.length));
+});
+test('inglese: si cambia lingua a partita iniziata senza toccare lo stato', () => {
+  const s = start('diretta'), before = JSON.stringify(s), it = G.trial(s), names = [G.TYPES.chi, G.LEVELS.esperto.name, G.MISSIONS[0].name];
+  G.setLanguage('en'); const en = G.trial(s);
+  assert.equal(JSON.stringify(s), before); assert.equal(en.id, it.id); assert.equal(en.right, it.right); assert.notEqual(en.question, it.question);
+  assert.deepEqual([G.TYPES.chi, G.LEVELS.esperto.name, G.MISSIONS[0].name, G.cityName('Gerico')], ['Who am I?', 'Expert', 'Like Jonah', 'Jericho']);
+  Object.keys(G.CITIES).concat(G.HUB).forEach(c => assert.ok(G.cityName(c), c));
+  G.setLanguage('it'); assert.deepEqual([G.TYPES.chi, G.LEVELS.esperto.name, G.MISSIONS[0].name], names); assert.equal(G.trial(s).question, it.question);
+});
 test('mappa: strade, passaggio libero da Gerusalemme, marcia lunga', () => {
   assert.equal(G.routes('Ebron').Gerico.steps, 1);
   assert.deepEqual(G.routes('Ebron').Gerico.path, ['Ebron', 'Gerusalemme', 'Gerico']);

@@ -1,8 +1,9 @@
 // Regole del gioco: nessun accesso alla pagina, solo lo stato della partita.
 (function (root, factory) {
-  if (typeof module !== 'undefined') module.exports = factory(require('./questions.js'));
-  else root.Game = factory(root.BANK);
-})(typeof window !== 'undefined' ? window : globalThis, function (BANK) {
+  if (typeof module !== 'undefined') module.exports = factory(require('./questions.js'), require('./questions.en.js'));
+  else root.Game = factory(root.BANK, root.BANK_EN);
+})(typeof window !== 'undefined' ? window : globalThis, function (BANK, BANK_EN) {
+  const BANKS = { it: BANK, en: BANK_EN };
   const HUB = 'Gerusalemme', LETTERS = ['A', 'B', 'C', 'D'], LEVEL_IDS = ['semplice', 'intermedio', 'esperto'];
   const LEVELS = { semplice: { name: 'Semplice', mult: 1 }, intermedio: { name: 'Intermedio', mult: 2 }, esperto: { name: 'Esperto', mult: 3 } };
   const TYPES = { chi: 'Chi sono?', ordine: 'Metti in ordine', intruso: 'L\'intruso', verso: 'Indovina il verso', diretta: 'Risposta diretta' };
@@ -40,8 +41,40 @@
   ];
   const near = {};
   ROADS.forEach(([a, b]) => { (near[a] = near[a] || []).push(b); (near[b] = near[b] || []).push(a); });
+  // Lingua: cambiano solo i testi. Id, chiavi e nomi delle città nello stato restano quelli italiani, così una partita salvata vale in entrambe le lingue
+  const EN = {
+    levels: { semplice: 'Easy', intermedio: 'Medium', esperto: 'Expert' },
+    types: { chi: 'Who am I?', ordine: 'Put in order', intruso: 'Odd one out', verso: 'Find the verse', diretta: 'Direct answer' },
+    events: { tutti: 'Everyone answers', corsa: 'Bible race', mimo: 'Without words', catena: 'The chain', coro: 'The whole room' },
+    omens: { tempesta: 'Storm at sea', briganti: 'Robbers on the road', acque: 'The waters part', stella: 'The star', mura: 'The walls fall', manna: 'Manna' },
+    cities: { Gerusalemme: 'Jerusalem', Ebron: 'Hebron', Gerico: 'Jericho', Carmelo: 'Carmel', Ioppe: 'Joppa', Nazaret: 'Nazareth', Capernaum: 'Capernaum', Damasco: 'Damascus', Cesarea: 'Caesarea', Samaria: 'Samaria', 'Beer-Sceba': 'Beersheba', Tiro: 'Tyre', Nebo: 'Nebo' },
+    missions: [
+      { name: 'Like Jonah', ref: 'Jonah 1:3', task: 'Pass two challenges in cities by the sea: Tyre, Carmel, Caesarea or Joppa.' },
+      { name: 'Like Saul', ref: 'Acts 9:3', task: 'Reach Damascus and pass a challenge there.' },
+      { name: 'Like David facing Goliath', ref: '1 Samuel 17:45', task: 'Pass an Expert challenge.' },
+      { name: 'Like Abraham', ref: 'Genesis 12:9', task: 'Stop at both Hebron and Beersheba.' },
+      { name: 'Like Moses', ref: 'Deuteronomy 34:1', task: 'Climb Nebo and pass a challenge there.' },
+      { name: 'Like the Magi', ref: 'Matthew 2:1', task: 'Make two long marches.' },
+      { name: 'Like the Jews of Berea', ref: 'Acts 17:11', task: 'Use “Open the Bible” and pass that challenge.' },
+      { name: 'Like Solomon', ref: '1 Kings 4:29', task: 'Pass a “Who am I?” challenge using no more than three clues.' },
+      { name: 'Like Elijah on Carmel', ref: '1 Kings 18:20', task: 'Pass three challenges in a row, with no mistakes in between.' },
+      { name: 'Like the persistent widow', ref: 'Luke 18:1-5', task: 'Pass a challenge on the turn right after getting one wrong.' },
+      { name: 'Like Jesus in Galilee', ref: 'Matthew 4:13', task: 'Stop at both Nazareth and Capernaum.' },
+      { name: 'Like Esther', ref: 'Esther 4:14', task: 'Pass challenges of three different types.' }
+    ]
+  };
+  const texts = o => ({ ...o }), IT = { levels: Object.fromEntries(LEVEL_IDS.map(l => [l, LEVELS[l].name])), types: texts(TYPES), events: texts(EVENTS), omens: texts(OMENS), missions: MISSIONS.map(({ name, ref, task }) => ({ name, ref, task })) };
   const byId = {};
-  Object.values(BANK.items).forEach(areas => areas.forEach(levels => Object.values(levels).flat().forEach(q => { byId[q.id] = q; })));
+  let lang;
+  function setLanguage(l) {
+    lang = l === 'en' ? 'en' : 'it'; BANK = BANKS[lang]; const t = lang === 'en' ? EN : IT;
+    LEVEL_IDS.forEach(k => { LEVELS[k].name = t.levels[k]; });
+    Object.assign(TYPES, t.types); Object.assign(EVENTS, t.events); Object.assign(OMENS, t.omens); MISSIONS.forEach((m, i) => Object.assign(m, t.missions[i]));
+    Object.values(BANK.items).forEach(areas => areas.forEach(levels => Object.values(levels).flat().forEach(q => { byId[q.id] = q; })));
+    return BANK;
+  }
+  const cityName = c => lang === 'en' ? EN.cities[c] : c;
+  setLanguage('it');
 
   // Strada più breve da una città a tutte le altre. Passare da Gerusalemme non costa una tappa.
   function routes(from, closed) {
@@ -238,7 +271,7 @@
     out.traveller = best(L => new Set(L.filter(x => !x.final).map(x => x.city)).size);
     out.streak = best(L => { let m = 0, n = 0; L.forEach(x => { n = x.ok ? n + 1 : 0; m = Math.max(m, n); }); return m; });
     out.friends = s.log.filter(x => x.ally !== null && x.ok).map(x => [x.team, x.ally]);
-    out.reread = [...new Set(s.log.filter(x => !x.ok).map(x => byId[x.id].ref).filter(r => !/^(Indice|Da) |–/.test(r)))].slice(-6);
+    out.reread = [...new Set(s.log.filter(x => !x.ok).map(x => byId[x.id].ref).filter(r => !/^(Indice|Da|Contents|From) |–/.test(r)))].slice(-6);
     return out;
   }
   const restock = (s, rng) => Object.keys(CITIES).forEach(c => { if (!stocked(s, s.cities[c].type, CITIES[c])) assign(s, c, rng); });
@@ -296,5 +329,5 @@
   const ranking = s => s.teams.map((t, i) => i).sort((a, b) => cmp(s.teams[a], s.teams[b]));
   const winners = s => { const r = ranking(s); return r.filter(i => cmp(s.teams[i], s.teams[r[0]]) === 0); };
 
-  return { HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, SWAPS, SEARCH, byId, routes, create, castLots, begin, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, swapsLeft, worth, halve, why, trial, canBible, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners, EVENTS, PRIZE, prepareEvent, openEvent, content, coroGoal, alive, pass, knockOut, reopenEvent, eventWinners, closeEvent, OMENS, SEA, AMBUSH, STAR, MANNA, MISSION, MISSIONS, omen, shut, ways, starred, prepareOmen, acceptOmen, needy, embark, memories };
+  return { setLanguage, cityName, HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, SWAPS, SEARCH, byId, routes, create, castLots, begin, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, swapsLeft, worth, halve, why, trial, canBible, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners, EVENTS, PRIZE, prepareEvent, openEvent, content, coroGoal, alive, pass, knockOut, reopenEvent, eventWinners, closeEvent, OMENS, SEA, AMBUSH, STAR, MANNA, MISSION, MISSIONS, omen, shut, ways, starred, prepareOmen, acceptOmen, needy, embark, memories };
 });

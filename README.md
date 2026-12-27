@@ -65,14 +65,17 @@ Una volta a partita: **Apri la Bibbia** (60 secondi di ricerca) e **Barnaba** (s
 
 Impostazioni, nomi, partita in corso e prove già uscite restano salvati solo nel browser usato.
 
+## Lingue
+Il gioco è in italiano e in inglese (*The Road to Jerusalem*). Si cambia in **Impostazioni → Lingua** o in fondo alla schermata iniziale, anche a partita iniziata: prove, punti e risposte restano gli stessi, cambiano solo i testi. Al primo avvio il gioco è in inglese se lo è il browser, altrimenti in italiano. Anche cartelli e missioni si stampano nella lingua scelta.
+
 ## Pubblicare online
 Su GitHub: **Settings → Pages → Deploy from a branch → `main` / `(root)` → Save**.
 
 ## Modificare le prove
-Sono tutte in `js/questions.js` (396 domande dirette, 108 «Chi sono?», 108 sequenze, 108 intrusi, 108 versetti da trovare), una per riga; i commenti spiegano il formato. Dopo una modifica: `node --test tests/*.test.js`.
+Sono tutte in `js/questions.js` (396 domande dirette, 108 «Chi sono?», 108 sequenze, 108 intrusi, 108 versetti da trovare), una per riga; i commenti spiegano il formato. La traduzione inglese è in `js/questions.en.js`: la riga N traduce la riga N dell'italiano, quindi chi aggiunge, toglie o sposta una prova deve farlo in entrambi i file. I testi delle regole sono in `js/game.js`, quelli delle schermate in `js/app.js` come `tr('italiano', 'inglese')`. Dopo una modifica: `node --test tests/*.test.js`.
 
 ## Testo biblico
-Le prove sono originali e rimandano ai passi senza riportare versetti alla lettera. Le grafie dei nomi seguono la Nuova Riveduta 2006 (Absalom, Capernaum, Mical, Iairo, Beer-Sceba…) e sono state confrontate con i capitoli citati.
+Le prove sono originali e rimandano ai passi senza riportare versetti alla lettera. Le grafie dei nomi seguono la Nuova Riveduta 2006 (Absalom, Capernaum, Mical, Iairo, Beer-Sceba…) e sono state confrontate con i capitoli citati. In inglese nomi e numeri dei versetti seguono le Bibbie più diffuse (NIV, ESV).
 
 La musica di sottofondo è originale (`js/music.js`): una danza nello spirito dei canti ebraici di festa come «L'shanah haba'ah birushalayim», di cui segue il ritmo delle parole ma non la melodia. All'arrivo la musica cambia. È tutto calcolato dal browser, suoni compresi. Nella preparazione e nelle impostazioni si sceglie che cosa sentire: musica e suoni, solo suoni, solo musica o silenzio. Il pulsante della nota toglie o rimette la musica, l'altoparlante spegne o riaccende tutto.
 

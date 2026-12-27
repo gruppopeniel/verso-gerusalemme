@@ -887,14 +887,18 @@ const TYPES = {
   verso: ([question, right, w1, w2, w3, where]) => ({ question, options: [right, w1, w2, w3], ref: right, where }),
   intruso: ([odd, a, b, c, ref, note]) => ({ options: [odd, a, b, c], ref, note })
 };
-const items = {}; // items[tipo][area][livello] = [prove]
 const byLevel = (src, i) => Array.isArray(src) ? src[i].split('\n') : src.split('\n').slice(i * 2, i * 2 + 2);
-Object.entries({ diretta: [STAGES.map(s => s.q), DIRETTE_2, DIRETTE_3], chi: [CHI, CHI_2, CHI_3], ordine: [ORDINE, ORDINE_2, ORDINE_3], intruso: [INTRUSO, INTRUSO_2, INTRUSO_3], verso: [VERSO] }).forEach(([type, [first, ...more]]) => {
-  items[type] = first.map((src, area) => Object.fromEntries(LEVEL_IDS.map((level, i) => {
-    const lines = byLevel(src, i).concat(...more.map(m => byLevel(m[area], i)));
-    return [level, lines.map((l, n) => ({ id: `${type}-${area}-${level}-${n}`, type, area, level, ...TYPES[type](l.split('|')) }))];
-  })));
-});
+// Dai testi alle prove: serve anche a questions.en.js, così le due lingue hanno le stesse prove con gli stessi id
+function build(stages, sources, events) {
+  const items = {}; // items[tipo][area][livello] = [prove]
+  Object.entries({ diretta: [stages.map(s => s.q), ...sources.diretta], chi: sources.chi, ordine: sources.ordine, intruso: sources.intruso, verso: sources.verso }).forEach(([type, [first, ...more]]) => {
+    items[type] = first.map((src, area) => Object.fromEntries(LEVEL_IDS.map((level, i) => {
+      const lines = byLevel(src, i).concat(...more.map(m => byLevel(m[area], i)));
+      return [level, lines.map((l, n) => ({ id: `${type}-${area}-${level}-${n}`, type, area, level, ...TYPES[type](l.split('|')) }))];
+    })));
+  });
+  return { events, areas: stages.map(({ name, topic, icon }) => ({ name, topic, icon })), items };
+}
 // SORPRESE LUNGO LA STRADA. Una voce per riga, si possono aggiungere o togliere liberamente.
 const lines = t => t.split('\n');
 const events = {
@@ -985,6 +989,7 @@ I libri storici|Da Giosuè a Ester|Giosuè|Giudici|Rut|1 Samuele|2 Samuele|1 Re|
 Gli ultimi libri della Bibbia|Da Ebrei ad Apocalisse|Ebrei|Giacomo|1 Pietro|2 Pietro|1 Giovanni|2 Giovanni|3 Giovanni|Giuda|Apocalisse
 Gli arredi del tabernacolo|Esodo 25–30|L'arca|La tavola dei pani|Il candelabro|L'altare degli olocausti|L'altare dei profumi|La conca di bronzo|La cortina`).map(l => { const [title, ref, ...items] = l.split('|'); return { title, ref, items }; })
 };
-const bank = { events, areas: STAGES.map(({ name, topic, icon }) => ({ name, topic, icon })), items };
+const bank = build(STAGES, { diretta: [DIRETTE_2, DIRETTE_3], chi: [CHI, CHI_2, CHI_3], ordine: [ORDINE, ORDINE_2, ORDINE_3], intruso: [INTRUSO, INTRUSO_2, INTRUSO_3], verso: [VERSO] }, events);
+bank.build = build;
 if (typeof module !== 'undefined') module.exports = bank; else root.BANK = bank;
 })(typeof window !== 'undefined' ? window : globalThis);

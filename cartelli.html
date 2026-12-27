@@ -11,4 +11,12 @@ section{width:min(92vw,19cm);aspect-ratio:190/270;margin:0 auto 1.5rem;border-ra
 </style></head><body>
 <div class="top"><p>Stampa una serie di quattro cartelli per ogni squadra. Servono anche un foglio e una penna a squadra.</p><button onclick="print()">Stampa</button></div>
 <section style="--k:#a32a1c">A</section><section style="--k:#255f94">B</section><section style="--k:#d29a22;color:#3a2212">C</section><section style="--k:#2d6b3f">D</section>
+<script>
+// La lingua è quella scelta nelle impostazioni del gioco
+let en = false; try { en = JSON.parse(localStorage.getItem('versogerusalemme.prefs')).lang === 'en'; } catch { /* lingua non scelta: italiano */ }
+if (en) {
+  document.documentElement.lang = 'en'; document.title = 'The Road to Jerusalem – cards to print';
+  document.querySelector('.top p').textContent = 'Print one set of four cards for each team. Each team also needs a sheet of paper and a pen.'; document.querySelector('.top button').textContent = 'Print';
+}
+</script>
 </body></html>
