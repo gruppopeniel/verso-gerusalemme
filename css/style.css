@@ -463,3 +463,6 @@ body:not(.first):has(#sheet .page,#sheet .tableau) #map *{animation-play-state:p
 .calm :is(.worth s i){display:none}.g-types .wide{grid-column:1/-1}
 @media(max-width:600px){.riddle{padding:.7rem .8rem}.riddle>svg{display:none}}
 .page:not(.think) .riddle{padding:.4rem 1rem}.page:not(.think) .riddle>svg{width:2.6rem;height:2.6rem}.page:not(.think) .riddle h2{font-size:1.6rem;margin-bottom:.1rem}
+
+/* Risposta diretta: i due modi di rispondere */
+.ways{list-style:none;margin:.35rem 0 0;padding:0;display:grid;gap:.35rem}
