@@ -11,6 +11,7 @@
   // «Indovina il verso»: secondi per cercare nella Bibbia, per livello
   const SEARCH = { semplice: 90, intermedio: 120, esperto: 150 };
   // Cambi di prova per squadra in tutta la partita: ognuno dimezza i punti della prova in corso
+  const QUIZ = [0, 100, 200]; // «Mostra le opzioni»: punti di base con 0, 1 o 2 risposte giuste; con 3 punteggio pieno e sigillo
   const SWAPS = 5;
   // Sigilli necessari e numero massimo di giri
   const MODES = { breve: { goal: 3, rounds: 6 }, media: { goal: 4, rounds: 8 }, completa: { goal: 6, rounds: 12 } };
@@ -150,7 +151,7 @@
     const q = fresh.length ? fresh[Math.floor(rng() * fresh.length)] : list.slice().sort((a, b) => s.seen.indexOf(a.id) - s.seen.indexOf(b.id))[0];
     s.seen = s.seen.filter(id => id !== q.id).concat(q.id); s.used.push(q.id);
     let order; do order = shuffle([0, 1, 2, 3], rng); while (q.type === 'ordine' && order.every((v, i) => v === i));
-    Object.assign(s, { phase: 'trial', step: 'think', item: { id: q.id, order }, clues: 1, pick: null, seq: [], others: s.teams.map(() => null), ok: null, why: false });
+    Object.assign(s, { phase: 'trial', step: 'think', item: { id: q.id, order }, clues: 1, pick: null, seq: [], others: s.teams.map(() => null), ok: null, why: false, quiz: null });
   }
   const canLevel = (s, level) => !s.march || level !== 'semplice';
   const givesSeal = (s, i, level) => { const c = s.teams[s.turn].city; return !s.teams[i].seals.includes(CITIES[c]) && LEVEL_IDS.indexOf(level) >= sealLevel(s, c); };
@@ -162,9 +163,22 @@
   function startFinal(s, area, rng = Math.random) { s.level = 'intermedio'; s.final = true; s.ally = null; s.opened = false; s.halved = 0; s.finalArea = area; draw(s, 'diretta', area, 'intermedio', rng); }
   const swapsLeft = s => team(s).swaps ?? SWAPS; // le partite salvate prima di questa regola non hanno il conto
   function redraw(s, rng = Math.random) {
-    if (s.phase !== 'trial' || s.step !== 'think' || !swapsLeft(s)) return false;
+    if (s.phase !== 'trial' || s.step !== 'think' || quizzing(s) || !swapsLeft(s)) return false;
     const q = byId[s.item.id]; team(s).swaps = swapsLeft(s) - 1; s.halved = (s.halved || 0) + 1;
     draw(s, q.type, q.area, q.level, rng); return true;
+  }
+
+  // Risposta diretta con le opzioni: diventano tre domande e ci si ferma al primo errore. s.quiz conta quelle già superate
+  const quizzing = s => typeof s.quiz === 'number'; // nelle partite salvate prima di questa regola il campo non c'è
+  function canQuiz(s) {
+    if (s.phase !== 'trial' || s.step !== 'think' || s.final || quizzing(s)) return false;
+    const q = byId[s.item.id]; return q.type === 'diretta' && left(s, 'diretta', q.area, q.level).length > 1;
+  }
+  function useQuiz(s) { if (!canQuiz(s)) return false; s.quiz = 0; s.pick = null; return true; }
+  const more = s => quizzing(s) && s.step === 'verdict' && s.ok === true && s.quiz < 2;
+  function nextQuestion(s, rng = Math.random) {
+    if (!more(s)) return false;
+    const q = byId[s.item.id], n = s.quiz + 1; draw(s, 'diretta', q.area, q.level, rng); s.quiz = n; return true;
   }
 
   const trial = s => resolve(s.item);
@@ -175,7 +189,7 @@
   const canBible = s => s.phase === 'trial' && s.step === 'think' && !!team(s).bible && byId[s.item.id].type !== 'verso'; // lì la Bibbia è già aperta
   function useBible(s) { if (!canBible(s)) return false; team(s).bible = false; s.opened = true; return true; }
   // Con due squadre l'alleata sarebbe sempre l'unica avversaria: l'aiuto non avrebbe effetto
-  const canBarnaba = s => s.teams.length > 2 && s.phase === 'trial' && s.step === 'think' && !s.final && s.ally === null && team(s).barnaba;
+  const canBarnaba = s => s.teams.length > 2 && s.phase === 'trial' && s.step === 'think' && !s.final && !s.quiz && s.ally === null && team(s).barnaba; // non a serie già cominciata
   function useBarnaba(s, i) {
     if (!canBarnaba(s) || i === s.turn || !s.teams[i]) return false;
     team(s).barnaba = false; s.ally = i; return true;
@@ -185,13 +199,13 @@
     if (trial(s).type === 'ordine') s.seq = s.seq.includes(letter) ? s.seq.slice(0, s.seq.indexOf(letter)) : s.seq.concat(letter);
     else s.pick = s.pick === letter ? null : letter;
   }
-  const complete = s => { const t = trial(s).type; return t === 'ordine' ? s.seq.length === 4 : t === 'intruso' ? !!s.pick : true; };
+  const complete = s => { const t = trial(s).type; return t === 'ordine' ? s.seq.length === 4 : t === 'intruso' || quizzing(s) ? !!s.pick : true; };
   const rivals = s => s.teams.map((t, i) => i).filter(i => i !== s.turn && i !== s.ally);
   function answer(s, i, letter) { s.others[i] = s.others[i] === letter ? null : letter; }
   function reveal(s) {
     const t = trial(s); s.step = 'verdict';
     if (t.type === 'ordine') s.ok = t.sequence.every((l, i) => l === s.seq[i]);
-    if (t.type === 'intruso') s.ok = s.pick === t.right;
+    if (t.type === 'intruso' || quizzing(s)) s.ok = s.pick === t.right;
   }
   function back(s) { s.step = 'think'; s.ok = null; s.why = false; s.others = s.teams.map(() => null); }
   // Punti della prova: quelli pieni e quelli rimasti dopo i cambi, ognuno dei quali dimezza
@@ -201,21 +215,26 @@
     return (type === 'chi' ? 600 - s.clues * 100 : BASE[type]) * LEVELS[s.level].mult;
   }
   const halve = (s, n, times = s.halved || 0) => Math.round(n / 2 ** times);
+  const quizValue = (s, n) => halve(s, QUIZ[n] * LEVELS[s.level].mult);
   const value = s => halve(s, worth(s)), why = s => halve(s, WHY);
   // La stella premia chi supera la prova nella città che illumina
   const starred = s => !s.final && omen(s, 'stella') && s.omen.city === team(s).city;
   // Effetto della prova, calcolato ma non ancora applicato: l'animatore può ancora correggere
   function outcome(s) {
     const gains = s.teams.map(() => 0), seals = [];
+    if (more(s)) return { gains, seals }; // la serie continua: i punti si contano alla fine
     if (s.ok) [s.turn, s.ally].filter(i => i !== null).forEach(i => {
       gains[i] = value(s) + (s.why ? why(s) : 0) + (starred(s) ? STAR : 0);
       if (!s.final && givesSeal(s, i, s.level)) seals.push(i);
     });
-    else if (s.ok === false) { const t = trial(s); rivals(s).forEach(i => { if (t.type === 'ordine' ? s.others[i] === 'ok' : s.others[i] === t.right) gains[i] = OTHERS * LEVELS[s.level].mult; }); }
+    else if (s.ok === false) {
+      if (quizzing(s)) [s.turn, s.ally].filter(i => i !== null).forEach(i => { gains[i] = quizValue(s, s.quiz); });
+      const t = trial(s); rivals(s).forEach(i => { if (t.type === 'ordine' ? s.others[i] === 'ok' : s.others[i] === t.right) gains[i] = OTHERS * LEVELS[s.level].mult; });
+    }
     return { gains, seals };
   }
   function next(s, rng = Math.random) {
-    if (s.phase !== 'trial' || s.step !== 'verdict' || s.ok === null) return false;
+    if (s.phase !== 'trial' || s.step !== 'verdict' || s.ok === null || more(s)) return false;
     const { gains, seals } = outcome(s), city = team(s).city;
     s.log.push({ team: s.turn, ally: s.ally, id: s.item.id, type: byId[s.item.id].type, city, level: s.level, ok: s.ok, clues: s.clues, bible: !!s.opened, swaps: s.halved || 0, march: !s.final && !!s.march, final: s.final, gain: gains[s.turn], seal: seals.includes(s.turn) });
     s.teams.forEach((t, i) => { t.score += gains[i]; });
@@ -329,5 +348,5 @@
   const ranking = s => s.teams.map((t, i) => i).sort((a, b) => cmp(s.teams[a], s.teams[b]));
   const winners = s => { const r = ranking(s); return r.filter(i => cmp(s.teams[i], s.teams[r[0]]) === 0); };
 
-  return { setLanguage, cityName, HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, SWAPS, SEARCH, byId, routes, create, castLots, begin, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, swapsLeft, worth, halve, why, trial, canBible, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners, EVENTS, PRIZE, prepareEvent, openEvent, content, coroGoal, alive, pass, knockOut, reopenEvent, eventWinners, closeEvent, OMENS, SEA, AMBUSH, STAR, MANNA, MISSION, MISSIONS, omen, shut, ways, starred, prepareOmen, acceptOmen, needy, embark, memories };
+  return { quizzing, canQuiz, useQuiz, more, nextQuestion, quizValue, setLanguage, cityName, HUB, LETTERS, LEVELS, LEVEL_IDS, TYPES, MODES, CITIES, ROADS, OTHERS, FINAL, WHY, SWAPS, SEARCH, byId, routes, create, castLots, begin, team, ready, destinations, travel, goFinal, canLevel, givesSeal, chooseLevel, startFinal, redraw, swapsLeft, worth, halve, why, trial, canBible, useBible, canBarnaba, useBarnaba, nextClue, choose, complete, rivals, answer, reveal, back, value, outcome, next, ranking, winners, EVENTS, PRIZE, prepareEvent, openEvent, content, coroGoal, alive, pass, knockOut, reopenEvent, eventWinners, closeEvent, OMENS, SEA, AMBUSH, STAR, MANNA, MISSION, MISSIONS, omen, shut, ways, starred, prepareOmen, acceptOmen, needy, embark, memories };
 });

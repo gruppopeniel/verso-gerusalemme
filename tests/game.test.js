@@ -174,7 +174,9 @@ test('simulazione: ogni partita finisce, senza ripetizioni, anche dopo il salvat
         if (G.ready(s)) { G.goFinal(s); G.startFinal(s, Math.floor(Math.random() * 6)); }
         else { const d = G.destinations(s), good = d.filter(x => !x.has); const x = good[0] || d[0]; G.travel(s, x.city);
           const lv = G.LEVEL_IDS[Math.max(x.sealLevel, G.omen(s, 'acque') ? 0 : x.steps - 1)]; assert.ok(G.chooseLevel(s, lv)); }
-        G.reveal(s); s.ok = Math.random() < [.7, .55, .4][G.LEVEL_IDS.indexOf(s.level)]; G.next(s); turns++;
+        if (Math.random() < .5) G.useQuiz(s);
+        while (G.quizzing(s) && Math.random() < .7) { G.reveal(s); s.ok = true; if (!G.nextQuestion(s)) break; s = JSON.parse(JSON.stringify(s)); }
+        G.reveal(s); s.ok = Math.random() < [.7, .55, .4][G.LEVEL_IDS.indexOf(s.level)]; if (G.more(s)) s.ok = false; assert.ok(G.next(s)); turns++;
       }
       s.used.forEach((id, i) => { if (s.used.indexOf(id) < i) { const { area, level } = G.byId[id]; // una prova torna solo se la casella è del tutto esaurita
         assert.ok(Object.values(BANK.items).flatMap(t => t[area][level]).every(q => s.used.slice(0, i).includes(q.id)), id); } }); if (s.teams.some(t => t.finished)) fin++; mis += s.awards.filter(Boolean).length / n; s.teams.forEach((t, i) => { const m = per[t.mission] = per[t.mission] || [0, 0]; m[1]++; m[0] += s.awards[i]; });
@@ -200,4 +202,20 @@ test('indovina il verso: niente aiuto della Bibbia, gli altri alzano i cartelli'
   assert.equal(G.value(s), 800); assert.equal(G.useBible(s), false); assert.ok(s.teams[0].bible); assert.ok(G.complete(s));
   s.step = 'others'; G.answer(s, 1, q.right); G.answer(s, 2, wrong(q.right)); G.reveal(s); assert.equal(s.ok, null); s.ok = false;
   assert.deepEqual(G.outcome(s).gains, [0, 200, 0]);
+});
+
+test('mostra le opzioni: tre domande, punti ridotti fino al primo errore, tutto con tre giuste', () => {
+  const right = s => { G.choose(s, G.trial(s).right); G.reveal(s); }, miss = s => { G.choose(s, wrong(G.trial(s).right)); G.reveal(s); };
+  for (const n of [0, 1, 2]) {
+    const s = start('diretta', 3, 'intermedio'); assert.ok(G.useQuiz(s)); assert.equal(G.useQuiz(s), false); assert.equal(G.complete(s), false); assert.equal(G.redraw(s), false);
+    const ids = new Set([s.item.id]);
+    for (let i = 0; i < n; i++) { right(s); assert.deepEqual(G.outcome(s), { gains: [0, 0, 0], seals: [] }); assert.equal(G.next(s), false); assert.ok(G.nextQuestion(s)); ids.add(s.item.id); assert.equal(G.trial(s).type, 'diretta'); assert.equal(G.trial(s).level, 'intermedio'); }
+    assert.equal(ids.size, n + 1); G.answer(s, 1, G.trial(s).right); G.answer(s, 2, wrong(G.trial(s).right)); miss(s);
+    assert.deepEqual(G.outcome(s), { gains: [n * 200, 200, 0], seals: [] }); assert.ok(G.next(s)); assert.equal(s.cities.Gerico.won, 0); assert.equal(s.log[0].ok, false);
+  }
+  const s = start('diretta'); G.redraw(s); G.useQuiz(s); assert.ok(G.useBarnaba(s, 1)); right(s); G.nextQuestion(s); right(s); G.back(s); assert.equal(s.quiz, 1); G.reveal(s); G.nextQuestion(s); right(s);
+  assert.equal(G.nextQuestion(s), false); assert.deepEqual(G.outcome(s), { gains: [200, 200, 0], seals: [0, 1] }); assert.ok(G.next(s));
+  const late = start('diretta'); G.useQuiz(late); right(late); G.nextQuestion(late); assert.equal(G.canBarnaba(late), false);
+  assert.equal(G.canQuiz(start('chi')), false); const f = start('diretta'); G.startFinal(f, 0); assert.equal(G.canQuiz(f), false);
+  const old = start('diretta'); delete old.quiz; assert.equal(G.quizzing(old), false); assert.ok(G.canQuiz(old)); G.reveal(old); old.ok = true; assert.equal(G.outcome(old).gains[0], 400);
 });

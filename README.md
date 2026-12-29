@@ -28,6 +28,8 @@ Raccogliere i sigilli della Bibbia (3, 4 o 6 secondo la durata), tornare a Gerus
 
    In «Chi sono?», «Risposta diretta» e «Indovina il verso» la squadra di turno scrive la risposta su un foglio, coperta, **prima** di vedere le opzioni. Le quattro opzioni compaiono dopo e servono solo alle altre squadre.
 3. **Rispondono anche gli altri.** Alzano il cartello prima della soluzione. Se la squadra di turno sbaglia, chi ha la risposta giusta guadagna 100 punti × livello.
+
+   **Mostra le opzioni:** nella «Risposta diretta» (non nella prova finale) la squadra di turno può far comparire le opzioni, ma le domande diventano tre e ci si ferma al primo errore. Una giusta vale 100 punti di base, due 200, tutte e tre il punteggio pieno (400) e il sigillo. Al momento dell'errore, le altre squadre con la risposta giusta guadagnano come sempre. A serie iniziata non si può più cambiare prova.
 4. **Raccogliete i sigilli**, uno per area della Bibbia. In una città già conquistata una volta il sigillo richiede almeno il livello Intermedio; dalla terza conquista serve Esperto.
 5. **Tornate a Gerusalemme.** Con i sigilli necessari (3, 4 o 6) si affronta la prova finale, su un argomento scelto dalle altre squadre. Chi la supera vince, a giro completato. Se i giri finiscono prima, contano i sigilli e poi i punti.
 
